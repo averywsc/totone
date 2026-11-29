@@ -117,7 +117,7 @@
 <div class="home-hero">
 <div class="empty-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-6 6-3-3-4 4"/></svg></div>
 <h1 class="empty-title">Start editing</h1>
-<p class="empty-sub">Free photo editor, color grader, and design studio in your browser.</p>
+<p class="empty-sub">Photo editor, color grader, and design studio.</p>
 <div class="home-mode-tabs" id="home-mode-tabs" role="tablist" aria-label="Home view">
 <button type="button" class="on" data-hm="all">Home</button>
 <button type="button" data-hm="recent">Recent Projects</button>
@@ -227,9 +227,9 @@
 <div class="pn" id="p-ai">
 <div class="bg-rm-box ai-hero-card">
 <h4>AI Background Remover</h4>
-<p class="note">On-device neural cutout (RMBG-1.4 / MODNet) - runs locally in your browser with zero uploads and outputs an editable Layer Mask.</p>
+<p class="note">Remove backgrounds locally and output an editable layer mask.</p>
 <label>Target <select id="rmbg-target"><option value="auto">Selected layer (or base photo)</option><option value="base">Base photo (lifts to layer)</option></select></label>
-<label>Engine <select id="rmbg-mode"><option value="ai-rmbg" selected>AI Neural · RMBG-1.4 (Studio Best)</option><option value="ai-modnet">AI Neural · MODNet (Fast Portrait)</option><option value="auto">Instant Offline · Border + Pockets</option><option value="center">Instant Offline · Center Subject</option><option value="white">Instant Offline · White / Solid Key</option></select></label>
+<label>Engine <select id="rmbg-mode"><option value="ai-rmbg" selected>Best Quality (RMBG-1.4)</option><option value="ai-modnet">Fast Portrait (MODNet)</option><option value="auto">Fast Offline (Border + Pockets)</option><option value="center">Fast Offline (Center Subject)</option><option value="white">White / Solid Backdrop</option></select></label>
 <label>Edge sensitivity <input type="range" id="rmbg-sens" min="10" max="95" value="48"></label>
 <label>Edge feather <input type="range" id="rmbg-feath" min="0" max="12" value="1"></label>
 <label><span><input type="checkbox" id="rmbg-decontam" checked> Decontaminate edge halo</span></label>
@@ -271,12 +271,12 @@
 </div>
 <div class="bg-rm-box">
 <h4>AI Image Upscaler (2× / 4× ESRGAN)</h4>
-<p class="note">Upscayl-style neural super-resolution with live before/after split preview, post-sharpen &amp; denoise.</p>
+<p class="note">Upscale images 2x or 4x with live before/after preview, sharpening, and denoise.</p>
 <div class="bar"><button type="button" class="pri" data-ai-act="upscale">Open AI Upscaler…</button><button type="button" data-ai-act="auto">1-Click Smart Enhance</button></div>
 </div>
 <div class="bg-rm-box" id="ai-depth-box">
 <h4>AI Depth Map &amp; Portrait Bokeh</h4>
-<p class="note">Neural depth estimation (Depth Anything V2) for realistic DSLR background blur or depth masks.</p>
+<p class="note">Blur the background behind your subject or save a depth mask.</p>
 <label>Bokeh blur <input type="range" id="depth-blur-amt" min="2" max="40" value="14"></label>
 <label>Focus depth <input type="range" id="depth-focus" min="0" max="100" value="80"></label>
 <div id="depth-prog-wrap" class="mini-prog" hidden><div id="depth-prog-bar"></div></div>
@@ -285,7 +285,7 @@
 </div>
 <h3>Smart AI &amp; Retouch Tools</h3>
 <div class="studio-grid two ai-tool-grid">
-<button type="button" class="studio-card" data-ai-act="eraser"><span>Magic Object Eraser</span><small>Offline Inpainting</small></button>
+<button type="button" class="studio-card" data-ai-act="eraser"><span>Magic Object Eraser</span><small>Remove Objects</small></button>
 <button type="button" class="studio-card" data-ai-act="ocr"><span>OCR Grab Text</span><small>Tesseract AI</small></button>
 <button type="button" class="studio-card" data-ai-act="smartcrop"><span>Smart AI Auto-Crop</span><small>Face &amp; Focal Framing</small></button>
 <button type="button" class="studio-card" data-ai-act="clahe"><span>Auto Restore (CLAHE)</span><small>Dehaze &amp; Auto WB</small></button>
@@ -345,7 +345,7 @@
 <button type="button" class="studio-card" data-ai-act="meme"><span>Meme &amp; Caption</span><small>Impact / Bar / Poster</small></button>
 <button type="button" class="studio-card" data-ai-act="cvd"><span>Color Blind &amp; WCAG</span><small>Accessibility Check</small></button>
 <button type="button" class="studio-card" data-hf="hf-anaglyph"><span>3D Anaglyph &amp; HUD</span><small>Red/Cyan, Zebras, Focus</small></button>
-<button type="button" class="studio-card" data-hf="hf-seam"><span>Liquid Seam Carve</span><small>Avidan-Shamir Rescale</small></button>
+<button type="button" class="studio-card" data-hf="hf-seam"><span>Smart Resize</span><small>Keep Subject Proportions</small></button>
 <button type="button" class="studio-card" data-tk="tk-tiler"><span>Carousel &amp; Poster Tiler</span><small>Swipe Slides &amp; Print Grid</small></button>
 <button type="button" class="studio-card" data-tk="tk-diff"><span>Image Diff &amp; PSNR</span><small>Heatmap, Onion, Split</small></button>
 <button type="button" class="studio-card" data-tk="tk-clahe"><span>CLAHE Dehaze</span><small>OpenCV Local Contrast</small></button>
@@ -2336,31 +2336,31 @@ v1.0.0
 <button type="button" data-hfp="hf-anaglyph">3D Anaglyph &amp; HUD</button>
 </div>
 <div class="hf-pane" id="hf-caption">
-<p class="note">On-device Hugging Face <code>Xenova/vit-gpt2-image-captioning</code> - generates photo alt-text &amp; tags locally with zero uploads.</p>
+<p class="note">Generate a description and tags for your photo locally.</p>
 <div class="bar"><button type="button" id="hf-cap-run" class="pri">Generate Caption Locally</button><button type="button" id="hf-cap-copy">Copy</button></div>
 <p class="note" id="hf-cap-status" role="status"></p>
 <textarea id="hf-cap-out" rows="5" readonly placeholder="Caption and suggested tags will appear here…"></textarea>
 </div>
 <div class="hf-pane" id="hf-detect" hidden>
-<p class="note">On-device Hugging Face <code>Xenova/detr-resnet-50</code> - detects objects &amp; people locally so you can 1-click Crop, Blur, or Box any object.</p>
+<p class="note">Find objects and people in your photo so you can crop, blur, or highlight them in one click.</p>
 <div class="bar"><button type="button" id="hf-det-run" class="pri">Detect Objects Locally</button></div>
 <p class="note" id="hf-det-status" role="status"></p>
 <div id="hf-det-list"></div>
 </div>
 <div class="hf-pane" id="hf-denoise" hidden>
-<p class="note">Edge-preserving Bilateral Filter - smooths high-ISO grain and skin texture while keeping sharp edges &amp; eyes crisp.</p>
+<p class="note">Smooth grain and skin texture while keeping sharp edges clear.</p>
 <label>Radius <input type="range" id="hf-dn-rad" min="1" max="6" value="3"><output>3 px</output></label>
 <label>Edge threshold <input type="range" id="hf-dn-str" min="8" max="90" value="32"><output>32</output></label>
 <label>Mix <input type="range" id="hf-dn-mix" min="10" max="100" value="80"><output>80%</output></label>
 <div class="bar"><button type="button" id="hf-denoise-run" class="pri">Apply Bilateral Denoise</button></div>
 </div>
 <div class="hf-pane" id="hf-seam" hidden>
-<p class="note">Avidan-Shamir Content-Aware Seam Carving - narrows your photo by removing lowest-energy background seams without squishing the subject.</p>
+<p class="note">Narrow your photo by removing empty background space without squishing the subject.</p>
 <label>Trim width (%) <input type="range" id="hf-seam-pct" min="4" max="35" value="15"><output>15%</output></label>
 <div class="bar"><button type="button" id="hf-seam-run" class="pri">Run Content-Aware Seam Carve</button></div>
 </div>
 <div class="hf-pane" id="hf-anaglyph" hidden>
-<p class="note">Stereoscopic 3D Red/Cyan Anaglyph converter + real-time cinema camera Clipping Zebras &amp; Focus Peaking HUD.</p>
+<p class="note">Create a 3D red/cyan photo or turn on clipping and focus guides.</p>
 <label>3D Stereo Shift <input type="range" id="hf-ana-shift" min="2" max="40" value="10"><output>10 px</output></label>
 <div class="bar"><button type="button" id="hf-anaglyph-run" class="pri">Apply 3D Red/Cyan Anaglyph</button></div>
 <h3>Live Cinema Camera HUD</h3>
@@ -2410,7 +2410,7 @@ v1.0.0
 <div class="bar"><button type="button" id="tk-fs-apply" class="pri">Apply Retouch</button><button type="button" id="tk-fs-split">Split Into 2 Layers</button></div>
 </div>
 <div class="tk-pane" id="tk-scopes" hidden>
-<p class="note">Broadcast color grading scopes (RGB Parade, Luma Waveform, Vectorscope with Skin-Tone I-Line) + Live Pixel Loupe.</p>
+<p class="note">Live color scopes (RGB Parade, Waveform, Vectorscope) and a pixel color reader.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0">
 <div><small class="note">RGB Parade</small><canvas id="tk-scope-parade" width="240" height="120" style="width:100%;border-radius:6px;border:1px solid var(--edge)"></canvas></div>
 <div><small class="note">Luma Waveform</small><canvas id="tk-scope-wave" width="240" height="120" style="width:100%;border-radius:6px;border:1px solid var(--edge)"></canvas></div>
@@ -2454,13 +2454,13 @@ v1.0.0
 <canvas id="tk-diff-prev" width="420" height="210" style="width:100%;border-radius:8px;border:1px solid var(--edge)"></canvas>
 </div>
 <div class="tk-pane" id="tk-clahe" hidden>
-<p class="note">Open-source Contrast Limited Adaptive Histogram Equalization (CLAHE) - restores local detail in hazy, backlit, or foggy photos without blowing out highlights.</p>
+<p class="note">Restore contrast and detail in hazy, backlit, or foggy photos.</p>
 <label>Clip limit <input type="range" id="tk-clahe-clip" min="1" max="6" step="0.2" value="2.4"><output>2.4</output></label>
 <label>Mix strength <input type="range" id="tk-clahe-mix" min="10" max="100" value="75"><output>75%</output></label>
 <div class="bar"><button type="button" id="tk-clahe-apply" class="pri">Apply CLAHE Dehaze</button></div>
 </div>
 <div class="tk-pane" id="tk-kuwahara" hidden>
-<p class="note">Open-source Kuwahara edge-preserving oil painting filter and Sobel architectural blueprint / ink line-art generator.</p>
+<p class="note">Turn your photo into an oil painting, architectural blueprint, or ink sketch.</p>
 <label>Style <select id="tk-kuw-mode"><option value="kuwahara">Kuwahara Oil Paint</option><option value="blueprint">Sobel Architectural Blueprint</option><option value="ink">Sobel Black &amp; White Ink Sketch</option></select></label>
 <label>Brush radius (Kuwahara) <input type="range" id="tk-kuw-rad" min="1" max="5" value="3"><output>3 px</output></label>
 <div class="bar"><button type="button" id="tk-kuw-apply" class="pri">Apply Artistic Filter</button></div>
