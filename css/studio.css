@@ -1,4 +1,4 @@
-/* Totone Studio Extensions — Clean Single-Row Header, Slim Tool Dock, Canva + Photoshop Power Modules */
+/* Totone Studio Extensions - Clean Single-Row Header, Slim Tool Dock, Canva + Photoshop Power Modules */
 header{flex-wrap:nowrap;gap:5px;padding:6px 12px;overflow:visible;max-height:none;min-height:44px}
 header h1{font-size:21px;white-space:nowrap}
 header button,header select{padding:4px 8px;font-size:12.5px;white-space:nowrap;flex-shrink:0}
@@ -266,7 +266,7 @@ body.checker-solid .pro-preview-box,body.checker-solid .lrow canvas{background:#
 .sov-card small{font-size:10px;color:var(--mute)}
 #lab10-dialog{width:min(740px,96vw)}
 
-/* Clean Borderless Polish — Remove Unnecessary Divider Lines, Sleek Pill Tabs, Slim Scrollbars & Instant Dock Tooltips */
+/* Clean Borderless Polish - Remove Unnecessary Divider Lines, Sleek Pill Tabs, Slim Scrollbars & Instant Dock Tooltips */
 .hdr-sep,.fl-sep{display:none!important}
 #tool-dock .dock-sep{height:6px;background:transparent!important;margin:0}
 #canvas-menu hr,#hdr-more-menu hr{display:none!important}

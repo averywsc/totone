@@ -1,4 +1,4 @@
-/* Totone v6.1.0 — "Studio Pro" Matte Flagship UI (Figma / Lightroom / Capture One Craft)
+/* Totone v6.1.0 - "Studio Pro" Matte Flagship UI (Figma / Lightroom / Capture One Craft)
    Zero neon glows, zero glassmorphic SaaS cards: pure color-accurate matte neutrals,
    crisp 1px hairlines, tactile controls, and a floating bottom canvas HUD.
    Removing body.ui-pro restores 100% original "Classic Totone" mode instantly. */
@@ -1914,7 +1914,7 @@ dialog.mb-dialog{
 }
 
 
-/* v8.3.1 Sharper Homepage Icon Tiles, Recent Projects Shelf & Design → Boards Grid */
+/* v8.3.1 Sharper Homepage Icon Tiles, Recent Projects Shelf & Design Boards Grid */
 .home-actions .ha-ic{
  width:42px;
  height:42px;
@@ -1936,7 +1936,7 @@ dialog.mb-dialog{
 .home-actions .ha-ic.ic-ai{background:rgba(168,85,247,.2);color:#d8b4fe}
 .home-actions .ha-ic.ic-size{background:rgba(148,163,184,.18);color:#cbd5e1}
 
-/* Continue Editing — Recent Sessions Grid */
+/* Continue Editing - Recent Sessions Grid */
 .home-ses-grid{
  display:grid;
  grid-template-columns:repeat(4,minmax(0,1fr));
@@ -2010,7 +2010,7 @@ dialog.mb-dialog{
  text-align:center;
 }
 
-/* Design → Boards Panel Grid */
+/* Design Boards Panel Grid */
 .boards-panel-grid{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
