@@ -230,6 +230,20 @@
    vfDlg.close();notify('Opened Contact Sheet in Totone Editor');
   }
  });
+ // 1-Click Send Extracted Video Frames -> Mood Board Studio!
+ $('vf-to-mb')?.addEventListener('click',async()=>{
+  if(!vfFrames.length){notify('Upload a video and extract frames first.');return}
+  const maxPick=Math.min(12,vfFrames.length);
+  const step=vfFrames.length/maxPick;
+  const picks=[];
+  for(let i=0;i<maxPick;i++){
+   const fr=vfFrames[Math.min(vfFrames.length-1,Math.floor(i*step))];
+   const im=await new Promise(res=>{const el=new Image();el.onload=()=>res(el);el.src=fr.thumb});
+   picks.push(im);
+  }
+  vfDlg.close();
+  window._totoneOpenMoodBoardWithImages?.(picks,'CINEMA FRAME BOARD');
+ });
  $('vf-close')?.addEventListener('click',()=>vfDlg?.close());
  vfDlg?.addEventListener('click',e=>{if(e.target===vfDlg)vfDlg.close()});
  vfDlg?.addEventListener('dragover',e=>e.preventDefault());
@@ -549,4 +563,45 @@
    else if(t==='batch-grade')openBatchGrade();
   });
  });
+
+ // Live Hoverable Layer Blend Mode Preview Strip (#bm-hover-strip)
+ const bmStrip=$('bm-hover-strip');
+ if(bmStrip){
+  let savedBm=null;
+  const syncActiveChip=()=>{
+   const curBm=(typeof active!=='undefined'&&active)?active.bm:'source-over';
+   bmStrip.querySelectorAll('[data-bmv]').forEach(b=>b.classList.toggle('on',b.dataset.bmv===curBm));
+  };
+  bmStrip.addEventListener('pointerover',e=>{
+   const btn=e.target.closest('[data-bmv]');
+   if(!btn||typeof active==='undefined'||!active||active.lk)return;
+   if(savedBm===null)savedBm=active.bm;
+   if(active.bm!==btn.dataset.bmv){active.bm=btn.dataset.bmv;if(typeof draw==='function')draw()}
+  });
+  bmStrip.addEventListener('pointerleave',()=>{
+   if(savedBm!==null&&typeof active!=='undefined'&&active&&!active.lk){
+    active.bm=savedBm;if(typeof draw==='function')draw();
+   }
+   savedBm=null;
+  });
+  bmStrip.addEventListener('click',e=>{
+   const btn=e.target.closest('[data-bmv]');
+   if(!btn||typeof active==='undefined'||!active||active.lk)return;
+   if(savedBm!==null)active.bm=savedBm;
+   savedBm=null;
+   if(typeof pushU==='function'&&typeof mkSnap==='function')pushU(mkSnap('p'));
+   active.bm=btn.dataset.bmv;
+   if($('bm'))$('bm').value=active.bm;
+   if(typeof refreshLayers==='function')refreshLayers();
+   if(typeof draw==='function')draw();
+   syncActiveChip();
+  });
+  $('bm')?.addEventListener('change',syncActiveChip);
+ }
+
+ // URL ?tool= auto-launch for standalone SEO pages (/bulk-remove-bg/, /video-frame-extractor/)
+ const urlTool=new URLSearchParams(location.search).get('tool');
+ if(urlTool==='bulk-rmbg')setTimeout(openBulkRmbg,160);
+ else if(urlTool==='video-frames')setTimeout(openVideoFrames,160);
+ else if(urlTool==='moodboard')setTimeout(()=>window._totoneOpenMoodBoard?.('editorial-wide'),160);
 })();

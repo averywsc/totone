@@ -531,6 +531,17 @@
   if(!dlg.open)dlg.showModal();
  }
  window._totoneOpenMoodBoard=openMoodBoard;
+ window._totoneOpenMoodBoardWithImages=(images,title)=>{
+  if(!images||!images.length)return;
+  openMoodBoard('editorial-wide');
+  if(!cur)return;
+  if(title){cur.title=title;cur.sub='VIDEO STILLS MOOD BOARD'}
+  autoArrangeSlots(images,'grid');
+  autoExtractPalette();
+  syncBoardControls();
+  refreshPreview();
+  notify(`Created Mood Board from ${images.length} video frames`);
+ };
 
  // Preview canvas hit-test, pan, and Shift+Drag swap
  if(pv){
