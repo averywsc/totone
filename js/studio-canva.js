@@ -1,4 +1,4 @@
-/* Totone Canva Design Studio — New Design, Magic Resize, Templates, 16 Editable Warped Shapes + Freeform 8-Point Mesh, 12 Photo Frames, Font Pairings, Brand Kit */
+/* Totone Canva Design Studio - New Design, Magic Resize, Templates, 16 Editable Warped Shapes + Freeform 8-Point Mesh, 12 Photo Frames, Font Pairings, Brand Kit */
 (function(){
 const SIZE_PRESETS=[
  {name:'Instagram Post',w:1080,h:1080,tag:'1:1'},
@@ -984,7 +984,7 @@ function applyPhotoFrame(frameId){
  if($('frame-outline')?.checked&&bw>0){active.ol={w:bw,c:$('frame-border-col').value||'#ffffff'}}
  replaceMask(mask);
  if($('frame-adjust-box'))$('frame-adjust-box').hidden=false;
- showToast(`Applied ${FRAMES.find(f=>f.id===frameId)?.name||frameId} frame — pan & zoom photo inside!`,1600);
+ showToast(`Applied ${FRAMES.find(f=>f.id===frameId)?.name||frameId} frame - pan & zoom photo inside!`,1600);
 }
 window.applyPhotoFrame=applyPhotoFrame;
 
@@ -1053,7 +1053,7 @@ const TEMPLATES=[
    active.x=W/2;active.y=H*0.41;active.s=1;active.name='Mid rule';
    await ensureFont('Inter');await ensureFont('Space Mono');
    let t=newTextLayer({t:'FORM &\nSPACE',f:'Inter',sz:154,c:'#141414',w:800,al:'left',lh:88,ls:-4});t.x=W*0.33;t.y=H*0.26;
-   t=newTextLayer({t:'KUNSTHALLE ZÜRICH · OCT 14 — DEC 20',f:'Space Mono',sz:20,c:'#141414',w:700,al:'left',ls:4});t.x=W*0.36;t.y=H*0.095;
+   t=newTextLayer({t:'KUNSTHALLE ZÜRICH · OCT 14 - DEC 20',f:'Space Mono',sz:20,c:'#141414',w:700,al:'left',ls:4});t.x=W*0.36;t.y=H*0.095;
    t=newTextLayer({t:'ARCHIVE SERIES 04',f:'Space Mono',sz:20,c:'#f2efe9',w:700,al:'left',ls:6});t.x=W*0.24;t.y=H*0.79;
   }
  },
@@ -1080,7 +1080,7 @@ const TEMPLATES=[
    await addShapeLayer('circle',{w:32,h:32,fillType:'solid',fill:'#edeae2'});
    active.x=W*0.5;active.y=H*0.54;active.s=1;active.name='Spindle hole';
    await ensureFont('Inter');await ensureFont('Space Mono');
-   let t=newTextLayer({t:'SIDE A — NOCTURNE',f:'Inter',sz:54,c:'#141416',w:700,al:'left',ls:-2});t.x=W*0.32;t.y=H*0.095;
+   let t=newTextLayer({t:'SIDE A - NOCTURNE',f:'Inter',sz:54,c:'#141416',w:700,al:'left',ls:-2});t.x=W*0.32;t.y=H*0.095;
    t=newTextLayer({t:'CAT. 014 / 33⅓ RPM / STEREO',f:'Space Mono',sz:22,c:'#5a5a60',w:500,al:'left',ls:4});t.x=W*0.28;t.y=H*0.145;
   }
  },
@@ -1157,7 +1157,7 @@ const TEMPLATES=[
    await ensureFont('Cormorant Garamond');await ensureFont('Inter');
    let t=newTextLayer({t:'FIELD NOTES',f:'Cormorant Garamond',sz:112,c:'#efe9dc',w:600,ls:4});t.y=H*0.125;
    t=newTextLayer({t:'NEW COLLECTION  ·  SPRING 2026',f:'Inter',sz:22,c:'#9cb0a3',w:600,ls:14});t.y=H*0.18;
-   t=newTextLayer({t:'READ THE FULL STORY  ↑',f:'Inter',sz:24,c:'#efe9dc',w:600,ls:10});t.y=H*0.89;
+   t=newTextLayer({t:'READ THE FULL STORY  ',f:'Inter',sz:24,c:'#efe9dc',w:600,ls:10});t.y=H*0.89;
   }
  },
  {
@@ -1179,7 +1179,7 @@ const TEMPLATES=[
    await addShapeLayer('rect',{w:920,h:680,fillType:'solid',fill:'#dcdce2',radius:12});
    active.x=W/2;active.y=H*0.44;active.s=1;active.name='Product stage';
    await ensureFont('Inter');await ensureFont('Space Mono');
-   let t=newTextLayer({t:'OBJECT 01 — MATTE EDITION',f:'Inter',sz:44,c:'#141416',w:700,al:'left',ls:-1});t.x=W*0.38;t.y=H*0.835;
+   let t=newTextLayer({t:'OBJECT 01 - MATTE EDITION',f:'Inter',sz:44,c:'#141416',w:700,al:'left',ls:-1});t.x=W*0.38;t.y=H*0.835;
    t=newTextLayer({t:'ANODIZED ALUMINUM  ·  240G  ·  SERIES II',f:'Space Mono',sz:19,c:'#62626c',w:500,al:'left',ls:4});t.x=W*0.34;t.y=H*0.885;
   }
  },
@@ -1207,7 +1207,7 @@ for(const tpl of TEMPLATES){
   const firstText=layers.find(l=>l.tx);
   if(firstText)active=firstText;
   refreshLayers();draw();
-  showToast(`Loaded "${tpl.name}" — double-click any text on canvas to edit`,2400);
+  showToast(`Loaded "${tpl.name}" - double-click any text on canvas to edit`,2400);
  };
  tplGrid.append(b);
 }

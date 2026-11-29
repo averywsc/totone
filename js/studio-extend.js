@@ -1,4 +1,4 @@
-/* Totone v5.4.0 Extensions — Custom PNG Stamp Brushes, Scripting & Macros Runner, Plugin Loader (window.TotoneAPI) & SEO Route ?tool= Zero-Friction Launcher */
+/* Totone v5.4.0 Extensions - Custom PNG Stamp Brushes, Scripting & Macros Runner, Plugin Loader (window.TotoneAPI) & SEO Route ?tool= Zero-Friction Launcher */
 (function(){
 /* ========== 1. Custom Stamp Brushes (Upload Any PNG + Built-in Stamps with Scatter & Rotation Jitter) ========== */
 let customBrushImg=null,customBrushActive=false,cbDown=false,cbLast=null;
@@ -27,7 +27,7 @@ function makeBuiltInStamp(kind){
 
 function setCustomBrush(imgOrCv,label){
  customBrushImg=imgOrCv;customBrushActive=!!imgOrCv;
- if($('cb-status'))$('cb-status').textContent=customBrushActive?`Active stamp: ${label} — paint on canvas!`:'Custom stamp brush off.';
+ if($('cb-status'))$('cb-status').textContent=customBrushActive?`Active stamp: ${label} - paint on canvas!`:'Custom stamp brush off.';
  if(customBrushActive){
   document.querySelector('.tabs [data-t="draw"]')?.click();
   showToast('Custom Stamp Brush: '+label,1200);
@@ -232,7 +232,7 @@ async function activateToolPreset(tool){
  }else if(tool==='exif'){
   $('export')?.click();
   setTimeout(()=>{
-   showToast('EXIF & GPS metadata are automatically stripped on export — click Save file!',3000);
+   showToast('EXIF & GPS metadata are automatically stripped on export - click Save file!',3000);
   },180);
  }
 }

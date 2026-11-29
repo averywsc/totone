@@ -1,4 +1,4 @@
-/* Totone Cutout Pro & 100x UX Suite — Live Erase/Restore/Soft-Edge Cutout Brush, Edge Choke/Grow, Instant Backdrop Swapper, 1-Click Develop Recipes, Layer Align/Fit Bar, Draggable On-Canvas Split Wipe & Zoom Navigator Minimap */
+/* Totone Cutout Pro & 100x UX Suite - Live Erase/Restore/Soft-Edge Cutout Brush, Edge Choke/Grow, Instant Backdrop Swapper, 1-Click Develop Recipes, Layer Align/Fit Bar, Draggable On-Canvas Split Wipe & Zoom Navigator Minimap */
 (function(){
 /* ========== 1. Interactive Cutout Erase / Restore / Soft-Edge Brush ========== */
 let tuMode='off',tuDown=false,tuLast=null,tuUndoStack=[],tuInspectBg='none';
@@ -31,7 +31,7 @@ function setTouchupMode(mode){
   if(!base){showToast('Open an image first',1400);setTouchupMode('off');return}
   ensureEditableMaskLayer();
   refreshLayers();draw();
-  const label=mode==='erase'?'Erase Brush — paint to remove background':mode==='restore'?'Restore Brush — paint back missing areas':'Soft Edge Brush — smooth hair & edges';
+  const label=mode==='erase'?'Erase Brush - paint to remove background':mode==='restore'?'Restore Brush - paint back missing areas':'Soft Edge Brush - smooth hair & edges';
   if($('rmbg-status'))$('rmbg-status').textContent=label;
   c.style.cursor='none';
  }else{

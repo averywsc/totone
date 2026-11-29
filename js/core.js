@@ -205,7 +205,7 @@ function setMapSettings(settings={}){
 }
 const toLinear=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
 const toSRGB=v=>v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;
-// Linear sRGB ↔ OKLab, from Björn Ottosson's reference transform.
+// Linear sRGB / OKLab, from Björn Ottosson's reference transform.
 function toOKLab([red,green,blue]){
   const l=Math.cbrt(.4122214708*red+.5363325363*green+.0514459929*blue);
   const m=Math.cbrt(.2119034982*red+.6806995451*green+.1073969566*blue);
@@ -5249,7 +5249,7 @@ function upSyncControls(){
  let tw=Math.round(src.width*factor),th=Math.round(src.height*factor),capped=false;
  const cap=Math.min(1,maxSide/Math.max(tw,th),Math.sqrt(maxPx/(tw*th)));
  if(cap<1){tw=Math.max(1,Math.round(tw*cap));th=Math.max(1,Math.round(th*cap));capped=true}
- $('up-dims').textContent=`${src.width} × ${src.height} px → ${tw} × ${th} px (${factor}×${capped?', capped to 4096 px / 16 MP':''})`;
+ $('up-dims').textContent=`${src.width} × ${src.height} px ${tw} × ${th} px (${factor}×${capped?', capped to 4096 px / 16 MP':''})`;
 }
 function drawUpComparison(){
  const canvas=$('up-canvas'),stageEl=$('upscale-stage');
@@ -5548,7 +5548,7 @@ async function importImageFromUrl(url,mode='layer',name='Web image',removeWhite=
   if($('elements-dialog').open)$('elements-dialog').close();
   return true;
  }catch(e){
-  const msg='That site blocks direct URL import — right-click the image → "Copy image", then press Ctrl+V right here!';
+  const msg='That site blocks direct URL import - right-click the image "Copy image", then press Ctrl+V right here!';
   if(statusEl&&$('elements-dialog').open)statusEl.textContent=msg;
   if(typeof window.showElementsBlockedPopup==='function')window.showElementsBlockedPopup(url);
   else showToast(msg,3400);

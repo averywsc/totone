@@ -1,4 +1,4 @@
-/* Totone Power Tools — Pro Export Studio (Format + Custom Size + Exact Target MB/KB), Single-Row Header More Menu, Expanded Left Dock, Die-Cut Sticker & Layer FX, Privacy Redact, Auto-Trim, ASCII Art, Seamless Tile, IG Carousel Slicer & Extra Broad Graphics */
+/* Totone Power Tools - Pro Export Studio (Format + Custom Size + Exact Target MB/KB), Single-Row Header More Menu, Expanded Left Dock, Die-Cut Sticker & Layer FX, Privacy Redact, Auto-Trim, ASCII Art, Seamless Tile, IG Carousel Slicer & Extra Broad Graphics */
 (function(){
 const clamp=(v,lo=0,hi=1)=>v<lo?lo:v>hi?hi:v;
 function loadScriptOnce(url,checkFn){
@@ -27,7 +27,7 @@ function addLayerFromCanvas(cv,name){
  return l;
 }
 function fmtBytes(b){
- if(!Number.isFinite(b)||b<=0)return '—';
+ if(!Number.isFinite(b)||b<=0)return ' - ';
  if(b<1024)return b+' B';
  if(b<1048576)return (b/1024).toFixed(1)+' KB';
  return (b/1048576).toFixed(2)+' MB';

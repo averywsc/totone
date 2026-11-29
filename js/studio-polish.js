@@ -1,4 +1,4 @@
-/* Totone Studio Polish — Instant Dock Tooltips, Blend-Mode Scroll Preview, Status Bar Quick Pills, Extended Context Menu, Middle-Click Pan & Double-Click Fit */
+/* Totone Studio Polish - Instant Dock Tooltips, Blend-Mode Scroll Preview, Status Bar Quick Pills, Extended Context Menu, Middle-Click Pan & Double-Click Fit */
 (function(){
 /* ========== 0. 2-Tier Broad Category Navigation (AI / Color / Edit / Design / FX) & AI Studio Cards ========== */
 const catBar=$('cat-tabs'),subBar=document.querySelector('.tabs');

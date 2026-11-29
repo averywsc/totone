@@ -1,7 +1,7 @@
 // Totone v8.8.0 Media & Batch Suite:
 // 1. Video Frame-by-Frame Contact Sheet & Inspector (extract frames w/ timestamp bars, step frame-by-frame, edit/export sheet)
-// 2. Bulk Remove Background Studio (drop unlimited photos -> batch cutout -> ZIP export or Drop All Into Project as layers)
-// 3. Multi-Photo Batch Preset & Look Exporter (apply current Totone look to 5-50 photos -> ZIP export)
+// 2. Bulk Remove Background Studio (drop unlimited photos / batch cutout / ZIP export or Drop All Into Project as layers)
+// 3. Multi-Photo Batch Preset & Look Exporter (apply current Totone look to 5-50 photos / ZIP export)
 // 4. Shareable .totone-preset.json Save & Import + Retouch Brush Done (Esc) bar
 (function(){
  'use strict';
@@ -230,7 +230,7 @@
    vfDlg.close();notify('Opened Contact Sheet in Totone Editor');
   }
  });
- // 1-Click Send Extracted Video Frames -> Mood Board Studio!
+ // 1-Click Send Extracted Video Frames / Mood Board Studio!
  $('vf-to-mb')?.addEventListener('click',async()=>{
   if(!vfFrames.length){notify('Upload a video and extract frames first.');return}
   const maxPick=Math.min(12,vfFrames.length);

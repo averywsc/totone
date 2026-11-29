@@ -1,4 +1,4 @@
-/* Totone v7.8.0 — Custom Font Maker, Importer & .OTF Exporter (Draw Glyphs, Mix/Steal Letters from Other Fonts, Install Live & Export .OTF via opentype.js) */
+/* Totone v7.8.0 - Custom Font Maker, Importer & .OTF Exporter (Draw Glyphs, Mix/Steal Letters from Other Fonts, Install Live & Export .OTF via opentype.js) */
 (function(){
 const CHARS=[
  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
@@ -25,7 +25,7 @@ function ensureOpenType(){
  return opentypeLoaded;
 }
 
-/* Glyph store: char -> { kind:'strokes'|'otpath'|'canvas', strokes:[{pts,w,tip}], otCommands:[...], adv:600, srcName:'' } */
+/* Glyph store: char / { kind:'strokes'|'otpath'|'canvas', strokes:[{pts,w,tip}], otCommands:[...], adv:600, srcName:'' } */
 const glyphs=new Map();
 let curChar='A';
 let donorOTFont=null,donorOTName='';
@@ -433,7 +433,7 @@ $('fm-import-donor-file')?.addEventListener('change',async e=>{
   }
   // Also install the imported font into Totone so it's immediately usable!
   await installFontIntoTotone(donorOTName,buf);
-  showToast(`Imported "${donorOTName}" — grab any letter or use it in Type!`,2200);
+  showToast(`Imported "${donorOTName}" - grab any letter or use it in Type!`,2200);
  }catch(err){
   showToast('Could not parse font file (try .ttf or .otf)',2200);
  }

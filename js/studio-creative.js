@@ -1,4 +1,4 @@
-/* Totone v7.3.0 — Per-Letter Image/Font/Color Studio, Dedicated Pro Borders Mode (incl. Custom Image Borders) & Floating All-Layers Drawer */
+/* Totone v7.3.0 - Per-Letter Image/Font/Color Studio, Dedicated Pro Borders Mode (incl. Custom Image Borders) & Floating All-Layers Drawer */
 (function(){
 const clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
 const clamp8=v=>v<0?0:v>255?255:v|0;
@@ -191,7 +191,7 @@ syncLettersFromText();
 
 
 /* ==========================================================================
-   2. DEDICATED PRO BORDERS MODE (Edit -> Borders, incl. Custom Image Borders)
+   2. DEDICATED PRO BORDERS MODE (Edit / Borders, incl. Custom Image Borders)
    ========================================================================== */
 const BORDER_STYLES=[
  {id:'white',name:'Gallery White',prev:'#f7f6f2'},
@@ -357,7 +357,7 @@ $('brd-clear')?.addEventListener('click',()=>{
 
 
 /* ==========================================================================
-   3. FLOATING "ALL LAYERS" DRAWER (Left Side of Canvas — Full Layer View!)
+   3. FLOATING "ALL LAYERS" DRAWER (Left Side of Canvas - Full Layer View!)
    ========================================================================== */
 const alBtn=$('all-layers-btn'),alDrawer=$('all-layers-drawer'),alList=$('all-layers-list'),alCount=$('all-layers-count');
 function renderAllLayersDrawer(){
@@ -383,7 +383,7 @@ function renderAllLayersDrawer(){
   const info=document.createElement('div');info.className='al-info';
   info.innerHTML=`<strong>${esc(l.name||'Layer')}</strong><small>${Math.round((l.op??1)*100)}% · ${l.bm||'normal'}</small>`;
   const acts=document.createElement('div');acts.className='al-acts';
-  acts.innerHTML=`<button type="button" data-ala="vis" title="Show / hide">${l.vis?'Hide':'Show'}</button><button type="button" data-ala="up" title="Move up">↑</button><button type="button" data-ala="dn" title="Move down">↓</button><button type="button" data-ala="del" title="Delete">✕</button>`;
+  acts.innerHTML=`<button type="button" data-ala="vis" title="Show / hide">${l.vis?'Hide':'Show'}</button><button type="button" data-ala="up" title="Move up">Up</button><button type="button" data-ala="dn" title="Move down">Down</button><button type="button" data-ala="del" title="Delete">✕</button>`;
   row.append(th,info,acts);
   row.addEventListener('click',e=>{
    const act=e.target.closest('[data-ala]')?.dataset.ala;

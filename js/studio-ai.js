@@ -1,4 +1,4 @@
-/* Totone On-Device AI Studio — Neural Background Removal (RMBG-1.4 / MODNet via Transformers.js), AI Depth Anything V2 Portrait Bokeh, and QR Code Generator */
+/* Totone On-Device AI Studio - Neural Background Removal (RMBG-1.4 / MODNet via Transformers.js), AI Depth Anything V2 Portrait Bokeh, and QR Code Generator */
 (function(){
 let tfModPromise=null,rmbgPromise=null,modnetPromise=null,depthPromise=null;
 let aiBusy=false,lastDepthCache=null;

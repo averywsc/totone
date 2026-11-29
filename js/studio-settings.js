@@ -690,7 +690,7 @@ let pjItems=[],pjActivePn=null;
 function cleanJumpLabel(raw){
  return raw
   .replace(/\s*\([^)]*\)/g,'')
-  .replace(/\s*[·—–-].*$/,'')
+  .replace(/\s*[· - –-].*$/,'')
   .replace(/\s+/g,' ')
   .trim();
 }
@@ -757,7 +757,7 @@ async function copyCanvasToClipboard(){
   await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
   showToast('Copied image to clipboard! Paste anywhere with Ctrl+V.',1800);
  }catch(e){
-  showToast('Clipboard copy blocked by browser — use Export (Ctrl+S)',2000);
+  showToast('Clipboard copy blocked by browser - use Export (Ctrl+S)',2000);
  }
 }
 window.copyCanvasToClipboard=copyCanvasToClipboard;

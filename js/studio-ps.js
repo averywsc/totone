@@ -1,4 +1,4 @@
-/* Totone Photoshop Studio — 8-Tool Draw/Paint Engine, Smart BG Remover w/ Decontamination, 14-Filter Live Preview Studio & Live Perspective/Skew */
+/* Totone Photoshop Studio - 8-Tool Draw/Paint Engine, Smart BG Remover w/ Decontamination, 14-Filter Live Preview Studio & Live Perspective/Skew */
 (function(){
 const DRAW_PALETTE=['#ffffff','#000000','#ff3b5c','#ff9500','#ffd60a','#34c759','#00c7be','#3b82f6','#a855f7','#ec4899','#94a3b8','#78350f'];
 let drawTool='brush',drawState=null;
@@ -1030,7 +1030,7 @@ function runFxPreview(){
   const cv=bc(W,H);cv.getContext('2d').putImageData(comp,0,0);
   fxCompositePreviewCv=cv;
   $('psfx-cancel').hidden=false;
-  $('psfx-status').textContent='Live preview on EVERYTHING — click Apply filter to keep or Cancel.';
+  $('psfx-status').textContent='Live preview on EVERYTHING - click Apply filter to keep or Cancel.';
   draw(true);
   return;
  }
@@ -1050,7 +1050,7 @@ function runFxPreview(){
  }
  if(targetLayer){syncL(targetLayer);maskViews.delete(targetLayer)}
  $('psfx-cancel').hidden=false;
- $('psfx-status').textContent='Live preview active — click Apply filter to keep or Cancel.';
+ $('psfx-status').textContent='Live preview active - click Apply filter to keep or Cancel.';
  draw();
 }
 

@@ -1,4 +1,4 @@
-/* Totone v5.1.0 Wave — Shareable Color Grade Links (?look=), Live Webcam/Phone Photo Booth, Full Favicon & App-Icon Pack Builder (.ZIP) & Photoshop-Style Layer Search + Color Tags */
+/* Totone v5.1.0 Wave - Shareable Color Grade Links (?look=), Live Webcam/Phone Photo Booth, Full Favicon & App-Icon Pack Builder (.ZIP) & Photoshop-Style Layer Search + Color Tags */
 (function(){
 function loadScriptOnce(url,checkFn){
  if(checkFn())return Promise.resolve();
@@ -75,7 +75,7 @@ $('gp-share-link')?.addEventListener('click',async()=>{
   setTimeout(()=>{
    applySharedGradePayload(payload);
    document.querySelector('.tabs [data-t="grade"]')?.click();
-   showToast('Loaded shared Color Grade — open any photo to see it!',2800);
+   showToast('Loaded shared Color Grade - open any photo to see it!',2800);
   },350);
  }catch{}
 })();

@@ -226,7 +226,7 @@
   // Top Header Complete Reset Photo / Look button
   $('hdr-reset-look')?.addEventListener('click',()=>$('rlook')?.click());
 
-  // Copy Look from Another Photo section (Color -> Grade)
+  // Copy Look from Another Photo section (Color / Grade)
   let clRefImg=null;
   $('cl-ref-btn')?.addEventListener('click',()=>$('cl-ref-file')?.click());
   $('cl-ref-file')?.addEventListener('change',e=>{

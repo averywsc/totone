@@ -1,4 +1,4 @@
-/* Totone Ultimate Suite — PWA Offline App Installer, Screenshot Beautifier (Shots.so), Custom Local Font Uploader (IndexedDB), Figma Smart Alignment Snap Guides, Multi-Page Slideshow Video Exporter (.webm/.mp4), Frequency-Separation Portrait Retouch, Arrows & Callout Annotations, Photoshop .PSD Importer (ag-psd) & Export All Layers .ZIP */
+/* Totone Ultimate Suite - PWA Offline App Installer, Screenshot Beautifier (Shots.so), Custom Local Font Uploader (IndexedDB), Figma Smart Alignment Snap Guides, Multi-Page Slideshow Video Exporter (.webm/.mp4), Frequency-Separation Portrait Retouch, Arrows & Callout Annotations, Photoshop .PSD Importer (ag-psd) & Export All Layers .ZIP */
 (function(){
 const clamp=(v,lo=0,hi=1)=>v<lo?lo:v>hi?hi:v;
 function loadScriptOnce(url,checkFn){
@@ -37,7 +37,7 @@ window.addEventListener('beforeinstallprompt',e=>{
  if(installBtn)installBtn.hidden=false;
 });
 installBtn?.addEventListener('click',async()=>{
- if(!deferredInstallPrompt){showToast('Use your browser menu → "Install App" or "Add to Home Screen"!',2400);return}
+ if(!deferredInstallPrompt){showToast('Use your browser menu "Install App" or "Add to Home Screen"!',2400);return}
  deferredInstallPrompt.prompt();
  const res=await deferredInstallPrompt.userChoice;
  if(res?.outcome==='accepted'){installBtn.hidden=true;showToast('Totone App installed!',2000)}
@@ -150,10 +150,10 @@ $('sh-dl')?.addEventListener('click',()=>{
 $('sh-copy')?.addEventListener('click',async()=>{
  const out=bc(10,10);renderShotsTo(out,0);
  try{const b=await toBlob(out,'image/png');await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);showToast('Copied beautified shot!',1400)}
- catch{showToast('Copy blocked — use Download PNG',1600)}
+ catch{showToast('Copy blocked - use Download PNG',1600)}
 });
 
-/* ========== 3. Custom Local Font Uploader (.ttf / .otf / .woff2 -> IndexedDB) ========== */
+/* ========== 3. Custom Local Font Uploader (.ttf / .otf / .woff2 / IndexedDB) ========== */
 const FONT_DB='totone_fonts_db';
 function openFontDB(){
  return new Promise((res,rej)=>{

@@ -1,4 +1,4 @@
-/* Totone Previous Sessions Gallery — IndexedDB Multi-Layer Project Autosave, Visual Thumbnails, Pin, Rename, Export & Instant Lossless Restore */
+/* Totone Previous Sessions Gallery - IndexedDB Multi-Layer Project Autosave, Visual Thumbnails, Pin, Rename, Export & Instant Lossless Restore */
 (function(){
 const DB_NAME='totone_sessions_db',STORE='sessions',AUTO_KEY='totone_sessions_auto';
 const LR_IDS=['lr-temp','lr-tint','lr-exp','lr-con','lr-hi','lr-sh','lr-wh','lr-bl','lr-tex','lr-cla','lr-deh','lr-vib','lr-sat'];
@@ -167,7 +167,7 @@ async function renderSessionsGrid(){
  if(stats)stats.textContent=`${list.length} saved session${list.length===1?'':'s'} · ${fmtSize(totalBytes)} in browser`;
  const shown=q?list.filter(x=>(x.name||'').toLowerCase().includes(q)):list;
  if(!shown.length){
-  grid.innerHTML=list.length?'<div class="ses-empty">No sessions match your search.</div>':'<div class="ses-empty">No previous sessions saved yet.<br>Open an image and edit — Totone auto-saves your sessions here, or click <b>Save current</b> above!</div>';
+  grid.innerHTML=list.length?'<div class="ses-empty">No sessions match your search.</div>':'<div class="ses-empty">No previous sessions saved yet.<br>Open an image and edit - Totone auto-saves your sessions here, or click <b>Save current</b> above!</div>';
   return;
  }
  grid.innerHTML=shown.map(s=>{
@@ -184,7 +184,7 @@ async function renderSessionsGrid(){
     <div class="ses-actions">
      <button type="button" class="pri" data-sact="open">Open</button>
      <button type="button" class="ses-ic" data-sact="rename" title="Rename session">✎</button>
-     <button type="button" class="ses-ic" data-sact="download" title="Download .totone file">↓</button>
+     <button type="button" class="ses-ic" data-sact="download" title="Download .totone file">Down</button>
      <button type="button" class="ses-ic danger-btn" data-sact="del" title="Delete session">✕</button>
     </div>
    </div>

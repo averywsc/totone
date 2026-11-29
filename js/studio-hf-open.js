@@ -1,4 +1,4 @@
-/* Totone v8.0.0 — Open-Source Hugging Face Local AI & Image Science Suite
+/* Totone v8.0.0 - Open-Source Hugging Face Local AI & Image Science Suite
    - Hugging Face Transformers.js Local Image Captioner & Alt-Text Generator (Xenova/vit-gpt2-image-captioning)
    - Hugging Face Local Object Detector + 1-Click Crop/Blur Object (Xenova/detr-resnet-50)
    - Edge-Preserving Bilateral Denoiser (Skin & High-ISO Noise Cleaner)

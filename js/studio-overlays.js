@@ -1,4 +1,4 @@
-/* Totone v7.2.0 — Photorealistic Studio Overlays (Old Paper, Crumpled Parchment, 35mm Grain, Optical Light Leaks & Real Bokeh) */
+/* Totone v7.2.0 - Photorealistic Studio Overlays (Old Paper, Crumpled Parchment, 35mm Grain, Optical Light Leaks & Real Bokeh) */
 (function(){
 /* ========== 1. Prominent Remove BG Main Buttons ========== */
 function triggerMainRemoveBg(){
@@ -37,7 +37,7 @@ $('el-cors-paste')?.addEventListener('click',async()=>{
     return;
    }
   }
-  showToast('No image found in clipboard yet — right-click the image → Copy image first!',2400);
+  showToast('No image found in clipboard yet - right-click the image Copy image first!',2400);
  }catch{
   showToast('Press Ctrl+V directly right now to paste your copied image!',2400);
  }
@@ -65,7 +65,7 @@ function fbm(x,y,seed,oct=4){
 }
 
 const STUDIO_OVERLAYS=[
- // Old Paper & Vintage Print (6 — photorealistic fBM paper fibers, creases & tea stains!)
+ // Old Paper & Vintage Print (6 - photorealistic fBM paper fibers, creases & tea stains!)
  {id:'old-parchment',name:'Aged Parchment',cat:'paper',bm:'multiply',sub:'Old Paper'},
  {id:'crumpled-paper',name:'Crumpled Paper',cat:'paper',bm:'overlay',sub:'Creased Print'},
  {id:'tea-stained',name:'Tea-Stained Sheet',cat:'paper',bm:'multiply',sub:'Vintage Stain'},

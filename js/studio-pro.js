@@ -1,4 +1,4 @@
-/* Totone Pro Studio — .CUBE 3D LUT Import/Export, SVG Vectorizer (imagetracerjs), Animated GIF Maker (gifenc), Device Mockups, OCR Grab Text (tesseract.js), Watermark & EXIF Inspector (exifr) */
+/* Totone Pro Studio - .CUBE 3D LUT Import/Export, SVG Vectorizer (imagetracerjs), Animated GIF Maker (gifenc), Device Mockups, OCR Grab Text (tesseract.js), Watermark & EXIF Inspector (exifr) */
 (function(){
 const clamp=(v,lo=0,hi=1)=>v<lo?lo:v>hi?hi:v;
 function loadScriptOnce(url,checkFn){
@@ -127,7 +127,7 @@ $('tool-dock')?.addEventListener('click',e=>{
 });
 $('sb-exif-btn')?.addEventListener('click',()=>openProStudio('wm'));
 
-/* ========== 3. SVG Vectorizer (imagetracerjs — MIT) ========== */
+/* ========== 3. SVG Vectorizer (imagetracerjs - MIT) ========== */
 let lastSvgStr='';
 $('svg-colors').oninput=e=>{e.target.nextElementSibling.value=e.target.value};
 $('svg-run').onclick=async()=>{
@@ -172,7 +172,7 @@ $('svg-add-layer').onclick=async()=>{
  }finally{URL.revokeObjectURL(url)}
 };
 
-/* ========== 4. Animated GIF Maker (gifenc — MIT) ========== */
+/* ========== 4. Animated GIF Maker (gifenc - MIT) ========== */
 let lastGifBlob=null,gifEncPromise=null;
 $('gif-frames').oninput=e=>{e.target.nextElementSibling.value=e.target.value};
 $('gif-fps').oninput=e=>{e.target.nextElementSibling.value=e.target.value};
@@ -364,7 +364,7 @@ $('mk-download').onclick=async()=>{
  if(blob){downloadBlob(blob,(projectTitle||'totone')+'-mockup.png');showToast('Downloaded mockup PNG!',1400)}
 };
 
-/* ========== 6. OCR Magic Grab Text (Tesseract.js — Apache-2.0) ========== */
+/* ========== 6. OCR Magic Grab Text (Tesseract.js - Apache-2.0) ========== */
 $('ocr-run').onclick=async()=>{
  if(!base){showToast('Open an image first',1400);return}
  $('ocr-run').disabled=true;$('ocr-prog-wrap').hidden=false;$('ocr-prog-bar').style.width='8%';
@@ -399,7 +399,7 @@ $('ocr-to-layer').onclick=()=>{
  showToast('Converted extracted OCR text into editable layer!',1700);
 };
 
-/* ========== 7. Tiled Watermark Layer + Camera EXIF Inspector (exifr — MIT) ========== */
+/* ========== 7. Tiled Watermark Layer + Camera EXIF Inspector (exifr - MIT) ========== */
 $('wm-op').oninput=e=>{e.target.nextElementSibling.value=e.target.value+'%'};
 $('wm-ang').oninput=e=>{e.target.nextElementSibling.value=e.target.value+'°'};
 $('wm-apply').onclick=()=>{

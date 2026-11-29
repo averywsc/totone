@@ -1,4 +1,4 @@
-/* Totone v5.2.0 Wave — Share Totone Link, 4K Wallpaper Studio, Moodboard & 35mm Contact Sheet Maker, Artist Signature Pad, Animated Before/After Wipe GIF & No-Crop Blur-Fill / RGB Channel Swapper */
+/* Totone v5.2.0 Wave - Share Totone Link, 4K Wallpaper Studio, Moodboard & 35mm Contact Sheet Maker, Artist Signature Pad, Animated Before/After Wipe GIF & No-Crop Blur-Fill / RGB Channel Swapper */
 (function(){
 const clamp=(v,lo=0,hi=1)=>v<lo?lo:v>hi?hi:v;
 function captureCanvas(maxW=0){
@@ -231,7 +231,7 @@ $('cg-run')?.addEventListener('click',async()=>{
   const gif=GIFEncoder();
   for(let i=0;i<nFrames;i++){
    const phase=i/nFrames;
-   // Smooth ping-pong cosine sweep from 12% -> 88% -> 12%
+   // Smooth ping-pong cosine sweep from 12% / 88% / 12%
    const pct=0.5-0.42*Math.cos(phase*Math.PI*2),sx=Math.round(fw*pct);
    fg.drawImage(beforeCv,0,0);
    fg.save();fg.beginPath();fg.rect(sx,0,fw-sx,fh);fg.clip();fg.drawImage(afterCv,0,0);fg.restore();

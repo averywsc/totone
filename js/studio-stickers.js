@@ -1,4 +1,4 @@
-/* Totone v7.2.0 — Sticker Mode Studio (Upload Stickers + Live Metallic, Holo, Gold, Silver, Die-Cut, Frame & Shadow Filters) */
+/* Totone v7.2.0 - Sticker Mode Studio (Upload Stickers + Live Metallic, Holo, Gold, Silver, Die-Cut, Frame & Shadow Filters) */
 (function(){
 const clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
 const clamp8=v=>v<0?0:v>255?255:v|0;

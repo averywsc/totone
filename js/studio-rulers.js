@@ -1,6 +1,6 @@
 // Totone Interactive Canvas Rulers & Drag-Out Snap Guides (v8.4.0)
 // Toggle with Shift+R, Grid & Rulers menu, or Ctrl+K.
-// Drag from top ruler -> horizontal guide; drag from left ruler -> vertical guide.
+// Drag from top ruler / horizontal guide; drag from left ruler / vertical guide.
 // Drag any guide to move it; double-click or drag off canvas to remove.
 (function(){
  'use strict';

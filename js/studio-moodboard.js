@@ -431,7 +431,7 @@
   g.restore();
  }
 
- // Design -> Boards panel gallery
+ // Design / Boards panel gallery
  let activeBoardCat='all';
  function renderBoardsPanel(filterText=''){
   const grid=$('boards-panel-grid');if(!grid)return;
@@ -865,7 +865,7 @@
   });
  }
 
- // Wire Design -> Boards panel (lazy-rendered) & Homepage controls
+ // Wire Design / Boards panel (lazy-rendered) & Homepage controls
  let boardsRendered=false;
  function ensureBoardsRendered(){if(boardsRendered)return;boardsRendered=true;renderBoardsPanel($('boards-search')?.value||'')}
  function initHomepage(){

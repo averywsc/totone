@@ -1,4 +1,4 @@
-/* Totone Next-Gen Studio — Patch Notes Modal, 3D Surface-Normal Photo Relighting, Reinhard Lab Movie Color Transfer, Optical Camera Lens Lab (Tilt-Shift / 800T Halation / Zoom Blur / Fisheye / Fluted Glass), Interactive 3D Card & Foil Rotator, Pro Bezier Pen Tool & Print/Merch Studio */
+/* Totone Next-Gen Studio - Patch Notes Modal, 3D Surface-Normal Photo Relighting, Reinhard Lab Movie Color Transfer, Optical Camera Lens Lab (Tilt-Shift / 800T Halation / Zoom Blur / Fisheye / Fluted Glass), Interactive 3D Card & Foil Rotator, Pro Bezier Pen Tool & Print/Merch Studio */
 (function(){
 const clamp=(v,lo=0,hi=1)=>v<lo?lo:v>hi?hi:v;
 function loadScriptOnce(url,checkFn){

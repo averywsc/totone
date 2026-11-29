@@ -1,4 +1,4 @@
-/* Totone Pro Studio UX — Floating Context Bar, Rulers & Grid Overlay, History Timeline, Ctrl+J Layer via Copy, Tool Finder Sync */
+/* Totone Pro Studio UX - Floating Context Bar, Rulers & Grid Overlay, History Timeline, Ctrl+J Layer via Copy, Tool Finder Sync */
 (function(){
 /* ---------- Canva-Style Floating Layer Context Bar ---------- */
 const floatBar=$('layer-float-bar');

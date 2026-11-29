@@ -1,9 +1,9 @@
-/* Totone Pro Lab — 10 Open-Source-Powered Pro Tools:
-   1. Smart AI Auto-Crop (jwagner/smartcrop.js — MIT)
-   2. Low-Poly Delaunay Vector Art (mapbox/delaunator — ISC)
-   3. Pixel Sorting Glitch Engine (adapted from kimasendorf/ASDFPixelSort — MIT)
-   4. Retro Dithering & CMYK Halftone (adapted from Bill Atkinson 1984 & danielepiccone/ditherjs — MIT)
-   5. Color Blindness Simulator & WCAG Checker (adapted from skratchdot/color-blind — MIT & Viénot/Machado)
+/* Totone Pro Lab - 10 Open-Source-Powered Pro Tools:
+   1. Smart AI Auto-Crop (jwagner/smartcrop.js - MIT)
+   2. Low-Poly Delaunay Vector Art (mapbox/delaunator - ISC)
+   3. Pixel Sorting Glitch Engine (adapted from kimasendorf/ASDFPixelSort - MIT)
+   4. Retro Dithering & CMYK Halftone (adapted from Bill Atkinson 1984 & danielepiccone/ditherjs - MIT)
+   5. Color Blindness Simulator & WCAG Checker (adapted from skratchdot/color-blind - MIT & Viénot/Machado)
    6. Kaleidoscope & Mandala Mirror Art
    7. 4-Corner Perspective Un-Skew & Document Scanner (Projective Homography Solver)
    8. Circular Avatar / PFP Studio
@@ -66,7 +66,7 @@ $('lab10-tabs')?.addEventListener('click',e=>{
  else if(k==='meme')renderMemePreview();
 });
 
-/* ========== 1. Smart AI Auto-Crop (jwagner/smartcrop.js — MIT) ========== */
+/* ========== 1. Smart AI Auto-Crop (jwagner/smartcrop.js - MIT) ========== */
 let lastSmartCrop=null;
 $('sc-find')?.addEventListener('click',async()=>{
  if(!base){showToast('Open an image first',1400);return}
@@ -99,7 +99,7 @@ $('sc-apply')?.addEventListener('click',()=>{
  dlg.close();
 });
 
-/* ========== 2. Low-Poly Delaunay Vector Art (mapbox/delaunator — ISC) ========== */
+/* ========== 2. Low-Poly Delaunay Vector Art (mapbox/delaunator - ISC) ========== */
 let lastLowPolySvg='',lastLowPolyCv=null;
 $('lp-pts')?.addEventListener('input',e=>{e.target.nextElementSibling.value=e.target.value});
 $('lp-edge')?.addEventListener('input',e=>{e.target.nextElementSibling.value=e.target.value+'%'});
@@ -153,7 +153,7 @@ $('lp-svg')?.addEventListener('click',()=>{
  a.download='totone-lowpoly.svg';a.click();
 });
 
-/* ========== 3. Kim Asendorf Pixel Sorter (adapted from kimasendorf/ASDFPixelSort — MIT) ========== */
+/* ========== 3. Kim Asendorf Pixel Sorter (adapted from kimasendorf/ASDFPixelSort - MIT) ========== */
 let lastSortCv=null;
 $('ps-lo')?.addEventListener('input',e=>{e.target.nextElementSibling.value=e.target.value});
 $('ps-hi')?.addEventListener('input',e=>{e.target.nextElementSibling.value=e.target.value});
@@ -401,7 +401,7 @@ scanCv?.addEventListener('pointerup',()=>{scanDrag=-1});
 $('scan-reset')?.addEventListener('click',()=>{scanPts=[[0.1,0.1],[0.9,0.1],[0.9,0.9],[0.1,0.9]];drawScanner()});
 
 function solveHomography(src,dst){
- // Solve 8x8 linear system A*h = b mapping dst(u,v) -> src(x,y)
+ // Solve 8x8 linear system A*h = b mapping dst(u,v) / src(x,y)
  const A=[],b=[];
  for(let i=0;i<4;i++){
   const [u,v]=dst[i],[x,y]=src[i];

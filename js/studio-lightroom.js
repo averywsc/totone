@@ -1,4 +1,4 @@
-/* Totone Lightroom Studio — Basic Develop, 8-Dot Color Mixer, Point Color (Concert / Stage-Light Skin Recovery), and 3-Up Color Grading Wheels */
+/* Totone Lightroom Studio - Basic Develop, 8-Dot Color Mixer, Point Color (Concert / Stage-Light Skin Recovery), and 3-Up Color Grading Wheels */
 (function(){
 const clamp=(v,lo=0,hi=1)=>v<lo?lo:v>hi?hi:v;
 function rgbToHsl(r,g,b){
@@ -62,7 +62,7 @@ for(const k of ['temp','tint','exp','con','hi','sh','wh','bl','tex','cla','deh',
 $('lr-wb').onchange=e=>{
  const p=WB_PRESETS[e.target.value];if(!p)return;
  basic.temp=p.temp;basic.tint=p.tint;syncBasicUI();draw();
- if(e.target.value==='concert')showToast('Applied Concert Red Fix WB — refine with Point Color below!',2200);
+ if(e.target.value==='concert')showToast('Applied Concert Red Fix WB - refine with Point Color below!',2200);
 };
 $('lr-bw').onclick=()=>{basic.bw=!basic.bw;syncBasicUI();draw()};
 $('lr-hdr').onclick=()=>{
@@ -128,7 +128,7 @@ function syncPointUI(){
  const wrap=$('pc-swatches');wrap.replaceChildren();
  pointColors.forEach((pt,i)=>{
   const b=document.createElement('button');b.type='button';b.className='pc-swatch'+(i===pcIdx?' on':'');
-  b.innerHTML=`<i style="background:${pt.srcHex}"></i>→<i style="background:${pt.targetHex}"></i>${pt.on?'':' (off)'}`;
+  b.innerHTML=`<i style="background:${pt.srcHex}"></i> <i style="background:${pt.targetHex}"></i>${pt.on?'':' (off)'}`;
   b.onclick=()=>{pcIdx=i;syncPointUI();draw()};
   wrap.append(b);
  });
@@ -148,7 +148,7 @@ function syncPointUI(){
  $('pc-range').value=pt.range;$('pc-range').nextElementSibling.value=pt.range;
  $('pc-viz').checked=pcViz;
  $('pc-on').checked=pt.on;
- $('pc-msg').textContent=pcPicking?'Click on the photo to re-sample this Point Color.':'Click a Skin preset or Match colour to convert stage light cleanly — toggle Visualize Range to inspect the mask.';
+ $('pc-msg').textContent=pcPicking?'Click on the photo to re-sample this Point Color.':'Click a Skin preset or Match colour to convert stage light cleanly - toggle Visualize Range to inspect the mask.';
 }
 
 $('pc-pick').onclick=()=>{
@@ -190,7 +190,7 @@ $('pc-skin-presets').onclick=e=>{
  const pt=pointColors[pcIdx];if(!pt){showToast('Pick a colour on the photo first',1500);return}
  matchPointToTarget(pt,b.dataset.skin);
  syncPointUI();draw();
- showToast(`Converted to ${b.textContent} tone — tweak Range or Variance to refine`,1800);
+ showToast(`Converted to ${b.textContent} tone - tweak Range or Variance to refine`,1800);
 };
 for(const [id,key] of [['pc-hue','hue'],['pc-sat','sat'],['pc-lum','lum'],['pc-var','variance'],['pc-range','range']]){
  $(id).oninput=e=>{
@@ -238,7 +238,7 @@ c.addEventListener('pointerdown',e=>{
   }
   pcPicking=false;
   syncPointUI();draw();
-  showToast(`Picked ${sampledHex} — click a Skin preset or Match colour!`,2000);
+  showToast(`Picked ${sampledHex} - click a Skin preset or Match colour!`,2000);
  }
 },true);
 
@@ -367,7 +367,7 @@ window.applyProDevelop=function(im,isPreview,splitX,rawInput){
 };
 
 function remapPointPixel(r,g,b,h0,s0,l0,pt,w){
- // Blend relative shift with unified target chromaticity based on Variance (crucial for concert red-light -> skin recovery!)
+ // Blend relative shift with unified target chromaticity based on Variance (crucial for concert red-light / skin recovery!)
  const v=clamp(pt.variance/100);
  const targetH=(pt.sH+pt.hue+360)%360;
  const targetS=clamp(pt.sS+pt.sat/100,0,1);

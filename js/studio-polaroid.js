@@ -1,4 +1,4 @@
-/* Totone v7.0.0 — Live Non-Destructive Polaroid & Disposable Camera Studio + Basic Canvas Expand */
+/* Totone v7.0.0 - Live Non-Destructive Polaroid & Disposable Camera Studio + Basic Canvas Expand */
 (function(){
 const clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
 const clamp8=v=>v<0?0:v>255?255:v|0;
@@ -146,7 +146,7 @@ const FRAME_PREVIEWS=[
 ];
 
 let selectedStock=POLAROID_STOCKS[6]; // Polaroid SX-70
-let polSrc=null; // Clean unframed source image — NEVER overwritten by a framed render!
+let polSrc=null; // Clean unframed source image - NEVER overwritten by a framed render!
 let polActive=false;
 let polTimer=null;
 let polRenderSeq=0;
@@ -428,7 +428,7 @@ function clearPolaroid(){
  showToast('Removed Polaroid / Film look',1400);
 }
 
-/* Build 12 Stock Cards — 1-Click Instant Switch! */
+/* Build 12 Stock Cards - 1-Click Instant Switch! */
 const grid=$('pol-stock-grid');
 if(grid){
  grid.innerHTML=POLAROID_STOCKS.map((st,idx)=>`<button type="button" class="pol-stock${idx===6?' on':''}" data-ps="${st.id}"><i style="background:${st.swatch}"></i><span>${st.name}</span><small>${st.tag}</small></button>`).join('');
@@ -452,7 +452,7 @@ if(grid){
  });
 }
 
-/* Build 12 Visual Polaroid Frame Preview Cards — 1-Click Instant Switch! */
+/* Build 12 Visual Polaroid Frame Preview Cards - 1-Click Instant Switch! */
 const frameGrid=$('pol-frame-grid');
 function syncFrameGrid(){
  const val=$('pol-frame')?.value||'classic';

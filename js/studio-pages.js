@@ -1,4 +1,4 @@
-/* Totone Multi-Page Studio Engine — Canva-Style Pages Bar, Auto-New-Page on Templates/New Design/Collages/Mockups, Instant Page Switching & Multi-Page Export (All Pages / Custom Page Ranges to Multi-Page PDF or ZIP) */
+/* Totone Multi-Page Studio Engine - Canva-Style Pages Bar, Auto-New-Page on Templates/New Design/Collages/Mockups, Instant Page Switching & Multi-Page Export (All Pages / Custom Page Ranges to Multi-Page PDF or ZIP) */
 (function(){
 const LR_IDS=['lr-temp','lr-tint','lr-exp','lr-con','lr-hi','lr-sh','lr-wh','lr-bl','lr-tex','lr-cla','lr-deh','lr-vib','lr-sat'];
 let pages=[],activeIdx=-1,internalLoad=false,barVisible=false,thumbTimer=0;
@@ -142,8 +142,8 @@ function renderPagesBar(){
    <img class="page-thumb" src="${p.thumb}" alt="Page ${i+1}">
    <div class="page-info"><strong>${i+1}. ${p.name}</strong><small>${p.w}×${p.h}</small></div>
    <div class="page-acts">
-    <button type="button" data-pa="left" title="Move left"${i===0?' disabled':''}>◀</button>
-    <button type="button" data-pa="right" title="Move right"${i===pages.length-1?' disabled':''}>▶</button>
+    <button type="button" data-pa="left" title="Move left"${i===0?' disabled':''}>Left</button>
+    <button type="button" data-pa="right" title="Move right"${i===pages.length-1?' disabled':''}>Right</button>
     <button type="button" data-pa="dup" title="Duplicate page">⧉</button>
     ${pages.length>1?'<button type="button" class="del" data-pa="del" title="Delete page">✕</button>':''}
    </div>
@@ -216,7 +216,7 @@ draw=function(...args){
  return r;
 };
 
-/* ========== Multi-Page Export Integration (Current / All Pages / Custom Pages -> Multi-Page PDF or ZIP) ========== */
+/* ========== Multi-Page Export Integration (Current / All Pages / Custom Pages / Multi-Page PDF or ZIP) ========== */
 const exPagesWrap=$('ex-pages-wrap'),exPagesMode=$('ex-pages-mode'),exPagesCustomRow=$('ex-pages-custom-row'),exPagesRange=$('ex-pages-range');
 
 function syncExportPagesUI(){

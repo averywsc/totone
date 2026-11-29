@@ -1,4 +1,4 @@
-/* Totone v8.0.0 — Dedicated Pro Masking Studio (Radial Gradient, Linear Gradient, Luminance Range, Color Range, Live Red Ruby Overlay, Local Masked Grading & Layer Mask Export) */
+/* Totone v8.0.0 - Dedicated Pro Masking Studio (Radial Gradient, Linear Gradient, Luminance Range, Color Range, Live Red Ruby Overlay, Local Masked Grading & Layer Mask Export) */
 (function(){
 const clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
 const clamp8=v=>v<0?0:v>255?255:v|0;
@@ -238,7 +238,7 @@ function liftMaskedLayer(){
  showToast('Created new layer from masked area!',1600);
 }
 
-/* Interactive Drag on Canvas for BOTH Radial (move center / Shift+drag resize) & Linear (drag start→end gradient vector!) */
+/* Interactive Drag on Canvas for BOTH Radial (move center / Shift+drag resize) & Linear (drag start end gradient vector!) */
 let maskLinStart=null;
 c.addEventListener('pointerdown',e=>{
  if(tab!=='masking'||(maskType!=='radial'&&maskType!=='linear')||!base||e.button!==0||spaceDown)return;

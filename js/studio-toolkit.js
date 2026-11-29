@@ -1,4 +1,4 @@
-// Totone Pro Photo Toolkit (v8.2.0) — 100% local client-side pro tools:
+// Totone Pro Photo Toolkit (v8.2.0) - 100% local client-side pro tools:
 // 1. Selective Color Swap (Eyedropper + HSL surgical replace with live preview)
 // 2. Lens & Chromatic Aberration Fix (Barrel/Pincushion, Radial R/B shift, Vignette recovery)
 // 3. Frequency Separation Retouch (Low/High frequency smooth+detail or 2-layer split)
@@ -455,7 +455,7 @@
    ensureLoupeEl().hidden=false;
    window.addEventListener('pointermove',onLoupeMove,true);
    dlg.close();
-   toast('Pixel Inspector Loupe active — hover canvas to read exact RGB/HEX/HSL.');
+   toast('Pixel Inspector Loupe active - hover canvas to read exact RGB/HEX/HSL.');
   }else{
    if(loupeEl)loupeEl.hidden=true;
    window.removeEventListener('pointermove',onLoupeMove,true);
@@ -591,7 +591,7 @@
    const od=out.data;
    for(let i=0;i<ad.length;i+=4){
     const diff=Math.min(255,((Math.abs(ad[i]-bd[i])+Math.abs(ad[i+1]-bd[i+1])+Math.abs(ad[i+2]-bd[i+2]))/3)*gain);
-    // Thermal heatmap: dark -> blue -> magenta -> red -> yellow
+    // Thermal heatmap: dark / blue / magenta / red / yellow
     od[i]=Math.min(255,diff*1.9);
     od[i+1]=Math.max(0,Math.min(255,(diff-110)*1.8));
     od[i+2]=Math.max(0,Math.min(255,220-Math.abs(diff-80)*2.5));

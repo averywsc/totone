@@ -1,4 +1,4 @@
-/* Totone Magic & QoL Studio — Interactive Liquify Sculpt, Offline Magic Object Eraser, Dominant Color Palette & Saved Looks, PDF Export (jsPDF), Batch ZIP Converter (JSZip), Before/After Split & Clipboard Copy */
+/* Totone Magic & QoL Studio - Interactive Liquify Sculpt, Offline Magic Object Eraser, Dominant Color Palette & Saved Looks, PDF Export (jsPDF), Batch ZIP Converter (JSZip), Before/After Split & Clipboard Copy */
 (function(){
 const clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
 function loadScriptOnce(url,checkFn){
@@ -526,7 +526,7 @@ $('bz-files')?.addEventListener('change',async e=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),3000);
   progBar.style.width='100%';
   const savedPct=inBytes?Math.round((1-outBytes/inBytes)*100):0;
-  stat.textContent=`Done! Converted ${files.length} images (${(inBytes/1024).toFixed(0)} KB → ${(outBytes/1024).toFixed(0)} KB, ${savedPct>=0?savedPct+'% smaller':'resized'}).`;
+  stat.textContent=`Done! Converted ${files.length} images (${(inBytes/1024).toFixed(0)} KB ${(outBytes/1024).toFixed(0)} KB, ${savedPct>=0?savedPct+'% smaller':'resized'}).`;
  }catch(err){stat.textContent='Batch convert error: '+err.message}
 });
 
@@ -589,7 +589,7 @@ $('ba-copy')?.addEventListener('click',async()=>{
   const blob=await new Promise(res=>$('ba-canvas').toBlob(res,'image/png'));
   await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
   showToast('Copied Before / After PNG!',1400);
- }catch{showToast('Clipboard copy failed — use Download PNG',1600)}
+ }catch{showToast('Clipboard copy failed - use Download PNG',1600)}
 });
 
 })();

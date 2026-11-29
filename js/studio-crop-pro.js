@@ -1,4 +1,4 @@
-/* Totone v5.3.0 — Lightroom-Style Crop & Straighten Studio: Interactive Auto-Crop (places adjustable CR box on canvas), 1-Click Auto Straighten (edge orientation detector), Interactive Draw Horizon Line, Auto-Constrain on Rotate & Golden/Diagonal/Fine Crop Overlays */
+/* Totone v5.3.0 - Lightroom-Style Crop & Straighten Studio: Interactive Auto-Crop (places adjustable CR box on canvas), 1-Click Auto Straighten (edge orientation detector), Interactive Draw Horizon Line, Auto-Constrain on Rotate & Golden/Diagonal/Fine Crop Overlays */
 (function(){
 const clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
 function loadScriptOnce(url,checkFn){
@@ -240,7 +240,7 @@ c.addEventListener('pointerup',e=>{
  setHorizonMode(false);
 },true);
 
-/* ========== 4. Lightroom Extra Crop Overlays (Golden Ratio, Diagonals, Fine Level Grid — O Key) ========== */
+/* ========== 4. Lightroom Extra Crop Overlays (Golden Ratio, Diagonals, Fine Level Grid - O Key) ========== */
 const ovSel=$('crop-ov-style');
 function drawExtraCropGrid(){
  if(tab!=='crop'||!base||!CR||!$('cgrid')?.checked)return;
@@ -267,7 +267,7 @@ draw=function(...args){
  return r;
 };
 
-// Press O while in Crop tab to cycle Lightroom crop overlays (Thirds -> Golden -> Diagonals -> Fine)
+// Press O while in Crop tab to cycle Lightroom crop overlays (Thirds / Golden / Diagonals / Fine)
 window.addEventListener('keydown',e=>{
  if(tab!=='crop'||!ovSel||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
  if(e.key.toLowerCase()==='o'){
