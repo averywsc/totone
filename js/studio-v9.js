@@ -167,4 +167,48 @@
    }
   });
  });
+
+ // ============================================================
+ // 4. UNIVERSAL CLICK-OUTSIDE & ESC DISMISS FOR ALL MENUS / DIALOGS
+ // ============================================================
+ document.addEventListener('pointerdown',e=>{
+  // 1) Any open native <dialog>: close if click is outside its bounding box
+  const openDialogs=document.querySelectorAll('dialog[open]');
+  openDialogs.forEach(d=>{
+   if(e.target===d){
+    const r=d.getBoundingClientRect();
+    const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+    if(!inside)d.close();
+   }
+  });
+  // 2) Header "More" dropdown menu (#hdr-more-menu)
+  const moreMenu=$('hdr-more-menu');
+  if(moreMenu&&!moreMenu.hidden&&!moreMenu.contains(e.target)&&!e.target.closest('#hdr-more-btn')){
+   moreMenu.hidden=true;
+  }
+  // 3) All Layers floating drawer (#all-layers-drawer)
+  const alDrawer=$('all-layers-drawer');
+  if(alDrawer&&!alDrawer.hidden&&!alDrawer.contains(e.target)&&!e.target.closest('#all-layers-btn')){
+   alDrawer.hidden=true;
+   $('all-layers-btn')?.setAttribute('aria-expanded','false');
+  }
+ },true);
+
+ window.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  const openDialogs=document.querySelectorAll('dialog[open]');
+  if(openDialogs.length){
+   openDialogs[openDialogs.length-1].close();
+   return;
+  }
+  const moreMenu=$('hdr-more-menu');
+  if(moreMenu&&!moreMenu.hidden){moreMenu.hidden=true;return}
+  const alDrawer=$('all-layers-drawer');
+  if(alDrawer&&!alDrawer.hidden){
+   alDrawer.hidden=true;
+   $('all-layers-btn')?.setAttribute('aria-expanded','false');
+   return;
+  }
+  if(refPane&&!refPane.hidden){refPane.hidden=true}
+ });
 })();
