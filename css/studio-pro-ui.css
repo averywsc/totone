@@ -2431,3 +2431,84 @@ body.ui-pro .hdr-proj-name{margin-left:4px}
  .vf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .br-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* ============================================================
+   v9.0.0 Side-by-Side Reference Color Grading View
+   ============================================================ */
+#ref-compare-pane{
+ position:absolute;
+ top:28px;
+ left:28px;
+ width:280px;
+ z-index:90;
+ background:#16181d;
+ border:1px solid rgba(255,255,255,.14);
+ border-radius:10px;
+ box-shadow:0 14px 36px rgba(0,0,0,.55);
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+}
+#ref-compare-pane[hidden]{display:none!important}
+#ref-compare-pane .rcp-head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:7px 10px;
+ background:#1e2027;
+ cursor:grab;
+ user-select:none;
+ font-size:11.5px;
+ color:#eef1f7;
+}
+#ref-compare-pane .rcp-head:active{cursor:grabbing}
+#ref-compare-pane .rcp-acts{display:flex;gap:4px}
+#ref-compare-pane .rcp-acts button{
+ min-height:22px!important;
+ padding:2px 7px!important;
+ font-size:11px!important;
+ border-radius:5px!important;
+ background:#2a2d36!important;
+ border:1px solid rgba(255,255,255,.1)!important;
+ color:#eef1f7!important;
+ cursor:pointer;
+}
+#ref-compare-pane .rcp-img-wrap{
+ background:#0c0d10;
+ min-height:130px;
+ max-height:360px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:6px;
+}
+#ref-compare-pane .rcp-img-wrap img{
+ display:none;
+ max-width:100%;
+ max-height:348px;
+ object-fit:contain;
+ border-radius:5px;
+}
+#ref-compare-pane #rcp-empty{
+ font-size:11.5px;
+ color:var(--mute);
+ text-align:center;
+ padding:16px 12px;
+}
+#ref-compare-pane .rcp-foot{
+ display:flex;
+ flex-direction:column;
+ gap:4px;
+ padding:7px 10px 9px;
+ font-size:11px;
+ color:var(--mute);
+}
+#ref-compare-pane .rcp-foot label{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ margin:0;
+}
+#ref-compare-pane .rcp-foot input{flex:1}

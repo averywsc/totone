@@ -449,6 +449,7 @@ function buildCommandItems(){
   {label:'Bulk Remove Background Workspace (Unlimited Photos to ZIP / Layers)',cat:'AI',run:()=>window._totoneOpenBulkRmbg?.()},
   {label:'Multi-Photo Batch Preset & Look Exporter (ZIP)',cat:'Export',run:()=>window._totoneOpenBatchGrade?.()},
   {label:'Export Shareable .totone-preset.json File',cat:'Color',run:()=>window._totoneExportPreset?.()},
+  {label:'Side-by-Side Reference Color Grading View (Shift+V)',cat:'Color',run:()=>window._totoneToggleRefView?.()},
   {label:'Toggle Live Floating RGB Histogram HUD',cat:'View',run:()=>{prefs.hist=!prefs.hist;savePrefs();applyPrefs();showToast(prefs.hist?'RGB Histogram ON':'RGB Histogram OFF',1100)}},
   {label:'Toggle Pixel Art Nearest-Neighbor Mode',cat:'View',run:()=>{prefs.pixelated=prefs.pixelated==='pixelated'?'smooth':'pixelated';savePrefs();applyPrefs();showToast('Rendering: '+prefs.pixelated,1200)}},
   {label:'Toggle Rulers & Snap Grid',cat:'View',run:()=>$('grid-toggle')?.click()},
