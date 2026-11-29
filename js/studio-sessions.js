@@ -145,6 +145,7 @@ async function openSavedSession(id){
   if(typeof redoS!=='undefined')redoS=[];
   if(typeof projectTitle!=='undefined')projectTitle=rec.name;
   if($('project-name'))$('project-name').value=rec.name;
+  if($('top-proj-name'))$('top-proj-name').value=rec.name||'Untitled';
   if(typeof updatePins==='function')updatePins();
   restoreExtraState(rec.extra);
   currentSessionId=rec.id;
@@ -301,8 +302,112 @@ jumpTool=function(tabName,id){
  prevJumpSes(tabName,id);
 };
 
-// Update empty screen button badge with count of saved sessions on boot!
-idbAll().then(list=>{
- if(list.length&&$('empty-sessions'))$('empty-sessions').textContent=`Previous sessions (${list.length})`;
-}).catch(()=>{});
+// Render Recent Sessions ("Continue editing") right on the Homepage + update button label safely
+async function renderHomeSessions(filterText=''){
+ const row=$('home-recent-row');
+ const list=await idbAll().catch(()=>[]);
+ const lbl=$('empty-sessions')?.querySelector('.ha-lbl');
+ if(list.length){
+  if(lbl)lbl.textContent=`Projects (${list.length})`;
+  else if($('empty-sessions')&&!$('empty-sessions').querySelector('svg'))$('empty-sessions').textContent=`Previous sessions (${list.length})`;
+ }
+ if(!row)return;
+ const q=(filterText||'').trim().toLowerCase();
+ const sorted=list
+  .filter(r=>!q||(r.name||'').toLowerCase().includes(q))
+  .sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.updatedAt||0)-(a.updatedAt||0))
+  .slice(0,8);
+ if(!sorted.length){
+  row.innerHTML=`<div class="home-ses-empty">${q?'No matching saved projects.':'Your saved local projects and auto-saved sessions will appear here automatically.'}</div>`;
+  return;
+ }
+ row.innerHTML=sorted.map(r=>`
+  <div class="home-ses-card" data-hsid="${escapeHtml(r.id)}" role="button" tabindex="0">
+   <div class="home-ses-thumb">
+    ${r.thumb?`<img src="${r.thumb}" alt="" loading="lazy">`:'<div class="home-ses-ph"></div>'}
+    <div class="home-ses-acts">
+     <button type="button" data-hsact="pin" title="${r.pinned?'Unpin':'Pin to top'}">${r.pinned?'Pinned':'Pin'}</button>
+     <button type="button" data-hsact="rename" title="Rename project">Rename</button>
+     <button type="button" data-hsact="del" title="Delete project">Delete</button>
+    </div>
+   </div>
+   <div class="home-ses-meta">
+    <strong>${escapeHtml(r.name||'Untitled Project')}</strong>
+    <small>${r.w||0}x${r.h||0}, ${fmtAgo(r.updatedAt||Date.now())}</small>
+   </div>
+  </div>
+ `).join('');
+}
+// Delegated click handler on #home-recent-row so clicks always open or run hover action reliably
+$('home-recent-row')?.addEventListener('click',async e=>{
+ const actBtn=e.target.closest('[data-hsact]');
+ const card=e.target.closest('[data-hsid]');
+ if(!card)return;
+ const id=card.dataset.hsid;
+ if(!id)return;
+ e.preventDefault();e.stopPropagation();
+ if(actBtn){
+  const act=actBtn.dataset.hsact;
+  if(act==='pin'){
+   const rec=await idbGet(id);if(!rec)return;
+   rec.pinned=!rec.pinned;await idbPut(rec);
+   renderHomeSessions($('home-search')?.value||'');
+  }else if(act==='rename'){
+   const rec=await idbGet(id);if(!rec)return;
+   const next=prompt('Rename project:',rec.name||'');
+   if(next&&next.trim()){
+    rec.name=next.trim();await idbPut(rec);
+    renderHomeSessions($('home-search')?.value||'');
+    showToast(`Renamed to "${rec.name}"`,1200);
+   }
+  }else if(act==='del'){
+   await idbDel(id);
+   if(currentSessionId===id)currentSessionId=null;
+   renderHomeSessions($('home-search')?.value||'');
+   showToast('Deleted project',1100);
+  }
+  return;
+ }
+ await openSavedSession(id);
+});
+$('home-recent-row')?.addEventListener('keydown',e=>{
+ if(e.key==='Enter'||e.key===' '){
+  const card=e.target.closest('[data-hsid]');
+  if(card&&card.dataset.hsid){e.preventDefault();openSavedSession(card.dataset.hsid)}
+ }
+});
+window._totoneFilterHomeSessions=renderHomeSessions;
+renderHomeSessions('');
+
+// Top-left inline editable project name (#top-proj-name)
+const topName=$('top-proj-name');
+if(topName){
+ const commitRename=async()=>{
+  const next=(topName.value||'').trim()||'Untitled';
+  topName.value=next;
+  if(typeof projectTitle!=='undefined')projectTitle=next;
+  if($('project-name'))$('project-name').value=next;
+  if(currentSessionId){
+   try{
+    const rec=await idbGet(currentSessionId);
+    if(rec&&rec.name!==next){
+     rec.name=next;rec.updatedAt=Date.now();
+     await idbPut(rec);
+     renderHomeSessions($('home-search')?.value||'');
+     showToast(`Renamed to "${next}"`,1200);
+    }
+   }catch{}
+  }
+ };
+ topName.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();topName.blur()}
+  else if(e.key==='Escape'){topName.blur()}
+ });
+ topName.addEventListener('blur',commitRename);
+ // Sync top-left name when opening a file
+ $('file')?.addEventListener('change',e=>{
+  const f=e.target.files?.[0];
+  if(f&&f.name)topName.value=f.name.replace(/\.[^.]+$/,'');
+ },true);
+}
 })();

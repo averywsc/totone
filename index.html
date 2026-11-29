@@ -29,17 +29,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/core.css?v=4">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=22">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=30">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
 <div class="hdr-brand"><h1>Totone</h1></div>
 <div class="hdr-files"><button id="open" title="Open image or .totone project (O)">Open</button><button id="new-canvas-open" title="New blank design or Magic Resize">New</button><button id="sessions-open" title="Previous Sessions &amp; Saved Browser Projects">Sessions</button><button id="project-menu" title="Save or open .totone project">Project</button></div>
-<div class="hdr-hist"><button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span class="lbl">Undo</span></button><button id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg><span class="lbl">Redo</span></button></div>
+<div class="hdr-hist"><button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span class="lbl">Undo</span></button><button id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg><span class="lbl">Redo</span></button><button id="hdr-reset-look" title="Complete Reset Photo / Look" aria-label="Reset photo"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Reset</span></button></div>
 <div class="hdr-view"><button id="cmp" title="Hold to compare original (\)">Compare</button>
 <label class="hd" title="Before / after split slider"><input type="checkbox" id="spl"> Split <input type="range" id="spr" min="1" max="99" value="50" aria-label="Split position"></label>
 <select id="zoom" aria-label="Zoom"><option value="0">Fit</option><option value="c" id="zc" hidden></option><option value=".5">50%</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option></select>
-<select id="mx" title="Working size for the next image" aria-label="Working size"><option value="1000">1000 px</option><option value="1400" selected>1400 px</option><option value="2000">2000 px</option><option value="4096">4096 px</option><option value="8192">Original (8K)</option></select></div>
+<select id="mx" title="Working size for the next image" aria-label="Working size"><option value="1000">1000 px</option><option value="1400" selected>1400 px</option><option value="2000">2000 px</option><option value="4096">4096 px</option><option value="8192">Original (8K)</option></select><input type="text" id="top-proj-name" class="hdr-proj-name" value="Untitled" aria-label="Project name" title="Click to rename project" spellcheck="false"></div>
 <span class="sp"></span>
 <button id="cmd-open" title="Command Palette — search any tool (Ctrl+K)"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><span class="cmd-lbl">Search tools, filters, AI…</span><span class="cmd-classic">Search</span> <kbd>Ctrl+K</kbd></button>
 <span class="sp pro-sp"></span>
@@ -66,6 +66,7 @@
 <button id="helpb">Keyboard Shortcuts</button>
 <button type="button" id="ui-mode-quick-toggle">Switch UI: Classic Mode</button>
 <button type="button" id="patch-notes-open">Patch Notes</button>
+<button type="button" id="copy-img-btn" title="Copy edited image to clipboard (Ctrl+Shift+C)">Copy Image (Ctrl+Shift+C)</button>
 <button type="button" id="share-totone-btn">Share Totone Link</button>
 <a id="more-donate-link" class="more-menu-link" href="https://buymeacoffee.com/averyuwubaka" target="_blank" rel="noopener noreferrer">♥ Donate / Support Totone</a>
 <button type="button" id="pwa-install-btn" hidden>Install Totone App</button>
@@ -112,7 +113,49 @@
 <button type="button" data-dock="auto" title="1-Click Smart Auto Enhance"><svg viewBox="0 0 24 24"><path d="M4 20L15 9M14 4v3M19 9h3M17.5 5.5l2-2M17.5 12.5l2 2"/></svg></button>
 <button type="button" data-dock="settings" title="Settings &amp; UI Theme Customizer (Ctrl+,)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </nav>
-<section id="stage"><div id="empty"><div class="empty-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-6 6-3-3-4 4"/></svg></div><span class="empty-title">Drop a photo or start a canvas</span><p class="empty-sub">Local-first photo editor, color grader &amp; design studio · Zero uploads</p><div class="bar empty-primary"><button id="empty-open" class="pri">Open image</button><button id="empty-new">New design</button><button id="empty-sample" hidden>Sample photo</button></div><div class="bar empty-secondary"><button id="empty-sessions">Previous sessions</button><button id="empty-elements">Web elements</button></div><div class="empty-presets" aria-label="Quick start canvas sizes"><button type="button" data-qsize="1080x1080"><strong>1:1</strong><small>Square</small></button><button type="button" data-qsize="1080x1350"><strong>4:5</strong><small>Portrait</small></button><button type="button" data-qsize="1080x1920"><strong>9:16</strong><small>Story</small></button><button type="button" data-qsize="1920x1080"><strong>16:9</strong><small>HD Video</small></button><button type="button" data-qsize="1800x1200"><strong>3:2</strong><small>Photo</small></button><button type="button" data-qsize="1200x1800"><strong>2:3</strong><small>Poster</small></button><button type="button" data-qsize="2560x1080"><strong>21:9</strong><small>Cinema</small></button><button type="button" data-qsize="1240x1754"><strong>A4</strong><small>Print</small></button></div><div class="empty-custom-dim" id="empty-custom-dim" aria-label="Custom canvas dimensions"><input type="number" id="ec-w" min="1" max="8192" step="any" value="1080" aria-label="Custom width"><span class="ec-x">×</span><input type="number" id="ec-h" min="1" max="8192" step="any" value="1350" aria-label="Custom height"><select id="ec-unit" aria-label="Dimension unit"><option value="px">px</option><option value="in">in (300dpi)</option><option value="cm">cm (300dpi)</option><option value="ratio">ratio</option></select><button type="button" id="ec-create">Create</button></div><button id="recover-empty" hidden>Recover last session</button><small class="empty-tip">Paste with Ctrl+V · Press Ctrl+K for any tool · Double-click sliders to reset</small><nav class="empty-seo-links" aria-label="Quick tools"><a href="discord-image-compressor/">Discord 10MB Compressor</a><a href="fix-concert-lighting/">Fix Concert Lighting</a><a href="open-psd-online/">Open PSD</a><a href="ai-background-remover/">AI Remove BG</a><a href="strip-exif-data/">Strip EXIF</a></nav></div><canvas id="c" aria-label="Image preview"></canvas><canvas id="stage-guides" aria-hidden="true"></canvas><div id="hist-hud" hidden aria-label="Live RGB Histogram"><div class="hud-head"><span>RGB Histogram</span><button type="button" id="hist-hud-close" title="Hide histogram">✕</button></div><canvas id="hist-hud-canvas" width="210" height="78"></canvas></div><div id="nav-minimap" hidden aria-label="Zoom Navigator"><canvas id="nav-mini-cv" width="144" height="108"></canvas><div id="nav-mini-box"></div></div><div id="split-handle" hidden title="Drag left/right to compare before &amp; after"><span>⇄</span></div><div id="ring"></div><div id="eyedrop-loupe" aria-hidden="true"><i></i><span>#ffffff</span></div><div id="layer-float-bar" role="toolbar" aria-label="Quick layer actions" hidden><button type="button" data-fl="warp" title="Warp this shape" hidden>Warp</button><button type="button" data-fl="dup" title="Duplicate layer (Ctrl+J)">Duplicate</button><button type="button" data-fl="flip" title="Flip horizontally">Flip</button><button type="button" data-fl="center" title="Centre on canvas">⊕</button><button type="button" data-fl="up" title="Bring forward">↑</button><button type="button" data-fl="down" title="Send backward">↓</button><span class="fl-sep"></span><input id="fl-op" type="range" min="0" max="100" value="100" title="Layer opacity" aria-label="Quick layer opacity"><span class="fl-sep"></span><button type="button" data-fl="rmbg" title="Remove background from layer">Remove BG</button><button type="button" data-fl="frame" title="Mask layer into a Canva frame">Frame</button><button type="button" data-fl="lock" title="Lock or unlock layer">Lock</button><button type="button" data-fl="del" title="Delete layer">✕</button></div><div id="drop-hint" aria-hidden="true">Drop image, layer, or .totone project</div><div id="ai-busy-overlay" hidden role="status" aria-live="polite"><div class="ai-busy-card"><div class="ai-spinner" aria-hidden="true"></div><strong id="ai-busy-title">Removing Background Locally…</strong><p id="ai-busy-msg">Running on-device AI in your browser.</p><div class="mini-prog"><div id="ai-busy-bar"></div></div></div></div><div id="brush-exit-bar" hidden role="status"><span id="brush-exit-lbl">Smooth edges brush</span><button type="button" id="brush-exit-btn" class="pri">Done (Esc)</button></div><button type="button" id="all-layers-btn" aria-expanded="false" aria-controls="all-layers-drawer" title="Show all layers in full">All Layers <b id="all-layers-count">0</b></button><div id="all-layers-drawer" hidden aria-label="All Layers"><div class="al-head"><strong>All Layers</strong><button type="button" id="all-layers-close" aria-label="Close">✕</button></div><div id="all-layers-list"></div></div><div id="stage-hud" role="toolbar" aria-label="Canvas quick controls" hidden><button type="button" id="hud-zout" title="Zoom out (−)">−</button><button type="button" id="hud-zoom-val" title="Fit to screen (Ctrl+0)">Fit</button><button type="button" id="hud-zin" title="Zoom in (+)">+</button><span class="hud-sep"></span><button type="button" id="hud-cmp" title="Hold to compare original (\)">Compare</button><button type="button" id="hud-split" title="Toggle before / after split">Split</button></div></section>
+<section id="stage"><div id="empty" class="studio-home">
+<div class="home-hero">
+<div class="empty-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-6 6-3-3-4 4"/></svg></div>
+<h1 class="empty-title">Start editing</h1>
+<p class="empty-sub">Free photo editor, color grader, and design studio in your browser.</p>
+<div class="home-mode-tabs" id="home-mode-tabs" role="tablist" aria-label="Home view">
+<button type="button" class="on" data-hm="all">Home</button>
+<button type="button" data-hm="recent">Recent Projects</button>
+<button type="button" data-hm="sizes">Canvas Sizes</button>
+</div>
+<div class="home-search-wrap">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+<input type="search" id="home-search" placeholder="Search recent projects, or press Enter to find any tool" aria-label="Search recent projects and tools">
+</div>
+</div>
+<div class="home-actions" aria-label="Quick start actions">
+<button type="button" id="empty-open" class="home-act pri"><span class="ha-ic ic-open"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span class="ha-lbl">Open photo</span></button>
+<button type="button" id="empty-new" class="home-act"><span class="ha-ic ic-blank"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span><span class="ha-lbl">Blank canvas</span></button>
+<button type="button" id="home-act-moodboard" class="home-act"><span class="ha-ic ic-board"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="10.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="6.5" rx="1.8"/><rect x="13.5" y="12.5" width="7.5" height="8.5" rx="1.8"/><rect x="3" y="16" width="7.5" height="5" rx="1.8"/></svg></span><span class="ha-lbl">Mood boards</span></button>
+<button type="button" id="home-act-polaroid" class="home-act"><span class="ha-ic ic-photo"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2"/><rect x="6.5" y="5" width="11" height="10" rx="1"/><circle cx="10" cy="8.8" r="1.2"/><path d="M6.5 13.5l3-2.5 2.5 2 2-1.8 3.5 3.3"/></svg></span><span class="ha-lbl">Photo board</span></button>
+<button type="button" id="empty-sessions" class="home-act"><span class="ha-ic ic-proj"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4.2l1.8 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16.5h5"/></svg></span><span class="ha-lbl">All projects</span></button>
+<button type="button" id="empty-elements" class="home-act"><span class="ha-ic ic-elem"><svg viewBox="0 0 24 24"><circle cx="8.5" cy="8.5" r="4.5"/><rect x="12" y="12" width="8.5" height="8.5" rx="2"/><path d="M16.5 3.5l3.5 6h-7z"/></svg></span><span class="ha-lbl">Elements</span></button>
+<button type="button" id="home-act-rmbg" class="home-act"><span class="ha-ic ic-ai"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></span><span class="ha-lbl">Remove BG</span></button>
+<button type="button" id="home-act-custom" class="home-act"><span class="ha-ic ic-size"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M9 12h6M12 9v6"/></svg></span><span class="ha-lbl">Custom size</span></button>
+<button id="empty-sample" hidden>Sample photo</button>
+</div>
+<div class="empty-custom-dim" id="empty-custom-dim" aria-label="Custom canvas dimensions" hidden>
+<input type="number" id="ec-w" min="1" max="8192" step="any" value="1080" aria-label="Custom width"><span class="ec-x">×</span><input type="number" id="ec-h" min="1" max="8192" step="any" value="1350" aria-label="Custom height"><select id="ec-unit" aria-label="Dimension unit"><option value="px">px</option><option value="in">in (300dpi)</option><option value="cm">cm (300dpi)</option><option value="ratio">ratio</option></select><button type="button" id="ec-create" class="pri">Create</button>
+</div>
+<button id="recover-empty" hidden>Recover last session</button>
+<div id="home-recent-sec" class="home-shelf-sec">
+<div class="home-shelf-head"><h2>Continue editing</h2><button type="button" class="home-see-all" id="home-see-sessions">See all</button></div>
+<div class="home-ses-grid" id="home-recent-row">
+<div class="home-ses-empty">Your saved local projects and auto-saved sessions will appear here automatically.</div>
+</div>
+</div>
+<div id="home-sizes-sec" class="home-shelf-sec">
+<div class="home-shelf-head"><h2>Quick Start Canvas Sizes</h2></div>
+<div class="empty-presets" aria-label="Quick start canvas sizes"><button type="button" data-qsize="1080x1080"><strong>1:1</strong><small>Square</small></button><button type="button" data-qsize="1080x1350"><strong>4:5</strong><small>Portrait</small></button><button type="button" data-qsize="1080x1920"><strong>9:16</strong><small>Story</small></button><button type="button" data-qsize="1920x1080"><strong>16:9</strong><small>HD Video</small></button><button type="button" data-qsize="1800x1200"><strong>3:2</strong><small>Photo</small></button><button type="button" data-qsize="1200x1800"><strong>2:3</strong><small>Poster</small></button><button type="button" data-qsize="2560x1080"><strong>21:9</strong><small>Cinema</small></button><button type="button" data-qsize="1240x1754"><strong>A4</strong><small>Print</small></button></div>
+</div>
+<small class="empty-tip">Drop an image anywhere, paste with Ctrl+V, or press Ctrl+K to jump to any tool.</small>
+<nav class="empty-seo-links" aria-label="Quick tools"><a href="discord-image-compressor/">Discord 10MB Compressor</a><a href="fix-concert-lighting/">Fix Concert Lighting</a><a href="open-psd-online/">Open PSD</a><a href="ai-background-remover/">AI Remove BG</a><a href="strip-exif-data/">Strip EXIF</a></nav>
+</div><canvas id="c" aria-label="Image preview"></canvas><canvas id="stage-guides" aria-hidden="true"></canvas><div id="hist-hud" hidden aria-label="Live RGB Histogram"><div class="hud-head"><span>RGB Histogram</span><button type="button" id="hist-hud-close" title="Hide histogram">✕</button></div><canvas id="hist-hud-canvas" width="210" height="78"></canvas></div><div id="nav-minimap" hidden aria-label="Zoom Navigator"><canvas id="nav-mini-cv" width="144" height="108"></canvas><div id="nav-mini-box"></div></div><div id="split-handle" hidden title="Drag left/right to compare before &amp; after"><span>⇄</span></div><div id="ring"></div><div id="eyedrop-loupe" aria-hidden="true"><i></i><span>#ffffff</span></div><div id="layer-float-bar" role="toolbar" aria-label="Quick layer actions" hidden><button type="button" data-fl="warp" title="Warp this shape" hidden>Warp</button><button type="button" data-fl="dup" title="Duplicate layer (Ctrl+J)">Duplicate</button><button type="button" data-fl="flip" title="Flip horizontally">Flip</button><button type="button" data-fl="center" title="Centre on canvas">⊕</button><button type="button" data-fl="up" title="Bring forward">↑</button><button type="button" data-fl="down" title="Send backward">↓</button><span class="fl-sep"></span><input id="fl-op" type="range" min="0" max="100" value="100" title="Layer opacity" aria-label="Quick layer opacity"><span class="fl-sep"></span><button type="button" data-fl="rmbg" title="Remove background from layer">Remove BG</button><button type="button" data-fl="frame" title="Mask layer into a Canva frame">Frame</button><button type="button" data-fl="lock" title="Lock or unlock layer">Lock</button><button type="button" data-fl="del" title="Delete layer">✕</button></div><div id="drop-hint" aria-hidden="true">Drop image, layer, or .totone project</div><div id="ai-busy-overlay" hidden role="status" aria-live="polite"><div class="ai-busy-card"><div class="ai-spinner" aria-hidden="true"></div><strong id="ai-busy-title">Removing Background Locally…</strong><p id="ai-busy-msg">Running on-device AI in your browser.</p><div class="mini-prog"><div id="ai-busy-bar"></div></div></div></div><div id="brush-exit-bar" hidden role="status"><span id="brush-exit-lbl">Smooth edges brush</span><button type="button" id="brush-exit-btn" class="pri">Done (Esc)</button></div><button type="button" id="all-layers-btn" aria-expanded="false" aria-controls="all-layers-drawer" title="Show all layers in full">All Layers <b id="all-layers-count">0</b></button><div id="all-layers-drawer" hidden aria-label="All Layers"><div class="al-head"><strong>All Layers</strong><button type="button" id="all-layers-close" aria-label="Close">✕</button></div><div id="all-layers-list"></div></div><div id="stage-hud" role="toolbar" aria-label="Canvas quick controls" hidden><button type="button" id="hud-zout" title="Zoom out (−)">−</button><button type="button" id="hud-zoom-val" title="Fit to screen (Ctrl+0)">Fit</button><button type="button" id="hud-zin" title="Zoom in (+)">+</button><span class="hud-sep"></span><button type="button" id="hud-cmp" title="Hold to compare original (\)">Compare</button><button type="button" id="hud-split" title="Toggle before / after split">Split</button></div></section>
 <aside>
 <button id="panel-height" aria-label="Change editing panel height">Panel height</button>
 <div id="mob-quick" hidden>
@@ -166,12 +209,14 @@
 <button role="tab" data-t="film" data-cat="color" title="Polaroid, Disposable Camera &amp; Film stocks">Film</button>
 <button role="tab" data-t="layers" data-cat="layers" hidden title="Layers, masks, blend modes &amp; retouch">Layers</button>
 <button role="tab" data-t="select" data-cat="edit" hidden title="Wand, lasso, color range &amp; cutout selections">Cutout</button>
+<button role="tab" data-t="masking" data-cat="edit" hidden title="Radial, Linear, Luminance &amp; Color Range Masks + Local Masked Grading">Masking</button>
 <button role="tab" data-t="crop" data-cat="edit" hidden title="Crop, expand, rotate &amp; aspect ratios">Crop</button>
 <button role="tab" data-t="draw" data-cat="edit" hidden title="Brushes, custom stamps, paint &amp; gradients">Draw</button>
 <button role="tab" data-t="warp" data-cat="edit" hidden title="Warp &amp; liquify brushes">Warp</button>
 <button role="tab" data-t="glints" data-cat="edit" hidden title="Old paper, grain, light leaks, bokeh &amp; optical overlays">Overlays</button>
 <button role="tab" data-t="borders" data-cat="edit" hidden title="Gallery, museum, deckle, 35mm &amp; custom uploaded image borders">Borders</button>
 <button role="tab" data-t="design" data-cat="design" hidden title="Sticker Mode, templates, shapes, frames &amp; QR">Studio</button>
+<button role="tab" data-t="boards" data-cat="design" hidden title="Custom Mood Boards, Photo Grids, Lookbooks &amp; Frame Formatter">Boards</button>
 <button role="tab" data-t="text" data-cat="design" hidden title="Typography, warped text &amp; paths">Type</button>
 <button role="tab" data-t="filters" data-cat="fx" hidden title="38 FX filters &amp; perspective skew">Filters</button>
 <button role="tab" data-t="pixel" data-cat="fx" hidden title="Pixel art, dithering &amp; retro effects">Retro</button>
@@ -190,6 +235,7 @@
 <label><span><input type="checkbox" id="rmbg-decontam" checked> Decontaminate edge halo</span></label>
 <div id="rmbg-prog-wrap" class="mini-prog" hidden><div id="rmbg-prog-bar"></div></div>
 <div class="bar"><button id="rmbg-smart" class="pri">Remove Background</button><button id="rmbg-refine">Refine hair / edges</button></div>
+<div class="bar"><button type="button" data-mbatch="bulk-rmbg" style="flex:1">Open Bulk Remove BG Workspace (Unlimited Photos)</button></div>
 <div class="rmbg-touchup" id="rmbg-touchup">
 <div class="rmbg-tu-head"><strong>Erase &amp; Restore Brush</strong><small>Press X to flip · [ ] size</small></div>
 <div class="el-chips rmbg-tu-modes" id="rmbg-tu-modes">
@@ -250,6 +296,14 @@
 <button type="button" class="studio-card" data-ng="relight"><span>3D AI Relighting</span><small>Virtual Studio Lights</small></button>
 <button type="button" class="studio-card" data-ng="transfer"><span>Steal Color Grade</span><small>Movie Color Transfer</small></button>
 <button type="button" class="studio-card" data-ai-act="trim"><span>Auto-Trim Borders</span><small>Crop Transparency</small></button>
+<button type="button" class="studio-card" data-hf="hf-caption"><span>AI Image Captioner</span><small>Hugging Face Local</small></button>
+<button type="button" class="studio-card" data-hf="hf-detect"><span>AI Object Detector</span><small>DETR Crop / Blur / Box</small></button>
+<button type="button" class="studio-card" data-hf="hf-denoise"><span>Bilateral Denoiser</span><small>Edge-Safe Skin &amp; ISO</small></button>
+<button type="button" class="studio-card" data-hf="hf-seam"><span>Seam Carving Resize</span><small>Content-Aware Liquid</small></button>
+<button type="button" class="studio-card" data-tk="tk-swap"><span>Selective Color Swap</span><small>Pick &amp; Replace Any Hue</small></button>
+<button type="button" class="studio-card" data-tk="tk-lensfix"><span>Lens &amp; CA Fixer</span><small>Distortion &amp; Defringe</small></button>
+<button type="button" class="studio-card" data-tk="tk-freqsep"><span>Frequency Separation</span><small>Pro Skin &amp; Detail Split</small></button>
+<button type="button" class="studio-card" data-tk="tk-scopes"><span>Cinema Scopes &amp; Loupe</span><small>Parade, Wave, Vector</small></button>
 </div>
 </div>
 
@@ -278,7 +332,7 @@
 <button type="button" class="studio-card" data-ai-act="batch"><span>PDF &amp; Batch ZIP</span><small>Bulk Convert / Compress</small></button>
 <button type="button" class="studio-card" data-ai-act="ba"><span>Before / After Split</span><small>Comparison PNG</small></button>
 <button type="button" class="studio-card" data-ai-act="wm"><span>Watermark &amp; EXIF</span><small>Tiled Mark + Camera Data</small></button>
-<button type="button" class="studio-card" data-ai-act="extras"><span>ASCII · Tile · Slicer</span><small>Matrix / Seamless / IG</small></button>
+<button type="button" class="studio-card" data-ai-act="extras"><span>ASCII, Tile &amp; Slicer</span><small>Matrix, Seamless, IG</small></button>
 </div>
 <h3>Open-Source Creative Lab</h3>
 <div class="studio-grid two ai-tool-grid">
@@ -290,6 +344,15 @@
 <button type="button" class="studio-card" data-ai-act="pfp"><span>Avatar / PFP Studio</span><small>Circular Ring 512px</small></button>
 <button type="button" class="studio-card" data-ai-act="meme"><span>Meme &amp; Caption</span><small>Impact / Bar / Poster</small></button>
 <button type="button" class="studio-card" data-ai-act="cvd"><span>Color Blind &amp; WCAG</span><small>Accessibility Check</small></button>
+<button type="button" class="studio-card" data-hf="hf-anaglyph"><span>3D Anaglyph &amp; HUD</span><small>Red/Cyan, Zebras, Focus</small></button>
+<button type="button" class="studio-card" data-hf="hf-seam"><span>Liquid Seam Carve</span><small>Avidan-Shamir Rescale</small></button>
+<button type="button" class="studio-card" data-tk="tk-tiler"><span>Carousel &amp; Poster Tiler</span><small>Swipe Slides &amp; Print Grid</small></button>
+<button type="button" class="studio-card" data-tk="tk-diff"><span>Image Diff &amp; PSNR</span><small>Heatmap, Onion, Split</small></button>
+<button type="button" class="studio-card" data-tk="tk-clahe"><span>CLAHE Dehaze</span><small>OpenCV Local Contrast</small></button>
+<button type="button" class="studio-card" data-tk="tk-kuwahara"><span>Kuwahara &amp; Blueprint</span><small>Oil Paint &amp; Sobel Art</small></button>
+<button type="button" class="studio-card" data-mbatch="video"><span>Video Frame Sheet</span><small>Inspect &amp; Extract Frames</small></button>
+<button type="button" class="studio-card" data-mbatch="bulk-rmbg"><span>Bulk Remove BG</span><small>Unlimited Photos to ZIP</small></button>
+<button type="button" class="studio-card" data-mbatch="batch-grade"><span>Batch Preset Export</span><small>Grade 50 Photos to ZIP</small></button>
 </div>
 </div>
 
@@ -297,10 +360,11 @@
 <h3>Presets</h3>
 <div class="tone-quick-bar">
 <div class="bar tone-actions"><button id="flip" class="pri">Flip preset</button><button id="rand">Random</button><button id="none">Off</button><button id="addp">Save</button><button id="rst">Reset</button></div>
+<div class="bar" style="margin-top:4px"><button type="button" id="preset-export-btn" style="flex:1">Export .totone-preset</button><button type="button" id="preset-import-btn" style="flex:1">Import Preset</button><input type="file" id="preset-import-file" accept=".json,.totone-preset.json" hidden></div>
 <label>Strength <input type="range" id="str" min="0" max="100" value="100"></label>
 </div>
 <input type="search" id="q" placeholder="Search presets" aria-label="Search presets"><div class="chips" id="pcat"><button class="on" data-c="all">All</button><button data-c="mono">Mono</button><button data-c="multi">Multi</button><button data-c="trio">Trio</button><button data-c="duo">Duo</button><button data-c="mine">Mine</button><button data-c="film">Film</button></div><div id="plist"></div>
-<details class="tone-adv"><summary>Gradient map &amp; stops</summary>
+<details class="tone-adv" open><summary>Gradient map &amp; stops</summary>
 <div class="gradient-editor">
 <div id="ramp" role="img" aria-label="Gradient stops from shadows to highlights"></div>
 <div id="gradient-handles" role="group" aria-label="Gradient colour stops"></div>
@@ -312,11 +376,22 @@
 <label>Location <input type="number" id="gradient-location" min="0" max="100" step="1" aria-label="Stop location in percent">%</label>
 <button id="gradient-delete">Remove stop</button>
 </div>
+<div class="bar" style="margin:6px 0">
+<button type="button" id="gm-pro-reverse">Reverse</button>
+<button type="button" id="gm-pro-even">Even Space</button>
+<button type="button" id="gm-pro-sample" title="Upload a reference photo to steal its gradient map">Sample Photo</button>
+<input type="file" id="gm-sample-file" accept="image/*" hidden>
+<button type="button" id="gm-pro-css">Copy CSS</button>
+</div>
+<label>Rotate all hues <input type="range" id="gm-hue-shift" min="-180" max="180" value="0"><output>0°</output></label>
+<label>Stop saturation <input type="range" id="gm-sat-shift" min="-100" max="100" value="0"><output>0%</output></label>
 <label><span><input type="checkbox" id="gradient-enabled"> Apply gradient map</span></label>
 <label>Map by <select id="gm-source"><option value="luma">Brightness</option><option value="light">Lightness</option><option value="red">Red channel</option><option value="green">Green channel</option><option value="blue">Blue channel</option></select></label>
 <label>Interpolation <select id="gm-curve"><option value="rgb">RGB</option><option value="smooth">Smooth stops</option><option value="linear">Linear light</option><option value="steps">Hard stops</option><option value="oklab">Perceptual (OKLab)</option></select></label>
 <label>Midpoint <input type="range" id="gm-mid" min="10" max="90" value="50"><output id="gm-value">50%</output></label>
 <div class="bar"><button id="gm-auto" title="Find a midpoint from the image or selection">Auto midpoint</button><button id="gm-reset">Reset mapping</button></div>
+<h4 style="margin:10px 0 6px;font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em">Studio Gradient Presets</h4>
+<div id="gm-pro-presets" class="gm-pro-presets"></div>
 </details>
 <details class="tone-adv"><summary>Custom stops &amp; harmony</summary>
 <div class="chips" id="ctn" style="grid-template-columns:repeat(3,1fr)"><button data-n="2">Duo</button><button data-n="3" class="on">Trio</button><button data-n="4">Four</button><button data-n="5">Five</button><button data-n="6">Six</button><button data-n="8">Eight</button></div>
@@ -404,6 +479,29 @@
 <h3>Quick styles</h3><div class="sty" id="tsty"></div></div>
 </div>
 <div class="pn" id="p-grade">
+<details class="tone-adv" id="copy-look-sec">
+<summary>Copy Look from Another Photo</summary>
+<p class="note">Upload any reference photo to copy its color grade, gradient map, contrast, or color palette onto your image.</p>
+<div class="bar">
+<button type="button" id="cl-ref-btn" class="pri" style="flex:1">Upload Reference Photo</button>
+<input type="file" id="cl-ref-file" accept="image/*" hidden>
+</div>
+<div id="cl-ref-info" hidden style="margin:6px 0">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+<canvas id="cl-ref-thumb" width="72" height="48" style="border-radius:6px;background:#111;object-fit:cover;flex:none"></canvas>
+<small id="cl-ref-name" class="note" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Reference loaded</small>
+</div>
+<div class="cl-swatches" id="cl-swatches" aria-label="Extracted reference colors"></div>
+<label>Match strength <input type="range" id="cl-mix" min="10" max="100" value="80"><output>80%</output></label>
+<div class="bar">
+<button type="button" id="cl-match-grade" class="pri">Copy Color Grade</button>
+<button type="button" id="cl-match-gm">Copy Gradient Map</button>
+</div>
+<div class="bar">
+<button type="button" id="cl-match-tone">Copy Contrast &amp; Tone</button>
+</div>
+</div>
+</details>
 <details id="lr-basic" open><summary>Basic Light &amp; Tone</summary>
 <div class="bar lr-top-bar"><button type="button" id="lr-auto">Auto</button><button type="button" id="lr-bw" aria-pressed="false">B&amp;W</button><button type="button" id="lr-hdr" aria-pressed="false">HDR</button><button type="button" id="lr-basic-reset">Reset</button></div>
 <div class="bar" style="align-items:center"><label style="margin:0;flex:1">White Balance <select id="lr-wb"><option value="custom">As Shot</option><option value="daylight">Daylight</option><option value="cloudy">Cloudy</option><option value="shade">Shade</option><option value="tungsten">Tungsten</option><option value="fluorescent">Fluorescent</option><option value="concert">Concert Red Fix</option></select></label><button type="button" id="lr-wb-pick" aria-pressed="false" title="Click a neutral grey/white area on photo">Pick WB</button></div>
@@ -692,7 +790,7 @@
 <label>Category <select id="ov-category"><option value="">All overlays</option><option>Light</option><option>Texture</option><option>Pattern</option><option>Frame</option><option>Water</option><option>Photo</option></select></label>
 <div class="ovg" id="ovg"></div><p class="note" id="ov-empty" hidden>No matching overlays.</p>
 </div>
-<div class="bar"><button type="button" onclick="document.querySelector('.tabs [data-t=glints]')?.click()" style="flex:1">Open Overlays &amp; Old Paper →</button><button type="button" onclick="document.querySelector('.tabs [data-t=borders]')?.click()" style="flex:1">Open Borders →</button></div>
+<div class="bar"><button type="button" onclick="document.querySelector('.tabs [data-t=glints]')?.click()" style="flex:1">Open Overlays &amp; Old Paper</button><button type="button" onclick="document.querySelector('.tabs [data-t=borders]')?.click()" style="flex:1">Open Borders</button></div>
 <div id="lctl" hidden><div class="bar"><button id="lup">Forward</button><button id="ldn">Backward</button></div><h3>Transform</h3><label>Size <input type="range" id="bs" min="3" max="400" value="100"></label><label>Rotate <input type="range" id="lr" min="-180" max="180" value="0"></label><div class="bar"><button id="lflip">Flip</button><button id="lr90">Rotate 90°</button><button id="lcrop">Crop</button><button id="lrc">Reset crop</button><button id="lfit">Fill canvas</button><button id="lcen">Centre</button></div><div class="bar"><button data-al="l">Left</button><button data-al="c">Centre</button><button data-al="r">Right</button><button data-al="t">Top</button><button data-al="m">Middle</button><button data-al="b">Bottom</button></div><h3>Effects</h3><label><span><input type="checkbox" id="fsh"> Shadow or glow</span><input type="color" id="fsc" value="#000000" aria-label="Shadow colour"></label><label>Across <input type="range" id="fsx" min="-100" max="100" value="12"></label><label>Down <input type="range" id="fsy" min="-100" max="100" value="12"></label><label>Blur <input type="range" id="fsb" min="0" max="80" value="18"></label><label>Strength <input type="range" id="fsa" min="0" max="100" value="60"></label><label><span><input type="checkbox" id="fol"> Outline</span><input type="color" id="foc" value="#ffffff" aria-label="Outline colour"></label><label>Width <input type="range" id="fow" min="1" max="60" value="6"></label><h3>Glow</h3><label><span><input type="checkbox" id="gon"> Glow</span><input type="color" id="gc" value="#7fd4ff" aria-label="Glow colour"></label><label>Size <input type="range" id="gr" min="2" max="200" value="40"></label><label>Strength <input type="range" id="gi" min="1" max="100" value="60"></label><label>Spread <input type="range" id="gsp" min="0" max="40" value="0"></label><label><span><input type="checkbox" id="gown"> Use the layer's own colours</span></label><label>Blend <select id="gbm"><option value="source-over">Normal</option><option value="screen">Screen</option><option value="lighter">Add</option></select></label><div class="sty" id="gpre"><button data-g="soft">Soft</button><button data-g="neon">Neon</button><button data-g="halo">Halo</button><button data-g="fire">Fire</button><button data-g="bloom">Bloom</button><button data-g="ice">Ice</button></div>
 <h3>Layer look</h3><label>Brightness <input type="range" id="lkb" min="-100" max="100" value="0"></label><label>Contrast <input type="range" id="lkc" min="-100" max="100" value="0"></label><label>Saturation <input type="range" id="lks" min="-100" max="100" value="0"></label><label>Hue shift <input type="range" id="lkh" min="-180" max="180" value="0"></label><label>Blur <input type="range" id="lkr" min="0" max="40" value="0"></label><label>Black and white <input type="range" id="lkg" min="0" max="100" value="0"></label><label><span><input type="checkbox" id="lki"> Invert</span></label><label><span><input type="checkbox" id="ltn"> Tint</span><input type="color" id="ltc" value="#ff5f2e" aria-label="Tint colour"></label><label>Tint amount <input type="range" id="lta" min="0" max="100" value="60"></label><div class="bar"><button id="ltone">Apply tone map to layer</button><button id="lklr">Reset look</button></div><p class="note" id="lmsg"></p>
 <h3>Transparency</h3><div class="bar"><button id="tkp">Pick colour</button><input type="color" id="tk" value="#ffffff" aria-label="Key colour"><button id="tkr">Remove colour</button></div><label>Tolerance <input type="range" id="ttl" min="0" max="200" value="40"></label><label>Softness <input type="range" id="tsf" min="0" max="100" value="30"></label><div class="bar"><select id="tgd" aria-label="Fade direction"><option value="l">Fade in from left</option><option value="r">Fade in from right</option><option value="t">Fade in from top</option><option value="b">Fade in from bottom</option></select><button id="tgf">Fade</button></div><label>Fade length <input type="range" id="tgl" min="10" max="100" value="60"></label><label>Edge size <input type="range" id="ted" min="1" max="50" value="8"></label><div class="bar"><button id="tef">Soften edges</button><button id="tia">Invert alpha</button><button id="tra">Reset alpha</button></div><label>Brightness cut <input type="range" id="tth" min="0" max="255" value="200"></label><div class="bar"><button id="tlt">Lights to clear</button><button id="tdk">Darks to clear</button></div><label><span><input type="checkbox" id="lsolo"> View layer alone</span></label></div><label><span><input type="checkbox" id="lgrade" checked> Colour grading includes layers</span></label><p class="note">Drag to move (it snaps to the centre and edges; hold Alt to skip). Corners resize and the round handle rotates (Shift snaps). Arrow keys nudge, Delete removes. The eye shows or hides, the lock protects a layer, double-click a name to rename, drag rows to reorder.</p></div>
@@ -723,6 +821,45 @@
 <details id="outside-frame"><summary>Outside frame</summary><label>Units <select id="outside-unit"><option value="pixels">Pixels</option><option value="percent">Percent of short edge</option></select></label>
 <label>Link edges <input type="checkbox" checked id="outside-link"></label><label>Top <input type="number" id="outside-top" min="0" value="4"></label><label>Right <input type="number" id="outside-right" min="0" value="4"></label><label>Bottom <input type="number" id="outside-bottom" min="0" value="4"></label><label>Left <input type="number" id="outside-left" min="0" value="4"></label><label>Frame color <input type="color" id="outside-color" value="#ffffff"></label><button id="outside-picker">Pick screen color</button><label>Opacity <input id="outside-opacity" type="range" min="0" max="100" value="100"></label><button id="outside-apply">Add outside frame</button><p class="note" role="status" id="outside-status"></p></details></div>
 
+<div class="pn" id="p-masking">
+<h3>Pro Masking Studio</h3>
+<p class="note">Create Radial, Linear, Luminance, or Color Range masks — drag directly on the canvas to position Radial masks, then grade locally or export as a Layer Mask.</p>
+<div class="el-chips" id="msk-type-bar">
+<button type="button" class="on" data-mt="radial">Radial</button>
+<button type="button" data-mt="linear">Linear</button>
+<button type="button" data-mt="luma">Luminance</button>
+<button type="button" data-mt="color">Color Range</button>
+</div>
+<div class="bar"><label style="margin:0"><input type="checkbox" id="msk-overlay-on" checked> Red mask overlay</label><label style="margin:0"><input type="checkbox" id="msk-inv"> Invert mask</label></div>
+<div id="msk-opt-radial">
+<label>Center X <input type="range" id="msk-cx" min="0" max="100" value="50"><output>50%</output></label>
+<label>Center Y <input type="range" id="msk-cy" min="0" max="100" value="50"><output>50%</output></label>
+<label>Radius X <input type="range" id="msk-rx" min="5" max="100" value="38"><output>38%</output></label>
+<label>Radius Y <input type="range" id="msk-ry" min="5" max="100" value="38"><output>38%</output></label>
+</div>
+<div id="msk-opt-linear" hidden>
+<label>Angle <input type="range" id="msk-ang" min="0" max="360" value="0"><output>0°</output></label>
+<label>Position <input type="range" id="msk-pos" min="0" max="100" value="50"><output>50%</output></label>
+</div>
+<div id="msk-opt-luma" hidden>
+<label>Shadow floor <input type="range" id="msk-llo" min="0" max="255" value="0"><output>0</output></label>
+<label>Highlight ceiling <input type="range" id="msk-lhi" min="0" max="255" value="128"><output>128</output></label>
+</div>
+<div id="msk-opt-color" hidden>
+<label>Target color <input type="color" id="msk-col" value="#3b82f6"></label>
+<label>Tolerance <input type="range" id="msk-tol" min="5" max="160" value="42"><output>42</output></label>
+</div>
+<label>Feather <input type="range" id="msk-feath" min="1" max="100" value="48"><output>48%</output></label>
+<div class="bar"><button type="button" id="msk-to-layer" class="pri" style="flex:1">Apply as Layer Mask</button><button type="button" id="msk-lift-layer">Cut Out Layer</button><button type="button" id="msk-ai-sub">AI Subject</button></div>
+<h3>Local Masked Grading</h3>
+<label>Exposure <input type="range" id="msk-exp" min="-3" max="3" step="0.1" value="0"><output>0</output></label>
+<label>Contrast <input type="range" id="msk-con" min="-100" max="100" value="0"><output>0</output></label>
+<label>Warmth <input type="range" id="msk-warm" min="-100" max="100" value="0"><output>0</output></label>
+<label>Saturation <input type="range" id="msk-sat" min="-100" max="100" value="0"><output>0</output></label>
+<label>Masked Blur <input type="range" id="msk-blur" min="0" max="30" value="0"><output>0 px</output></label>
+<label>Tint <input type="color" id="msk-tint-col" value="#3b82f6"><input type="range" id="msk-tint-amt" min="0" max="100" value="0"><output>0%</output></label>
+<div class="bar"><button type="button" id="msk-commit" class="pri" style="flex:1">Commit Masked Grade</button><button type="button" id="msk-reset-grade">Reset</button></div>
+</div>
 <div class="pn" id="p-borders">
 <h3>Borders &amp; Custom Frames</h3>
 <p class="note">Click any border style to preview live, or upload your own border image/texture.</p>
@@ -736,6 +873,18 @@
 <label>Inner corner radius <input type="range" id="brd-rad" min="0" max="60" value="0"><output>0 px</output></label>
 <label><span><input type="checkbox" id="brd-shadow" checked> Soft inner frame shadow</span></label>
 <div class="bar"><button type="button" id="brd-clear" disabled style="flex:1">Remove border</button></div>
+</div>
+<div class="pn" id="p-boards">
+<h3>Mood Boards &amp; Photo Boards</h3>
+<p class="note">Pick any board template to format photos inside frames, change paper/textured backgrounds, add washi tape &amp; auto-extract color palettes.</p>
+<div class="bar"><button type="button" id="boards-open-full" class="pri" style="flex:1">Open Full Mood Board Studio…</button></div>
+<input type="search" id="boards-search" placeholder="Search mood boards &amp; grids…" aria-label="Search mood boards" style="width:100%;margin:6px 0">
+<div class="el-chips" id="boards-cats" role="tablist" aria-label="Board categories">
+<button type="button" class="on" data-bcat="all">All (10)</button>
+<button type="button" data-bcat="wide">Landscape Boards</button>
+<button type="button" data-bcat="social">Grids &amp; Lookbooks</button>
+</div>
+<div id="boards-panel-grid" class="boards-panel-grid"></div>
 </div>
 <div class="pn" id="p-design">
 <div class="bar"><button id="design-new-btn" class="pri">New / Magic Resize</button><button id="design-elements-btn">Web elements</button></div>
@@ -1022,8 +1171,14 @@
 <label>Pages <select id="ex-pages-mode"><option value="current">Current page only</option><option value="all">All pages</option><option value="custom">Custom pages…</option></select></label>
 <label id="ex-pages-custom-row" hidden>Page numbers <input type="text" id="ex-pages-range" placeholder="e.g. 1, 3-5" value="1"></label>
 </div>
-<label>Format <select id="exf"><option value="png">PNG (Lossless · Transparent)</option><option value="jpg">JPEG (Universal Photo)</option><option value="webp">WebP (Smallest · Transparent)</option><option value="avif">AVIF (Next-Gen Ultra-Small)</option><option value="ico">ICO (Favicon 256×256)</option><option value="svg">SVG (Scalable Wrapper)</option><option value="pdf">PDF (Print-Ready Document)</option></select></label>
-<label>Size preset <select id="exs"><option value="0.25">25%</option><option value="0.5">50%</option><option value="1" selected>100% (Original)</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option><option value="-2048">Medium · max 2048 px</option><option value="-4096">Large · max 4096 px</option><option value="custom">Custom Width × Height</option></select></label>
+<div class="el-chips" id="ex-quick-presets" style="margin:4px 0 8px" aria-label="Quick export presets">
+<button type="button" data-exp="discord">Discord &lt;10MB</button>
+<button type="button" data-exp="ig">Instagram High-Res</button>
+<button type="button" data-exp="web">WebP Fast</button>
+<button type="button" data-exp="print">Print Lossless PNG</button>
+</div>
+<label>Format <select id="exf"><option value="png">PNG (Lossless, Transparent)</option><option value="jpg">JPEG (Universal Photo)</option><option value="webp">WebP (Smallest, Transparent)</option><option value="avif">AVIF (Next-Gen Ultra-Small)</option><option value="ico">ICO (Favicon 256×256)</option><option value="svg">SVG (Scalable Wrapper)</option><option value="pdf">PDF (Print-Ready Document)</option></select></label>
+<label>Size preset <select id="exs"><option value="0.25">25%</option><option value="0.5">50%</option><option value="1" selected>100% (Original)</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option><option value="-2048">Medium (max 2048 px)</option><option value="-4096">Large (max 4096 px)</option><option value="custom">Custom Width × Height</option></select></label>
 <div id="ex-custom-dims" class="exp-dims-row" hidden>
 <label>W <input type="number" id="ex-cw" min="16" max="8192" value="1080"> px</label>
 <label>H <input type="number" id="ex-ch" min="16" max="8192" value="1080"> px</label>
@@ -1614,7 +1769,75 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v7.9.0
+<pre id="patch-notes-text" class="patch-notes-pre">v8.8.0
+- Added Video Frame-by-Frame Contact Sheet &amp; Inspector: upload any MP4/WebM/MOV video to extract a 6-column cinema contact sheet with timestamps, step frame-by-frame (-1/+1 frame), open any frame full-res in Totone, add as a layer, or export the full Contact Sheet PNG
+- Added Bulk Remove Background Workspace: drop unlimited photos, remove all backgrounds locally with live checkerboard previews, Export All (.ZIP), or Drop All Into Project as separate transparent layers
+- Added Multi-Photo Batch Preset &amp; Look Exporter: apply your current Totone grade or a film look to 5-50+ photos at once and download a single ZIP
+- Added Shareable .totone-preset.json Export &amp; Import in Color -> Presets, plus Retouch Brush Done (Esc) bar
+
+v8.7.0
+- Added Complete Reset button right in the top header next to Undo/Redo, moved Project Name next to the 1400 px size picker, and removed divider lines across the interface
+- Fixed first image upload creating an extra Page 2 in studio-pages.js
+- Upgraded Gradient Map "Sample Photo" to upload any reference photo and steal its 4-stop shadow-to-highlight gradient
+- Added a dedicated "Copy Look from Another Photo" section in Color -> Grade (Copy Color Grade via Reinhard LAB, Copy Gradient Map, Copy Contrast &amp; Tone, and 6-color swatch extractor)
+- Fixed studio-toolkit.js to use core.js native APIs and added 2 new open-source image algorithms: CLAHE Adaptive Dehaze and Kuwahara Oil Paint / Sobel Blueprint Art
+- Added Drag-and-Drop photo appending and on-the-fly Aspect Ratio switcher (16:9, 1:1, 4:5, 9:16, 3:2, A4) in Mood Board Studio
+- Added Right-Click Canvas Context Menu on layers (Duplicate, Flip, Center, Bring to Front, Send to Back, Lock, Copy Layer PNG, Delete)
+
+v8.6.0
+- Fixed Mood Board and Photo Board buttons and editor loading by wiring directly into core.js (load, layers, refreshLayers, showToast)
+- Added Unlimited Photo Upload with Smart Auto-Layout (Auto Grid, Editorial Masonry, Polaroid Scatter, or Keep Template) so uploading any number of photos automatically arranges and sizes every frame
+- Added Edit All Photos Together in Mood Board Studio: apply 10 global film presets plus Brightness, Contrast, Saturation, and Warmth uniformly across every photo on the board at once
+
+v8.5.0
+- Fixed Continue Editing project cards on the homepage with delegated click handling and cache-busting, plus added quick hover Pin, Rename, and Delete actions right on each card
+- Upgraded Gradient Map 10x with 16 live visual gradient bar presets, real-time Hue Rotation and Saturation shift across all stops, Reverse, Even Space, Sample Photo Shadow-to-Highlight, and Copy CSS linear-gradient
+- Added Quick Export Presets (Discord under 10MB, Instagram High-Res, WebP Fast, Print Lossless PNG) in the Export dialog
+- Added automatic layer snapping to your drag-out Canvas Rulers guides
+- Cleaned up middle dots and arrow symbols across buttons and labels
+
+v8.4.0
+- Fixed homepage Recent Projects click to properly restore saved sessions (openSavedSession) and fixed the homepage search icon alignment
+- Added an inline editable Project Name right in the top-left header bar (click to rename, press Enter to save straight to your active browser session)
+- Upgraded Mood Boards to open in Totone Editor as real separate editable layers (background + each photo frame + board title)
+- Added Shift+Drag photo swapping between frames, plus + Add Frame, Duplicate, Swap Next, Delete, and Frame Width/Height controls inside Mood Board Studio
+- Added Interactive Canvas Rulers &amp; Drag-Out Guides (Shift+R or Grid &amp; Rulers — drag from top/left rulers to pull out cyan snap guides, double-click to remove)
+- Optimized startup performance by lazy-rendering Mood Board thumbnails only when Design → Boards is opened
+
+v8.3.2
+- Cleaned up homepage copy and removed jargon and middle-dot separators for a sharper, more natural Totone welcome screen
+
+v8.3.1
+- Moved Mood Boards &amp; Photo Boards into their own dedicated Design → Boards tab with live template previews, category filters &amp; search
+- Upgraded Homepage with a live "Continue editing" Recent Projects shelf (auto-loaded from your saved browser sessions) and sharper, color-coded Quick-Action icons
+
+v8.3.0
+- Added Custom Mood Board &amp; Photo Board Studio (10 editorial, scrapbook, 3x3 grid, lookbook, bento, polaroid, and 35mm contact sheet templates):
+  · Click any frame to upload a photo or Batch Fill all frames at once
+  · Drag directly inside any frame to pan/reposition, plus per-frame Zoom, Tilt, Fit/Fill mode, and Film Looks
+  · Board Background &amp; Frame Formatter: Paper, Linen, Dot Grid, Graph, Gradient, Charcoal, or custom photo background + Corner Radius, Frame Border, Drop Shadow, Washi Tape, Titles &amp; Auto Color Palette extraction
+  · Open directly in Totone Editor or download high-res PNG
+- Upgraded Totone Studio Homepage with a clean matte dark hero, mode tabs (Home / Mood Boards / Canvas Sizes), live search bar, quick-action icon strip, and live visual Mood Board &amp; Photo Board shelves
+
+v8.2.0
+- Added Pro Photo Toolkit (6 new client-side tools, all searchable via Ctrl+K):
+  · Selective Color Swap (on-canvas Eyedropper + surgical Hue / Saturation / Lightness replace with live preview)
+  · Lens &amp; Chromatic Aberration Fixer (Barrel/Pincushion distortion, Red/Cyan &amp; Blue/Yellow radial CA alignment, Lens Vignette recovery)
+  · Frequency Separation Pro Retouch (smooth color/tone while preserving fine texture, or split into 2 editable Low/High Frequency layers)
+  · Broadcast Cinema Scopes &amp; Live Pixel Loupe (RGB Parade, Luma Waveform, Vectorscope with Skin-Tone I-Line + live canvas RGB/HEX/HSL cursor HUD)
+  · Seamless Panorama Carousel &amp; Wall Poster Tiler (2-5 swipeable slides or 2x2 / 3x3 printable poster tiles with crop marks)
+  · Image Diff &amp; PSNR Inspector (compare any two images via Thermal Heatmap, Onion Skin, or Split Wipe with exact PSNR dB &amp; changed-pixel metrics)
+
+v8.1.0
+- Interactive On-Canvas Linear &amp; Radial Mask Handles: drag directly on the canvas to set Linear Gradient angle, position &amp; feather (with live start/mid/end handles), or Shift+drag on Radial Mask to resize its X/Y radius interactively.
+- 1-Click Copy Image to Clipboard (Ctrl+Shift+C): copy your edited photo directly as a crisp PNG to paste straight into Discord, Messages, or Figma without saving a file.
+- Full Ctrl+K Command Palette Coverage: registered Polaroid Studio, Sticker Mode, Per-Letter Studio, Pro Borders, Pro Masking, Custom Font Maker, Hugging Face AI Captioner &amp; Object Detector, Bilateral Denoiser, Seam Carving, 3D Anaglyph &amp; Cinema HUD in Ctrl+K search.
+
+v8.0.0
+- Dedicated Pro Masking Studio (Edit → Masking): interactive Radial Gradient (drag directly on canvas), Linear Gradient (sky/ground ND filter), Luminance Range (Shadows/Midtones/Highlights), and Color Range masks with live translucent Red Ruby Overlay, Local Masked Grading (Exposure, Contrast, Warmth, Saturation, Masked Blur &amp; Tint), 1-click Apply as Layer Mask, and Cut Out Layer.
+- Hugging Face Local AI &amp; Open-Source Image Science Lab (AI Studio &amp; FX → Pro Lab): added on-device Hugging Face ViT-GPT2 Image Captioner &amp; Alt-Text Generator, Hugging Face DETR ResNet-50 Object Detector (with 1-click Crop / Blur / Bounding Box per object), Edge-Preserving Bilateral Denoiser, Avidan-Shamir Content-Aware Seam Carving, 3D Red/Cyan Anaglyph, and Cinema Clipping Zebras &amp; Focus Peaking HUD.
+
+v7.9.0
 - Live Pixel &amp; Glitch Text FX (Design → Type → Pixel &amp; Glitch Text FX): apply non-destructive Pixelate (8-Bit), Ordered Dither, RGB Glitch Split, Halftone Dots, CRT Scanlines, Liquid Chrome, Distressed Ink, or Pixel Dissolve directly to any editable text layer with adjustable Pixel Size &amp; Intensity.
 
 v7.8.6
@@ -2060,6 +2283,306 @@ v1.0.0
 <button type="button" id="fm-close">Close</button>
 </div>
 </dialog>
+<dialog id="hf-open-dialog" class="studio-dialog" aria-label="Hugging Face Local AI &amp; Open-Source Image Science">
+<h2>Local AI &amp; Open-Source Image Lab</h2>
+<div class="el-chips" id="hf-tabs" role="tablist">
+<button type="button" class="on" data-hfp="hf-caption">AI Captioner (HF)</button>
+<button type="button" data-hfp="hf-detect">Object Detector (HF)</button>
+<button type="button" data-hfp="hf-denoise">Bilateral Denoise</button>
+<button type="button" data-hfp="hf-seam">Seam Carving</button>
+<button type="button" data-hfp="hf-anaglyph">3D Anaglyph &amp; HUD</button>
+</div>
+<div class="hf-pane" id="hf-caption">
+<p class="note">On-device Hugging Face <code>Xenova/vit-gpt2-image-captioning</code> — generates photo alt-text &amp; tags locally with zero uploads.</p>
+<div class="bar"><button type="button" id="hf-cap-run" class="pri">Generate Caption Locally</button><button type="button" id="hf-cap-copy">Copy</button></div>
+<p class="note" id="hf-cap-status" role="status"></p>
+<textarea id="hf-cap-out" rows="5" readonly placeholder="Caption and suggested tags will appear here…"></textarea>
+</div>
+<div class="hf-pane" id="hf-detect" hidden>
+<p class="note">On-device Hugging Face <code>Xenova/detr-resnet-50</code> — detects objects &amp; people locally so you can 1-click Crop, Blur, or Box any object.</p>
+<div class="bar"><button type="button" id="hf-det-run" class="pri">Detect Objects Locally</button></div>
+<p class="note" id="hf-det-status" role="status"></p>
+<div id="hf-det-list"></div>
+</div>
+<div class="hf-pane" id="hf-denoise" hidden>
+<p class="note">Edge-preserving Bilateral Filter — smooths high-ISO grain and skin texture while keeping sharp edges &amp; eyes crisp.</p>
+<label>Radius <input type="range" id="hf-dn-rad" min="1" max="6" value="3"><output>3 px</output></label>
+<label>Edge threshold <input type="range" id="hf-dn-str" min="8" max="90" value="32"><output>32</output></label>
+<label>Mix <input type="range" id="hf-dn-mix" min="10" max="100" value="80"><output>80%</output></label>
+<div class="bar"><button type="button" id="hf-denoise-run" class="pri">Apply Bilateral Denoise</button></div>
+</div>
+<div class="hf-pane" id="hf-seam" hidden>
+<p class="note">Avidan-Shamir Content-Aware Seam Carving — narrows your photo by removing lowest-energy background seams without squishing the subject.</p>
+<label>Trim width (%) <input type="range" id="hf-seam-pct" min="4" max="35" value="15"><output>15%</output></label>
+<div class="bar"><button type="button" id="hf-seam-run" class="pri">Run Content-Aware Seam Carve</button></div>
+</div>
+<div class="hf-pane" id="hf-anaglyph" hidden>
+<p class="note">Stereoscopic 3D Red/Cyan Anaglyph converter + real-time cinema camera Clipping Zebras &amp; Focus Peaking HUD.</p>
+<label>3D Stereo Shift <input type="range" id="hf-ana-shift" min="2" max="40" value="10"><output>10 px</output></label>
+<div class="bar"><button type="button" id="hf-anaglyph-run" class="pri">Apply 3D Red/Cyan Anaglyph</button></div>
+<h3>Live Cinema Camera HUD</h3>
+<label><span><input type="checkbox" id="hf-zebra-toggle"> Clipping Zebras (Red = Blown Whites, Blue = Crushed Blacks)</span></label>
+<label><span><input type="checkbox" id="hf-peak-toggle"> Green Focus Peaking (Sharp Edge Highlight)</span></label>
+</div>
+<div class="bar" style="justify-content:flex-end;margin-top:10px"><button type="button" id="hf-close">Close</button></div>
+</dialog>
+<dialog id="toolkit-dialog" class="studio-dialog" aria-label="Pro Photo Toolkit">
+<h2>Pro Photo Toolkit</h2>
+<div class="el-chips" id="tk-tabs" role="tablist">
+<button type="button" class="on" data-tkp="tk-swap">Color Swap</button>
+<button type="button" data-tkp="tk-lensfix">Lens &amp; CA Fix</button>
+<button type="button" data-tkp="tk-freqsep">Freq Separation</button>
+<button type="button" data-tkp="tk-scopes">Cinema Scopes</button>
+<button type="button" data-tkp="tk-tiler">Carousel &amp; Poster</button>
+<button type="button" data-tkp="tk-diff">Image Diff</button>
+<button type="button" data-tkp="tk-clahe">CLAHE Dehaze</button>
+<button type="button" data-tkp="tk-kuwahara">Kuwahara &amp; Sobel</button>
+</div>
+<div class="tk-pane" id="tk-swap">
+<p class="note">Surgically replace any specific color in your photo (e.g., car paint, sky, clothes) with live preview.</p>
+<div class="bar" style="align-items:center">
+<label style="margin:0;flex:1">Target color <input type="color" id="tk-swap-col" value="#e53935"></label>
+<button type="button" id="tk-swap-pick">Eyedropper (Click Photo)</button>
+</div>
+<label>Hue tolerance <input type="range" id="tk-swap-tol" min="5" max="90" value="28"><output>28°</output></label>
+<label>Edge softness <input type="range" id="tk-swap-soft" min="2" max="60" value="18"><output>18°</output></label>
+<label>Shift hue <input type="range" id="tk-swap-hue" min="-180" max="180" value="0"><output>0°</output></label>
+<label>Shift saturation <input type="range" id="tk-swap-sat" min="-100" max="100" value="0"><output>0%</output></label>
+<label>Shift lightness <input type="range" id="tk-swap-lit" min="-60" max="60" value="0"><output>0%</output></label>
+<div class="bar"><button type="button" id="tk-swap-apply" class="pri">Apply Color Swap</button><button type="button" id="tk-swap-reset">Reset</button></div>
+</div>
+<div class="tk-pane" id="tk-lensfix" hidden>
+<p class="note">Correct wide-angle barrel/pincushion distortion, purple/green chromatic aberration, and dark lens corners.</p>
+<label>Distortion (Barrel / Pincushion) <input type="range" id="tk-lens-dist" min="-100" max="100" value="0"><output>0</output></label>
+<label>Red / Cyan Fringe <input type="range" id="tk-lens-car" min="-100" max="100" value="0"><output>0</output></label>
+<label>Blue / Yellow Fringe <input type="range" id="tk-lens-cab" min="-100" max="100" value="0"><output>0</output></label>
+<label>Lens Vignette Recovery <input type="range" id="tk-lens-vig" min="-100" max="100" value="0"><output>0</output></label>
+<div class="bar"><button type="button" id="tk-lens-apply" class="pri">Apply Optical Fix</button><button type="button" id="tk-lens-reset">Reset</button></div>
+</div>
+<div class="tk-pane" id="tk-freqsep" hidden>
+<p class="note">Smooth lighting &amp; skin tone (Low Frequency) independently from fine pores &amp; crisp detail (High Frequency).</p>
+<label>Separation radius <input type="range" id="tk-fs-rad" min="2" max="24" value="6"><output>6 px</output></label>
+<label>Low-Freq Smooth <input type="range" id="tk-fs-smooth" min="0" max="100" value="45"><output>45%</output></label>
+<label>High-Freq Texture Detail <input type="range" id="tk-fs-detail" min="40" max="200" value="115"><output>115%</output></label>
+<div class="bar"><button type="button" id="tk-fs-apply" class="pri">Apply Retouch</button><button type="button" id="tk-fs-split">Split Into 2 Layers</button></div>
+</div>
+<div class="tk-pane" id="tk-scopes" hidden>
+<p class="note">Broadcast color grading scopes (RGB Parade, Luma Waveform, Vectorscope with Skin-Tone I-Line) + Live Pixel Loupe.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0">
+<div><small class="note">RGB Parade</small><canvas id="tk-scope-parade" width="240" height="120" style="width:100%;border-radius:6px;border:1px solid var(--edge)"></canvas></div>
+<div><small class="note">Luma Waveform</small><canvas id="tk-scope-wave" width="240" height="120" style="width:100%;border-radius:6px;border:1px solid var(--edge)"></canvas></div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;margin:6px 0">
+<div><small class="note">Vectorscope (Skin Line)</small><canvas id="tk-scope-vec" width="150" height="150" style="display:block;border-radius:6px;border:1px solid var(--edge)"></canvas></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px">
+<button type="button" id="tk-scopes-refresh">Refresh Scopes</button>
+<button type="button" id="tk-loupe-btn" class="pri">Toggle Live Pixel Loupe HUD</button>
+<p class="note" style="margin:0">Hover anywhere on your canvas to inspect exact X/Y coordinates, HEX, RGB, HSL, and Luma.</p>
+</div>
+</div>
+</div>
+<div class="tk-pane" id="tk-tiler" hidden>
+<p class="note">Split wide photos into seamless swipeable Instagram/LinkedIn carousel slides, or multi-page printable wall posters.</p>
+<label>Grid layout <select id="tk-tile-mode">
+<option value="carousel-2">Seamless Carousel (2 Slides · 2×1)</option>
+<option value="carousel-3" selected>Seamless Carousel (3 Slides · 3×1)</option>
+<option value="carousel-4">Seamless Carousel (4 Slides · 4×1)</option>
+<option value="carousel-5">Seamless Carousel (5 Slides · 5×1)</option>
+<option value="poster-2x2">Printable Wall Poster (2×2 = 4 Pages)</option>
+<option value="poster-3x3">Printable Wall Poster (3×3 = 9 Pages)</option>
+</select></label>
+<label><span><input type="checkbox" id="tk-tile-marks" checked> Add print crop marks &amp; tile labels (Poster modes)</span></label>
+<canvas id="tk-tile-prev" width="420" height="190" style="width:100%;border-radius:8px;border:1px solid var(--edge);margin:6px 0"></canvas>
+<div class="bar"><button type="button" id="tk-tile-export" class="pri">Export All Tiles (.PNG)</button></div>
+</div>
+<div class="tk-pane" id="tk-diff" hidden>
+<p class="note">Compare your current canvas against any second image to inspect compression artifacts, UI changes, or edits.</p>
+<div class="bar">
+<button type="button" id="tk-diff-load" class="pri">Load 2nd Image to Compare</button>
+<input type="file" id="tk-diff-file" accept="image/*" hidden>
+<select id="tk-diff-mode" style="flex:1">
+<option value="heat">Thermal Difference Heatmap</option>
+<option value="split">Side-by-Side Wipe</option>
+<option value="onion">Onion-Skin Opacity Blend</option>
+</select>
+</div>
+<label>Gain / Split / Opacity <input type="range" id="tk-diff-param" min="0" max="100" value="50"></label>
+<p class="note" id="tk-diff-stats" role="status">Waiting for comparison image…</p>
+<canvas id="tk-diff-prev" width="420" height="210" style="width:100%;border-radius:8px;border:1px solid var(--edge)"></canvas>
+</div>
+<div class="tk-pane" id="tk-clahe" hidden>
+<p class="note">Open-source Contrast Limited Adaptive Histogram Equalization (CLAHE) — restores local detail in hazy, backlit, or foggy photos without blowing out highlights.</p>
+<label>Clip limit <input type="range" id="tk-clahe-clip" min="1" max="6" step="0.2" value="2.4"><output>2.4</output></label>
+<label>Mix strength <input type="range" id="tk-clahe-mix" min="10" max="100" value="75"><output>75%</output></label>
+<div class="bar"><button type="button" id="tk-clahe-apply" class="pri">Apply CLAHE Dehaze</button></div>
+</div>
+<div class="tk-pane" id="tk-kuwahara" hidden>
+<p class="note">Open-source Kuwahara edge-preserving oil painting filter and Sobel architectural blueprint / ink line-art generator.</p>
+<label>Style <select id="tk-kuw-mode"><option value="kuwahara">Kuwahara Oil Paint</option><option value="blueprint">Sobel Architectural Blueprint</option><option value="ink">Sobel Black &amp; White Ink Sketch</option></select></label>
+<label>Brush radius (Kuwahara) <input type="range" id="tk-kuw-rad" min="1" max="5" value="3"><output>3 px</output></label>
+<div class="bar"><button type="button" id="tk-kuw-apply" class="pri">Apply Artistic Filter</button></div>
+</div>
+<div class="bar" style="justify-content:flex-end;margin-top:10px"><button type="button" id="tk-close">Close</button></div>
+</dialog>
+<dialog id="moodboard-dialog" class="studio-dialog mb-dialog" aria-label="Custom Mood Board &amp; Photo Board Studio">
+<div class="mb-head">
+<h2>Mood Board &amp; Photo Board Studio</h2>
+<div class="bar" style="margin:0">
+<button type="button" id="mb-batch-btn" class="pri">Upload Photos (Any Amount)</button>
+<input type="file" id="mb-batch-file" accept="image/*" multiple hidden>
+<select id="mb-layout-mode" aria-label="Auto-layout mode" style="min-height:30px">
+<option value="auto" selected>Auto Grid (Any Count)</option>
+<option value="masonry">Editorial Masonry</option>
+<option value="polaroid">Polaroid Scatter</option>
+<option value="template">Keep Template Slots</option>
+</select>
+<select id="mb-aspect" aria-label="Board aspect ratio" style="min-height:30px">
+<option value="">Template Ratio</option>
+<option value="1920x1080">16:9 Wide</option>
+<option value="1080x1080">1:1 Square</option>
+<option value="1080x1350">4:5 Portrait</option>
+<option value="1080x1920">9:16 Story</option>
+<option value="1800x1200">3:2 Photo</option>
+<option value="1240x1754">A4 Print</option>
+</select>
+<button type="button" id="mb-auto-pal">Auto Palette</button>
+<button type="button" id="mb-close">Close</button>
+</div>
+</div>
+<div class="el-chips" id="mb-tpl-strip" role="tablist" aria-label="Mood board templates"></div>
+<div class="mb-body">
+<div class="mb-stage">
+<canvas id="mb-preview" width="640" height="360"></canvas>
+<p class="note" style="margin:6px 0 0">Click a frame to select or upload. Drag inside a frame to pan. Shift+Drag onto another frame to swap photos.</p>
+</div>
+<div class="mb-controls">
+<h3 style="margin-top:0">Edit All Photos Together</h3>
+<label>Global preset <select id="mb-glook"><option value="none">Original</option><option value="warm">Warm Film</option><option value="golden">Golden Hour</option><option value="kodak">Vintage Kodak</option><option value="cool">Cool Editorial</option><option value="teal">Cinestill Teal</option><option value="matte">Faded Matte</option><option value="moody">Moody Dark</option><option value="bw">Classic B&amp;W</option><option value="punch">High Contrast</option></select></label>
+<label>Brightness <input type="range" id="mb-gbright" min="70" max="135" value="100"><output>100%</output></label>
+<label>Contrast <input type="range" id="mb-gcon" min="70" max="145" value="100"><output>100%</output></label>
+<label>Saturation <input type="range" id="mb-gsat" min="0" max="160" value="100"><output>100%</output></label>
+<label>Warmth <input type="range" id="mb-gwarm" min="0" max="50" value="0"><output>0%</output></label>
+<div class="bar"><button type="button" id="mb-gedit-reset" style="flex:1">Reset All Photo Edits</button></div>
+<h3 id="mb-slot-lbl">Frame 1</h3>
+<div class="bar">
+<button type="button" id="mb-slot-upload" class="pri" style="flex:1">Upload / Replace Photo</button>
+<input type="file" id="mb-slot-file" accept="image/*" hidden>
+<button type="button" id="mb-center-photo">Center</button>
+<button type="button" id="mb-slot-clear">Clear</button>
+</div>
+<div class="bar">
+<button type="button" id="mb-add-frame">+ Add Frame</button>
+<button type="button" id="mb-dup-frame">Duplicate</button>
+<button type="button" id="mb-swap-next">Swap Next</button>
+<button type="button" id="mb-del-frame">Delete</button>
+</div>
+<label>Frame width <input type="range" id="mb-fw" min="8" max="92" value="30"><output>30%</output></label>
+<label>Frame height <input type="range" id="mb-fh" min="8" max="92" value="40"><output>40%</output></label>
+<label>Photo zoom <input type="range" id="mb-zoom" min="100" max="260" value="100"><output>100%</output></label>
+<label>Frame tilt <input type="range" id="mb-rot" min="-15" max="15" value="0"><output>0°</output></label>
+<label>Fit mode <select id="mb-fit"><option value="cover">Fill frame (Cover)</option><option value="contain">Fit whole photo</option></select></label>
+<label>Frame look <select id="mb-filter"><option value="none">Original</option><option value="warm">Warm Film</option><option value="cool">Cool Editorial</option><option value="matte">Faded Matte</option><option value="bw">Classic B&amp;W</option><option value="punch">High Contrast</option></select></label>
+<h3>Board Background &amp; Frame Style</h3>
+<div class="mb-swatches" id="mb-bg-swatches">
+<input type="color" id="mb-bg-col" value="#f5f3ee" aria-label="Background color">
+<button type="button" data-bgc="#f5f3ee" style="background:#f5f3ee" title="Warm Paper"></button>
+<button type="button" data-bgc="#ece7df" style="background:#ece7df" title="Stone Linen"></button>
+<button type="button" data-bgc="#ffffff" style="background:#ffffff" title="Pure White"></button>
+<button type="button" data-bgc="#dce4dd" style="background:#dce4dd" title="Sage Mist"></button>
+<button type="button" data-bgc="#e8dfd8" style="background:#e8dfd8" title="Blush Sand"></button>
+<button type="button" data-bgc="#1e1f23" style="background:#1e1f23" title="Studio Charcoal"></button>
+<button type="button" data-bgc="#141518" style="background:#141518" title="Darkroom Black"></button>
+<button type="button" id="mb-bg-upload" style="margin-left:auto;width:auto;padding:0 8px;font-size:11px">Photo BG…</button>
+<input type="file" id="mb-bg-file" accept="image/*" hidden>
+</div>
+<label>Texture <select id="mb-bg-style"><option value="paper">Warm Paper</option><option value="solid">Solid Matte</option><option value="linen">Linen Canvas</option><option value="dotgrid">Dot Grid</option><option value="graph">Graph Paper</option><option value="gradient">Soft Gradient</option><option value="charcoal">Darkroom Grain</option></select></label>
+<label>Corner radius <input type="range" id="mb-radius" min="0" max="36" value="10"><output>10 px</output></label>
+<label>Frame border <input type="range" id="mb-borderw" min="0" max="24" value="0"><output>0 px</output></label>
+<label>Border color <input type="color" id="mb-bordercol" value="#ffffff"></label>
+<label>Drop shadow <input type="range" id="mb-shadow" min="0" max="100" value="22"><output>22%</output></label>
+<label><span><input type="checkbox" id="mb-tape"> Add translucent washi tape strips</span></label>
+<h3>Board Title &amp; Caption</h3>
+<label>Title <input type="text" id="mb-title" value="MOOD BOARD" placeholder="Board title…"></label>
+<label>Subtitle <input type="text" id="mb-sub" value="CURATED VISUAL DIRECTION" placeholder="Subtitle…"></label>
+<label>Title font <select id="mb-font"><option value="serif">Editorial Serif</option><option value="sans">Clean Modern Sans</option><option value="hand">Handwritten Script</option><option value="mono">Contact Sheet Mono</option></select></label>
+</div>
+</div>
+<div class="bar" style="justify-content:flex-end;margin-top:10px">
+<button type="button" id="mb-download">Download High-Res PNG</button>
+<button type="button" id="mb-open-editor" class="pri">Open in Totone Editor</button>
+</div>
+</dialog>
+<dialog id="video-frames-dialog" class="studio-dialog mb-dialog" aria-label="Video Frame-by-Frame Contact Sheet &amp; Inspector">
+<div class="mb-head">
+<h2>Video Frame Contact Sheet &amp; Inspector</h2>
+<div class="bar" style="margin:0">
+<button type="button" id="vf-upload-btn" class="pri">Upload Video (MP4 / WebM / MOV)</button>
+<input type="file" id="vf-file" accept="video/*" hidden>
+<select id="vf-mode" aria-label="Frame extraction mode" style="min-height:30px">
+<option value="count-18">18 Frames</option>
+<option value="count-24">24 Frames</option>
+<option value="count-36" selected>36 Frames (6x6 Sheet)</option>
+<option value="count-48">48 Frames</option>
+<option value="count-60">60 Frames</option>
+<option value="step-0.5">Every 0.5s</option>
+<option value="step-1">Every 1.0s</option>
+<option value="step-2">Every 2.0s</option>
+</select>
+<button type="button" id="vf-export-sheet">Export Sheet PNG</button>
+<button type="button" id="vf-edit-sheet">Edit Sheet</button>
+<button type="button" id="vf-close">Close</button>
+</div>
+</div>
+<div id="vf-step-wrap" class="bar" hidden style="align-items:center;margin:6px 0">
+<button type="button" id="vf-prev-f">-1 Frame</button>
+<button type="button" id="vf-next-f">+1 Frame</button>
+<input type="range" id="vf-scrub" min="0" max="10" step="0.04" value="0" style="flex:1">
+<small id="vf-step-ts" class="note" style="margin:0;min-width:48px">0.00s</small>
+<button type="button" id="vf-scrub-cap" class="pri">Capture Exact Frame</button>
+</div>
+<p class="note" id="vf-status" role="status" style="margin:4px 0 8px">Upload or drop any video file to inspect every frame individually with timestamps.</p>
+<div id="vf-sel-bar" class="bar" hidden style="background:var(--bg);padding:8px 10px;border-radius:8px;margin-bottom:8px;align-items:center">
+<strong id="vf-sel-lbl" style="font-size:12px;margin-right:auto">Selected frame</strong>
+<button type="button" id="vf-open-frame" class="pri">Open Frame in Editor</button>
+<button type="button" id="vf-layer-frame">Add as Layer</button>
+<button type="button" id="vf-dl-frame">Download PNG</button>
+</div>
+<div id="vf-grid" class="vf-grid"><div class="vf-empty">Upload any MP4, WebM, or MOV video to extract a frame-by-frame contact sheet.</div></div>
+</dialog>
+<dialog id="bulk-rmbg-dialog" class="studio-dialog mb-dialog" aria-label="Bulk Remove Background Workspace">
+<div class="mb-head">
+<h2>Bulk Remove Background Workspace</h2>
+<div class="bar" style="margin:0">
+<button type="button" id="br-upload-btn" class="pri">Add Photos (Any Amount)</button>
+<input type="file" id="br-file" accept="image/*" multiple hidden>
+<select id="br-mode" aria-label="Cutout mode" style="min-height:30px">
+<option value="border" selected>Smart Border Flood-Fill (Fast)</option>
+<option value="white">White / Solid Backdrop Key</option>
+</select>
+<button type="button" id="br-run-all" class="pri">Remove BG on All</button>
+<button type="button" id="br-drop-all">Drop All Into Project</button>
+<button type="button" id="br-export-zip">Export All (.ZIP)</button>
+<button type="button" id="br-clear">Clear</button>
+<button type="button" id="br-close">Close</button>
+</div>
+</div>
+<label style="max-width:340px">Edge sensitivity <input type="range" id="br-sens" min="10" max="95" value="46"><output>46</output></label>
+<p class="note" id="br-status" role="status" style="margin:4px 0 8px">Drop as many photos as you want, remove all backgrounds locally, then export a ZIP or drop all cutouts onto your canvas.</p>
+<div id="br-grid" class="br-grid"><div class="vf-empty">Drop as many photos as you want here to batch remove their backgrounds locally.</div></div>
+</dialog>
+<dialog id="batch-grade-dialog" class="studio-dialog" aria-label="Multi-Photo Batch Preset Exporter">
+<h2>Multi-Photo Batch Preset &amp; Look Exporter</h2>
+<p class="note">Select 5 to 50 photos at once, apply your current Totone color grade or a film look, resize, and download as a single ZIP.</p>
+<div class="bar"><button type="button" id="bg-upload-btn" class="pri" style="flex:1">Select Photos (5 to 50+)</button><input type="file" id="bg-file" accept="image/*" multiple hidden></div>
+<label>Look to apply <select id="bg-preset"><option value="current" selected>Current Totone Grade Sliders</option><option value="warm">Warm Film</option><option value="cool">Cool Editorial</option><option value="vivid">Vivid Pop</option><option value="matte">Faded Matte</option><option value="bw">Classic B&amp;W</option></select></label>
+<label>Max width <select id="bg-maxw"><option value="0">Original Size</option><option value="2048" selected>2048 px (High-Res)</option><option value="1400">1400 px (Web)</option><option value="1080">1080 px (Social)</option></select></label>
+<label>Format <select id="bg-fmt"><option value="image/jpeg" selected>JPEG (92%)</option><option value="image/webp">WebP (90%)</option><option value="image/png">PNG (Lossless)</option></select></label>
+<p class="note" id="bg-status" role="status">No photos selected.</p>
+<div class="bar" style="justify-content:flex-end;margin-top:10px">
+<button type="button" id="bg-run-zip" class="pri">Process &amp; Download ZIP</button>
+<button type="button" id="bg-close">Close</button>
+</div>
+</dialog>
 <dialog id="cmd-dialog" class="studio-dialog" aria-label="Command Palette">
 <input type="search" id="cmd-input" placeholder="Type any tool, filter, theme, safe-zone, export, or action…" autocomplete="off">
 <div id="cmd-list" role="listbox"></div>
@@ -2080,8 +2603,8 @@ v1.0.0
 <script defer src="js/studio-lab10.js"></script>
 <script defer src="js/studio-polish.js"></script>
 <script defer src="js/studio-cutout-pro.js"></script>
-<script defer src="js/studio-sessions.js"></script>
-<script defer src="js/studio-pages.js"></script>
+<script defer src="js/studio-sessions.js?v=85"></script>
+<script defer src="js/studio-pages.js?v=87"></script>
 <script defer src="js/studio-ultimate.js"></script>
 <script defer src="js/studio-nextgen.js"></script>
 <script defer src="js/studio-wave6.js"></script>
@@ -2091,6 +2614,14 @@ v1.0.0
 <script defer src="js/studio-stickers.js"></script>
 <script defer src="js/studio-creative.js"></script>
 <script defer src="js/studio-fontmaker.js"></script>
+<script defer src="js/studio-masking.js"></script>
+<script defer src="js/studio-hf-open.js"></script>
+<script defer src="js/studio-toolkit.js?v=87"></script>
+<script defer src="js/studio-moodboard.js?v=87"></script>
+<script defer src="js/studio-rulers.js?v=86"></script>
+<script defer src="js/studio-gradmap-pro.js?v=87"></script>
+<script defer src="js/studio-contextmenu.js?v=87"></script>
+<script defer src="js/studio-media-batch.js?v=88"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

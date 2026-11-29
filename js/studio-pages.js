@@ -168,26 +168,19 @@ $('sb-pages-btn')?.addEventListener('click',()=>{
  renderPagesBar();
 });
 
-/* ========== Auto-New-Page Hook on load(file) (Templates, New Design, Collages, Mockups, Sample) ========== */
+/* ========== Sync Active Page on load(file) without auto-spawning Page 2 ========== */
 const origLoad=typeof load==='function'?load:null;
 if(origLoad){
  load=async function(file,...rest){
-  const hadBase=!!base;
-  if(hadBase&&!internalLoad){
-   ensureInitialPage();
-   saveCurrentPageSnapshot();
-  }
   const res=await origLoad.call(this,file,...rest);
   if(!internalLoad&&base){
-   const cleanName=(file?.name||'').replace(/\.[^.]+$/,'')||`Page ${pages.length+1}`;
-   if(!hadBase&&!pages.length){
+   const cleanName=(file?.name||'').replace(/\.[^.]+$/,'')||'Page 1';
+   if(!pages.length){
     pages=[{id:'pg_'+Date.now().toString(36),name:cleanName,w:W,h:H,thumb:captureThumbUrl(),bundle:null,lr:captureLr()}];
     activeIdx=0;
    }else{
-    pages.push({id:'pg_'+Date.now().toString(36)+pages.length,name:cleanName,w:W,h:H,thumb:captureThumbUrl(),bundle:null,lr:captureLr()});
-    activeIdx=pages.length-1;
-    barVisible=true;
-    showToast(`Opened "${cleanName}" on Page ${pages.length}!`,1500);
+    const idx=Math.max(0,activeIdx);
+    pages[idx]={...pages[idx],name:cleanName,w:W,h:H,thumb:captureThumbUrl(),bundle:null,lr:captureLr()};
    }
    renderPagesBar();
   }

@@ -434,9 +434,25 @@ function buildCommandItems(){
   {label:'OCR Grab Text from Image (Tesseract AI)',cat:'Pro Studio',run:()=>window.openProStudioTab?.('ocr')},
   {label:'Tiled Copyright Watermark & EXIF Inspector',cat:'Pro Studio',run:()=>window.openProStudioTab?.('wm')},
   {label:'Copy Full Canvas PNG to Clipboard (Ctrl+Shift+C)',cat:'Quick QoL',run:()=>window.copyTotoneCanvas?.()},
+  {label:'Custom Mood Board & Photo Board Studio (10 Templates + Frame Formatter)',cat:'Design',run:()=>window._totoneOpenMoodBoard?.('editorial-wide')},
+  {label:'Instagram 3x3 Aesthetic Grid & Lookbook Board',cat:'Design',run:()=>window._totoneOpenMoodBoard?.('ig-grid-3x3')},
+  {label:'Polaroid Pinboard & 35mm Contact Sheet Board',cat:'Design',run:()=>window._totoneOpenMoodBoard?.('polaroid-pinboard')},
+  {label:'Selective Color Swap (Pick & Replace Any Hue)',cat:'Pro Toolkit',run:()=>window._totoneOpenToolkit?.('tk-swap')},
+  {label:'Lens & Chromatic Aberration Fixer (Barrel / Fringe / Vignette)',cat:'Pro Toolkit',run:()=>window._totoneOpenToolkit?.('tk-lensfix')},
+  {label:'Frequency Separation Pro Retouch (Smooth + Detail / 2 Layers)',cat:'Pro Toolkit',run:()=>window._totoneOpenToolkit?.('tk-freqsep')},
+  {label:'Broadcast Cinema Scopes (RGB Parade / Waveform / Vectorscope & Loupe)',cat:'Pro Toolkit',run:()=>window._totoneOpenToolkit?.('tk-scopes')},
+  {label:'Seamless Panorama Carousel & Wall Poster Tiler',cat:'Pro Toolkit',run:()=>window._totoneOpenToolkit?.('tk-tiler')},
+  {label:'Image Diff & PSNR Inspector (Heatmap / Onion / Split)',cat:'Pro Toolkit',run:()=>window._totoneOpenToolkit?.('tk-diff')},
+  {label:'CLAHE Adaptive Contrast & Dehaze (OpenCV Algorithm)',cat:'Open Source',run:()=>window._totoneOpenToolkit?.('tk-clahe')},
+  {label:'Kuwahara Oil Paint & Sobel Blueprint Art',cat:'Open Source',run:()=>window._totoneOpenToolkit?.('tk-kuwahara')},
+  {label:'Video Frame-by-Frame Contact Sheet & Inspector',cat:'Media',run:()=>window._totoneOpenVideoFrames?.()},
+  {label:'Bulk Remove Background Workspace (Unlimited Photos to ZIP / Layers)',cat:'AI',run:()=>window._totoneOpenBulkRmbg?.()},
+  {label:'Multi-Photo Batch Preset & Look Exporter (ZIP)',cat:'Export',run:()=>window._totoneOpenBatchGrade?.()},
+  {label:'Export Shareable .totone-preset.json File',cat:'Color',run:()=>window._totoneExportPreset?.()},
   {label:'Toggle Live Floating RGB Histogram HUD',cat:'View',run:()=>{prefs.hist=!prefs.hist;savePrefs();applyPrefs();showToast(prefs.hist?'RGB Histogram ON':'RGB Histogram OFF',1100)}},
   {label:'Toggle Pixel Art Nearest-Neighbor Mode',cat:'View',run:()=>{prefs.pixelated=prefs.pixelated==='pixelated'?'smooth':'pixelated';savePrefs();applyPrefs();showToast('Rendering: '+prefs.pixelated,1200)}},
   {label:'Toggle Rulers & Snap Grid',cat:'View',run:()=>$('grid-toggle')?.click()},
+  {label:'Toggle Interactive Canvas Rulers & Drag-Out Guides (Shift+R)',cat:'View',run:()=>window._totoneToggleRulers?.()},
   {label:'1-Click Smart Auto Enhance',cat:'AI / Color',run:()=>document.querySelector('[data-dock="auto"]')?.click()},
   {label:'AI Remove Background (RMBG-1.4)',cat:'AI',run:()=>document.querySelector('[data-dock="rmbg"]')?.click()},
   {label:'AI Image Upscaler (ESRGAN 2x / 4x)',cat:'AI',run:()=>$('upscale-open')?.click()},
@@ -727,6 +743,60 @@ if(pjBar){
   b.addEventListener('click',()=>setTimeout(scanActivePanelFeatures,40));
  });
  setTimeout(scanActivePanelFeatures,160);
+}
+
+/* Copy Full Edited Canvas to Clipboard (Ctrl+Shift+C) */
+async function copyCanvasToClipboard(){
+ if(!base){showToast('Open an image first',1400);return}
+ try{
+  if(!navigator.clipboard?.write||typeof ClipboardItem==='undefined')throw Error('Clipboard image copy unavailable');
+  render(false);
+  const blob=await new Promise(res=>c.toBlob(res,'image/png'));
+  draw(true);
+  await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+  showToast('Copied image to clipboard! Paste anywhere with Ctrl+V.',1800);
+ }catch(e){
+  showToast('Clipboard copy blocked by browser — use Export (Ctrl+S)',2000);
+ }
+}
+window.copyCanvasToClipboard=copyCanvasToClipboard;
+$('copy-img-btn')?.addEventListener('click',copyCanvasToClipboard);
+$('exp-copy-btn')?.addEventListener('click',copyCanvasToClipboard);
+window.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='c'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){
+  e.preventDefault();copyCanvasToClipboard();
+ }
+});
+
+/* Register v6-v8 Flagship Features in Command Palette (Ctrl+K) */
+const _origBuildCmd=typeof buildCommandList==='function'?buildCommandList:null;
+if(_origBuildCmd){
+ const extraCmds=[
+  {label:'Polaroid & Disposable Camera Studio',cat:'Film',kw:'polaroid disposable quicksnap funsaver instax aged film date stamp sharpie',run:()=>window.openPolaroidMode?.()},
+  {label:'Sticker Mode Studio (Metallic / Foil / Die-Cut)',cat:'Design',kw:'sticker chrome holo gold silver shadow diecut upload',run:()=>{document.querySelector('.tabs [data-t="design"]')?.click();setTimeout(()=>$('sticker-studio')?.scrollIntoView({behavior:'smooth'}),40)}},
+  {label:'Per-Letter Image, Font & Color Studio',cat:'Type',kw:'letter per-letter fill image font color ransom',run:()=>{document.querySelector('.tabs [data-t="text"]')?.click();setTimeout(()=>{$('per-letter-studio')&&($('per-letter-studio').open=true);$('per-letter-studio')?.scrollIntoView({behavior:'smooth'})},40)}},
+  {label:'Pro Borders & Custom Image Borders',cat:'Edit',kw:'border frame mat deckle film35 upload custom border',run:()=>document.querySelector('.tabs [data-t="borders"]')?.click()},
+  {label:'Pro Masking Studio (Radial / Linear / Luma / Color)',cat:'Edit',kw:'mask radial linear gradient luminance color range local grade',run:()=>document.querySelector('.tabs [data-t="masking"]')?.click()},
+  {label:'Custom Font Maker & .OTF Exporter',cat:'Type',kw:'font maker draw letters otf ttf import export opentype',run:()=>window.openFontMaker?.()},
+  {label:'Hugging Face AI Image Captioner & Alt-Text',cat:'AI',kw:'caption alt text tags huggingface vit gpt2 local',run:()=>window.openHFOpenSuite?.('hf-caption')},
+  {label:'Hugging Face AI Object Detector (Crop/Blur/Box)',cat:'AI',kw:'detect objects detr huggingface bounding box blur crop',run:()=>window.openHFOpenSuite?.('hf-detect')},
+  {label:'Edge-Preserving Bilateral Denoiser',cat:'AI',kw:'denoise smooth skin iso noise bilateral filter',run:()=>window.openHFOpenSuite?.('hf-denoise')},
+  {label:'Content-Aware Seam Carving (Liquid Rescale)',cat:'Edit',kw:'seam carving liquid resize content aware shrink',run:()=>window.openHFOpenSuite?.('hf-seam')},
+  {label:'3D Red/Cyan Anaglyph & Cinema Zebras HUD',cat:'FX',kw:'anaglyph 3d stereo zebra clipping focus peaking',run:()=>window.openHFOpenSuite?.('hf-anaglyph')},
+  {label:'Copy Edited Image to Clipboard (Ctrl+Shift+C)',cat:'Export',kw:'copy clipboard png share discord',run:copyCanvasToClipboard}
+ ];
+ const _origRender=renderCmdList;
+ renderCmdList=function(q){
+  _origRender(q);
+  const terms=(q||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const hits=extraCmds.filter(it=>!terms.length||terms.every(t=>(it.label+' '+it.cat+' '+it.kw).toLowerCase().includes(t)));
+  if(hits.length&&cmdItems.length<30){
+   const merged=[...hits,...cmdItems.filter(c=>!hits.some(h=>h.label===c.label))].slice(0,30);
+   cmdItems=merged;
+   cmdSel=Math.min(cmdSel,Math.max(0,cmdItems.length-1));
+   cmdList.innerHTML=cmdItems.map((it,i)=>`<button type="button" class="cmd-item${i===cmdSel?' on':''}" data-ci="${i}"><span>${it.label}</span><small>${it.cat}</small></button>`).join('');
+  }
+ };
 }
 
 applyPrefs();
