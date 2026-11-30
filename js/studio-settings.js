@@ -454,6 +454,7 @@ function buildCommandItems(){
   {label:'View Canvas at 1:1 Real-World Actual Size',cat:'View',run:()=>window._totoneRealScale?.()},
   {label:'Toggle Zoom Lock (Prevent Scroll-Wheel Zoom)',cat:'View',run:()=>window._totoneToggleZoomLock?.()},
   {label:'Set Selected Layer as Document Background',cat:'Layers',run:()=>window._totoneSetLayerAsBg?.()},
+  {label:'Present Slide Fullscreen (F5)',cat:'View',run:()=>window._totonePresentDeck?.()},
   {label:'Toggle Live Floating RGB Histogram HUD',cat:'View',run:()=>{prefs.hist=!prefs.hist;savePrefs();applyPrefs();showToast(prefs.hist?'RGB Histogram ON':'RGB Histogram OFF',1100)}},
   {label:'Toggle Pixel Art Nearest-Neighbor Mode',cat:'View',run:()=>{prefs.pixelated=prefs.pixelated==='pixelated'?'smooth':'pixelated';savePrefs();applyPrefs();showToast('Rendering: '+prefs.pixelated,1200)}},
   {label:'Toggle Rulers & Snap Grid',cat:'View',run:()=>$('grid-toggle')?.click()},

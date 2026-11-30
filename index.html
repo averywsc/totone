@@ -151,7 +151,7 @@
 </div>
 <div id="home-sizes-sec" class="home-shelf-sec">
 <div class="home-shelf-head"><h2>Quick Start Canvas Sizes</h2></div>
-<div class="empty-presets" aria-label="Quick start canvas sizes"><button type="button" data-qsize="1080x1080"><strong>1:1</strong><small>Square</small></button><button type="button" data-qsize="1080x1350"><strong>4:5</strong><small>Portrait</small></button><button type="button" data-qsize="1080x1920"><strong>9:16</strong><small>Story</small></button><button type="button" data-qsize="1920x1080"><strong>16:9</strong><small>HD Video</small></button><button type="button" data-qsize="1800x1200"><strong>3:2</strong><small>Photo</small></button><button type="button" data-qsize="1200x1800"><strong>2:3</strong><small>Poster</small></button><button type="button" data-qsize="2560x1080"><strong>21:9</strong><small>Cinema</small></button><button type="button" data-qsize="1240x1754"><strong>A4</strong><small>Print</small></button></div>
+<div class="empty-presets" aria-label="Quick start canvas sizes"><button type="button" data-qphys="a4"><strong>A4</strong><small>21 x 29.7 cm</small></button><button type="button" data-qphys="a5"><strong>A5</strong><small>14.8 x 21 cm</small></button><button type="button" data-qphys="a3"><strong>A3</strong><small>29.7 x 42 cm</small></button><button type="button" data-qphys="letter"><strong>US Letter</strong><small>8.5 x 11 in</small></button><button type="button" data-qphys="slide16x9"><strong>16:9 Slide</strong><small>Presentation</small></button><button type="button" data-qsize="1080x1080"><strong>1:1</strong><small>Square</small></button><button type="button" data-qsize="1080x1350"><strong>4:5</strong><small>Portrait</small></button><button type="button" data-qsize="1080x1920"><strong>9:16</strong><small>Story</small></button></div>
 </div>
 <small class="empty-tip">Drop an image anywhere, paste with Ctrl+V, or press Ctrl+K to jump to any tool.</small>
 <nav class="empty-seo-links" aria-label="Quick tools"><a href="bulk-remove-bg/">Bulk Remove BG</a><a href="video-frame-extractor/">Video Frame Sheet</a><a href="discord-image-compressor/">Discord 10MB Compressor</a><a href="fix-concert-lighting/">Fix Concert Lighting</a><a href="open-psd-online/">Open PSD</a><a href="ai-background-remover/">AI Remove BG</a><a href="strip-exif-data/">Strip EXIF</a></nav>
@@ -814,7 +814,7 @@
 <div class="ovg" id="ovg"></div><p class="note" id="ov-empty" hidden>No matching overlays.</p>
 </div>
 <div class="bar"><button type="button" onclick="document.querySelector('.tabs [data-t=glints]')?.click()" style="flex:1">Open Overlays &amp; Old Paper</button><button type="button" onclick="document.querySelector('.tabs [data-t=borders]')?.click()" style="flex:1">Open Borders</button></div>
-<div id="lctl" hidden><div class="bar"><button id="lup">Forward</button><button id="ldn">Backward</button></div><h3>Transform</h3><div class="bar"><button type="button" id="ps-open-btn" class="pri" style="flex:1">Exact Size (cm / in)</button><button type="button" id="ps-set-layer-bg">Set as BG</button></div><label>Size <input type="range" id="bs" min="3" max="400" value="100"></label><label>Rotate <input type="range" id="lr" min="-180" max="180" value="0"></label><div class="bar"><button id="lflip">Flip</button><button id="lr90">Rotate 90°</button><button id="lcrop">Crop</button><button id="lrc">Reset crop</button><button id="lfit">Fill canvas</button><button id="lcen">Centre</button></div><div class="bar"><button data-al="l">Left</button><button data-al="c">Centre</button><button data-al="r">Right</button><button data-al="t">Top</button><button data-al="m">Middle</button><button data-al="b">Bottom</button></div><h3>Effects</h3>
+<div id="lctl" hidden><div class="bar"><button id="lup">Forward</button><button id="ldn">Backward</button></div><h3>Transform</h3><div class="bar"><button type="button" id="ps-open-btn" class="pri" style="flex:1">Exact Size (cm / in)</button><button type="button" id="ps-set-layer-bg">Set as BG</button></div><label>Size <input type="range" id="bs" min="3" max="400" value="100"></label><label>Rotate <input type="range" id="lr" min="-180" max="180" value="0"></label><div class="bar"><button id="lflip">Flip</button><button id="lr90">Rotate 90°</button><button id="lcrop">Crop</button><button id="lrc">Reset crop</button><button id="lfit">Fill canvas</button><button id="lcen">Centre</button></div><div class="el-chips" id="lcrop-ratios" style="margin:4px 0 6px" aria-label="Crop layer to ratio"><button type="button" data-lcr="1:1">1:1</button><button type="button" data-lcr="4:5">4:5</button><button type="button" data-lcr="3:2">3:2</button><button type="button" data-lcr="16:9">16:9</button><button type="button" data-lcr="a4">A4</button><button type="button" data-lcr="reset">Uncrop</button></div><div class="bar"><button data-al="l">Left</button><button data-al="c">Centre</button><button data-al="r">Right</button><button data-al="t">Top</button><button data-al="m">Middle</button><button data-al="b">Bottom</button></div><h3>Effects</h3>
 <div class="el-chips" id="layer-fx-presets" style="margin:4px 0 8px" aria-label="Quick layer style presets">
 <button type="button" data-lfx="float">Floating Card</button>
 <button type="button" data-lfx="sticker">Die-Cut Sticker</button>
@@ -1837,7 +1837,13 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v9.2.0
+<pre id="patch-notes-text" class="patch-notes-pre">v9.3.0
+- Fixed physical cm/mm/in document and layer resizing math so A4, A5, A3, B5, DL, US Letter, and custom sizes are 100% exact regardless of canvas working scale
+- Rebuilt Layer Crop and main Crop Box visibility on pure white documents: added dark-charcoal + cobalt blue double borders, corner + edge crop handles, ghosted uncropped preview, 1-click ratio crop chips (1:1, 4:5, 3:2, 16:9, A4), and live floating W x H cm size badges while resizing or cropping
+- Expanded Document &amp; Presentation Studio with 17 NZ/ISO Metric, US Paper, Photo, Cover, and Slide sizes, Portrait/Landscape toggle, Live Print Margin Guides, 7 editable Document &amp; 16:9 Presentation Slide templates, and Fullscreen Present Mode (F5)
+- Added A4, A5, A3, US Letter, and 16:9 Slide quick-start buttons directly on the homepage
+
+v9.2.0
 - Added Super HQ (2x Lossless PNG), WhatsApp HD, and Email (&lt;2MB) quick export presets in Export Studio
 - Added Quick Share bar in Export Studio (System Share sheet, WhatsApp, and Email with auto-prepared file)
 - Added Live Visual Print Page Preview, Custom X/Y placement (cm), and 1-click "Print Now" (exact millimeter scale) directly inside the Word (.DOCX) / Print (.PDF) export section
@@ -2674,59 +2680,97 @@ v1.0.0
 <button type="button" id="bg-close">Close</button>
 </div>
 </dialog>
-<dialog id="printsize-dialog" class="studio-dialog" aria-label="Physical Print Size &amp; 1:1 Screen Scale">
-<h2>Physical Size (cm / in), Document BG &amp; 1:1 Scale</h2>
-<h3>1. Resize Selected Layer on Document</h3>
+<dialog id="printsize-dialog" class="studio-dialog mb-dialog" aria-label="Document, Print Size &amp; Presentation Studio">
+<div class="mb-head">
+<h2>Document, Print Size &amp; Presentation Studio</h2>
+<div class="bar" style="margin:0">
+<button type="button" id="ps-present-btn" class="pri">Present Fullscreen (F5)</button>
+<button type="button" id="ps-close">Close</button>
+</div>
+</div>
+<p class="note" id="ps-doc-active" style="margin:0 0 8px;font-weight:600;color:var(--ink)">Active Document: A4 (21.0 x 29.7 cm)</p>
+
+<h3>1. Resize Selected Layer to Exact Physical Size</h3>
 <p class="note" id="ps-l-cur">No layer selected.</p>
 <div class="bar" style="align-items:center">
-<label style="margin:0;flex:1">Width <input type="number" id="ps-l-w" min="0.2" max="100" step="0.1" value="10" style="width:74px"></label>
-<label style="margin:0;flex:1">Height <input type="number" id="ps-l-h" min="0.2" max="100" step="0.1" value="10" style="width:74px"></label>
+<label style="margin:0;flex:1">Width <input type="number" id="ps-l-w" min="0.2" max="100" step="0.1" value="12" style="width:74px"></label>
+<label style="margin:0;flex:1">Height <input type="number" id="ps-l-h" min="0.2" max="100" step="0.1" value="12" style="width:74px"></label>
 <select id="ps-l-unit"><option value="cm" selected>cm</option><option value="in">in</option><option value="mm">mm</option></select>
 <label style="margin:0"><input type="checkbox" id="ps-l-lock" checked> Lock</label>
+<button type="button" id="ps-l-apply" class="pri">Apply Exact Size</button>
 </div>
-<div class="bar"><button type="button" id="ps-l-apply" class="pri" style="flex:1">Resize Layer to Exact Size</button></div>
+<div class="bar" id="ps-place-bar" style="margin-top:4px">
+<button type="button" data-plm="center">Center on Page</button>
+<button type="button" data-plm="margin-tl">Top-Left Margin</button>
+<button type="button" data-plm="fit-margin">Fit Inside Margins</button>
+<button type="button" data-plm="fill-page">Fill Full Page</button>
+</div>
 
-<h3>2. Document Size &amp; Background</h3>
+<h3>2. NZ / ISO Metric, US Paper &amp; Presentation Sizes</h3>
 <div class="el-chips" id="ps-paper-chips" style="margin:4px 0 8px">
-<button type="button" data-pp="a4">A4 (21x29.7 cm)</button>
-<button type="button" data-pp="letter">US Letter</button>
-<button type="button" data-pp="a5">A5</button>
-<button type="button" data-pp="a3">A3</button>
-<button type="button" data-pp="p4x6">4x6 in</button>
-<button type="button" data-pp="p5x7">5x7 in</button>
-<button type="button" data-pp="cd">12x12 cm CD</button>
+<button type="button" data-pp="a4">A4 (21x29.7cm)</button>
+<button type="button" data-pp="a5">A5 (14.8x21cm)</button>
+<button type="button" data-pp="a3">A3 (29.7x42cm)</button>
+<button type="button" data-pp="a6">A6 Postcard</button>
+<button type="button" data-pp="b5">B5 Book</button>
+<button type="button" data-pp="dl">DL Flyer</button>
+<button type="button" data-pp="nzcard">NZ Card (9x5.5cm)</button>
+<button type="button" data-pp="letter">US Letter (8.5x11in)</button>
+<button type="button" data-pp="legal">US Legal</button>
+<button type="button" data-pp="tabloid">US Tabloid</button>
+<button type="button" data-pp="slide16x9">16:9 Slide</button>
+<button type="button" data-pp="slide4x3">4:3 Slide</button>
+<button type="button" data-pp="p10x15">10x15cm (4x6in)</button>
+<button type="button" data-pp="p13x18">13x18cm (5x7in)</button>
+<button type="button" data-pp="p20x25">20x25cm (8x10in)</button>
+<button type="button" data-pp="cd">12x12cm CD</button>
+<button type="button" data-pp="vinyl">12in Vinyl</button>
 </div>
 <div class="bar" style="align-items:center">
-<label style="margin:0;flex:1">W <input type="number" id="ps-d-w" min="1" max="120" step="0.1" value="21" style="width:68px"></label>
-<label style="margin:0;flex:1">H <input type="number" id="ps-d-h" min="1" max="120" step="0.1" value="29.7" style="width:68px"></label>
+<label style="margin:0;flex:1">W <input type="number" id="ps-d-w" min="1" max="120" step="0.1" value="21.0" style="width:66px"></label>
+<label style="margin:0;flex:1">H <input type="number" id="ps-d-h" min="1" max="120" step="0.1" value="29.7" style="width:66px"></label>
 <select id="ps-d-unit"><option value="cm" selected>cm</option><option value="in">in</option><option value="mm">mm</option></select>
+<select id="ps-d-orient"><option value="portrait" selected>Portrait</option><option value="landscape">Landscape</option></select>
 <select id="ps-d-dpi"><option value="300" selected>300 DPI</option><option value="150">150 DPI</option></select>
 </div>
 <div class="bar">
 <button type="button" id="ps-d-new" class="pri" style="flex:1">New White Document</button>
 <button type="button" id="ps-d-resize" style="flex:1">Resize Current Canvas</button>
+<button type="button" id="ps-d-setmeta" title="Tell Totone what physical size your current canvas represents without resampling pixels">Set Scale Only</button>
 </div>
-<div class="mb-swatches" id="ps-bg-swatches" style="margin-top:8px">
+<div class="bar" style="align-items:center;margin-top:6px">
+<label style="margin:0"><input type="checkbox" id="ps-margins-on"> Show Print Margins</label>
+<label style="margin:0;flex:1">Margin <input type="range" id="ps-margin-cm" min="0.5" max="4" step="0.25" value="1.5"><output>1.5 cm</output></label>
+<div class="mb-swatches" id="ps-bg-swatches" style="margin:0">
 <button type="button" data-docbg="#ffffff" style="background:#ffffff" title="White"></button>
 <button type="button" data-docbg="#f5f3ee" style="background:#f5f3ee" title="Warm Paper"></button>
 <button type="button" data-docbg="#141518" style="background:#141518" title="Black"></button>
 <button type="button" data-docbg="transparent" style="background:repeating-conic-gradient(#444 0 25%,#222 0 50%) 0 0/8px 8px" title="Transparent"></button>
 <input type="color" id="ps-bg-custom" value="#ffffff" title="Custom document background color">
 </div>
+</div>
 
-<h3>3. True 1:1 Real-World Screen Scale</h3>
-<p class="note">Calibrate once so holding an A4 sheet up to your screen matches 1:1. Enter your monitor diagonal or match a credit card (8.56 cm) to the blue bar below.</p>
+<h3>3. One-Click Document &amp; Presentation Slide Templates</h3>
+<div class="el-chips" id="ps-doc-tpls" style="margin:4px 0 8px">
+<button type="button" data-dtpl="doc-cover">A4 Cover Page</button>
+<button type="button" data-dtpl="doc-twocol">A4 Two-Column Report</button>
+<button type="button" data-dtpl="doc-photo-sheet">A4 Photo &amp; Caption</button>
+<button type="button" data-dtpl="slide-title-dark">16:9 Dark Title Slide</button>
+<button type="button" data-dtpl="slide-split">16:9 Split + Points</button>
+<button type="button" data-dtpl="slide-stat">16:9 Big Stat Slide</button>
+<button type="button" data-dtpl="slide-3cards">16:9 3-Card Compare</button>
+</div>
+
+<h3>4. True 1:1 Real-World Screen Scale</h3>
+<p class="note">Calibrate once so holding an A4 sheet up to your screen matches 1:1. Enter your monitor diagonal or match a credit card (8.56 cm) to the blue bar.</p>
 <div class="bar" style="align-items:center">
 <label style="margin:0;flex:1">Screen size (inches) <input type="number" id="ps-diag-in" min="6" max="65" step="0.1" value="15.6" style="width:68px"></label>
 <button type="button" id="ps-diag-apply">Auto-Calibrate</button>
+<button type="button" id="ps-actual-btn" class="pri">View at 1:1 Actual Size</button>
+<button type="button" id="ps-zlock-btn">Zoom Lock: OFF</button>
 </div>
 <div style="margin:6px 0"><div id="ps-cal-card" class="ps-cal-card">Credit Card Width (8.56 cm)</div></div>
 <label>Fine-tune <input type="range" id="ps-cal-slider" min="20" max="90" step="0.2" value="37.8"><output id="ps-cal-val">96 PPI</output></label>
-<div class="bar">
-<button type="button" id="ps-actual-btn" class="pri" style="flex:1">View at 1:1 Actual Size</button>
-<button type="button" id="ps-zlock-btn">Zoom Lock: OFF</button>
-<button type="button" id="ps-close">Close</button>
-</div>
 </dialog>
 <dialog id="cmd-dialog" class="studio-dialog" aria-label="Command Palette">
 <input type="search" id="cmd-input" placeholder="Type any tool, filter, theme, safe-zone, export, or action…" autocomplete="off">
@@ -2734,7 +2778,7 @@ v1.0.0
 <p class="note" style="margin:6px 0 0">to navigate · Enter to run · Esc to close</p>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script defer src="js/core.js?v=905"></script>
+<script defer src="js/core.js?v=93"></script>
 <script defer src="js/studio-canva.js"></script>
 <script defer src="js/studio-ps.js"></script>
 <script defer src="js/studio-ux.js"></script>
@@ -2768,7 +2812,7 @@ v1.0.0
 <script defer src="js/studio-contextmenu.js?v=87"></script>
 <script defer src="js/studio-media-batch.js?v=89"></script>
 <script defer src="js/studio-v9.js?v=91"></script>
-<script defer src="js/studio-printsize.js?v=92"></script>
+<script defer src="js/studio-printsize.js?v=93"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>
