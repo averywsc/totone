@@ -1,10 +1,10 @@
-/* Totone PWA Offline Service Worker (Stale-While-Revalidate for Core Static Assets) */
-const CACHE='totone-app-v9.4.1';
+/* Totone PWA Offline Service Worker (Network-First so updates apply immediately, offline cache fallback) */
+const CACHE='totone-app-v9.4.2';
 const CORE=[
  './','./index.html','./manifest.json','./og-preview.png',
  './css/core.css?v=4','./css/studio.css?v=4','./css/studio-pro-ui.css?v=32','./css/seo-landing.css',
  './js/seo-landing.js',
- './js/core.js?v=941','./js/studio-canva.js','./js/studio-ps.js','./js/studio-ux.js',
+ './js/core.js?v=942','./js/studio-canva.js','./js/studio-ps.js','./js/studio-ux.js',
  './js/studio-lightroom.js','./js/studio-ai.js?v=932','./js/studio-pro.js',
  './js/studio-settings.js','./js/studio-magic.js','./js/studio-power.js',
  './js/studio-overlays.js','./js/studio-lab10.js','./js/studio-polish.js?v=931',
@@ -24,12 +24,9 @@ self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);
  if(url.origin!==self.location.origin)return;
  e.respondWith(
-  caches.match(e.request).then(cached=>{
-   const net=fetch(e.request).then(res=>{
-    if(res&&res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}
-    return res;
-   }).catch(()=>cached);
-   return cached||net;
-  })
+  fetch(e.request).then(res=>{
+   if(res&&res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}
+   return res;
+  }).catch(()=>caches.match(e.request))
  );
 });

@@ -514,7 +514,8 @@ $('open2').onclick=()=>$('file2').click();
 let dragDepth=0;
 const clearDragOver=()=>{dragDepth=0;$('stage')?.classList.remove('drag-over')};
 window.addEventListener('dragend',clearDragOver,true);
-window.addEventListener('drop',clearDragOver,true);
+window.addEventListener('drop',()=>{clearDragOver();setTimeout(clearDragOver,80)},true);
+window.addEventListener('mousemove',()=>{if(dragDepth||$('stage')?.classList.contains('drag-over'))clearDragOver()});
 window.addEventListener('pointerdown',()=>{if(dragDepth||$('stage')?.classList.contains('drag-over'))clearDragOver()},true);
 $('stage').addEventListener('dragenter',e=>{e.preventDefault();dragDepth++;$('stage').classList.add('drag-over')});
 $('stage').addEventListener('dragover',e=>{e.preventDefault()});
@@ -728,12 +729,42 @@ function drawHandles(){const l=active,k=KK(),[hw,hh]=EXT(l),hs=7.5*k,pts=cropMod
   ctx.restore();for(const g of guides){ctx.beginPath();if(g.x!==undefined){ctx.moveTo(g.x,0);ctx.lineTo(g.x,H)}else{ctx.moveTo(0,g.y);ctx.lineTo(W,g.y)}ctx.strokeStyle='#2563eb';ctx.lineWidth=1.4*k;ctx.stroke()}
   if(typeof window._totoneDrawDocGuides==='function')window._totoneDrawDocGuides(ctx,k);
 }
-function layerHit(l,p){const k=KK(),[u,v]=LOC(l,p),[hw,hh]=EXT(l),t=18*k,Hs=cropMode?{l:[-hw,0],r:[hw,0],t:[0,-hh],b:[0,hh],ctl:[-hw,-hh],ctr:[hw,-hh],cbl:[-hw,hh],cbr:[hw,hh]}:{tl:[-hw,-hh],tr:[hw,-hh],bl:[-hw,hh],br:[hw,hh],rot:[0,-hh-30*k]};
+function layerHit(l,p){const k=KK(),[u,v]=LOC(l,p),[hw,hh]=EXT(l),t=cropMode?24*k:18*k,Hs=cropMode?{l:[-hw,0],r:[hw,0],t:[0,-hh],b:[0,hh],ctl:[-hw,-hh],ctr:[hw,-hh],cbl:[-hw,hh],cbr:[hw,hh]}:{tl:[-hw,-hh],tr:[hw,-hh],bl:[-hw,hh],br:[hw,hh],rot:[0,-hh-30*k]};
   for(const n in Hs)if(hyp(u-Hs[n][0],v-Hs[n][1])<t)return n;return Math.abs(u)<=hw&&Math.abs(v)<=hh?'body':null}
+function setLayerCropMode(on){
+  cropMode=!!on&&!!active&&!active.lk&&!active.tx;
+  const bar=$('brush-exit-bar'),lbl=$('brush-exit-lbl');
+  if(bar&&lbl){
+    if(cropMode){lbl.textContent='Cropping layer - drag handles or press Enter / Esc';bar.hidden=false}
+    else if(lbl.textContent.startsWith('Cropping layer')){bar.hidden=true}
+  }
+  refreshLayers();draw(true);
+}
+// Double-click any non-text image layer on the canvas to immediately crop it!
+c.addEventListener('dblclick',e=>{
+  if(!base||tab==='crop'||tab==='draw'||tab==='warp'||tab==='select')return;
+  const p=pos(e);
+  let hitLayer=null;
+  for(let i=layers.length-1;i>=0;i--){
+    const l=layers[i];
+    if(l.vis&&!l.lk&&layerHit(l,p)){hitLayer=l;break}
+  }
+  if(hitLayer&&!hitLayer.tx){
+    active=hitLayer;
+    setLayerCropMode(!cropMode);
+  }
+});
+window.addEventListener('keydown',e=>{
+  if(cropMode&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();setLayerCropMode(false)}
+});
+$('brush-exit-btn')?.addEventListener('click',()=>{if(cropMode)setLayerCropMode(false)});
 function layerDown(e,p){
   if(pickKey&&active){const q=layerPix(active,p);if(q)$('tk').value=hex(q[0],q[1],q[2]);pickKey=false;$('tkp').classList.remove('on');return}
   let h=active&&active.vis?layerHit(active,p):null;
-  if(!h){for(let i=layers.length-1;i>=0;i--){const l=layers[i];if(l.vis&&(tab!=='text'||l.tx)&&layerHit(l,p)==='body'){active=l;h='body';break}}}
+  if(!h){
+    if(cropMode){setLayerCropMode(false);return}
+    for(let i=layers.length-1;i>=0;i--){const l=layers[i];if(l.vis&&(tab!=='text'||l.tx)&&layerHit(l,p)==='body'){active=l;h='body';break}}
+  }
   if(!h){active=null;refreshLayers();draw();return}
   if(active.lk){refreshLayers();draw();return}
   ls={h,started:false};down=true;last=p;c.setPointerCapture(e.pointerId);refreshLayers();draw()}
@@ -816,7 +847,7 @@ $('file2').onchange=e=>{importLayerFiles(e.target.files);e.target.value=''};
 const act=(fn,free)=>()=>{if(!active||(active.lk&&!free))return;pushU(mkSnap('p'));fn(active);refreshLayers();draw()};
 $('lflip').onclick=act(l=>l.fl=!l.fl);$('lcen').onclick=act(l=>{l.x=W/2;l.y=H/2});
 $('lfit').onclick=act(l=>{l.s=Math.max(W/(l.cv.width*(1-l.cl-l.cr)),H/(l.cv.height*(1-l.ct-l.cb)));l.x=W/2;l.y=H/2});
-$('lcrop').onclick=()=>{cropMode=!cropMode;refreshLayers();draw()};
+$('lcrop').onclick=()=>setLayerCropMode(!cropMode);
 $('lrc').onclick=act(l=>{const ox=(l.cl-l.cr)/2*l.cv.width*l.s*(l.fl?-1:1),oy=(l.ct-l.cb)/2*l.cv.height*l.s,c0=Math.cos(l.r),s0=Math.sin(l.r);l.x-=c0*ox-s0*oy;l.y-=s0*ox+c0*oy;l.cl=l.cr=l.ct=l.cb=0});
 $('lup').onclick=act(l=>{const i=layers.indexOf(l);if(i<layers.length-1){layers[i]=layers[i+1];layers[i+1]=l}},1);
 $('ldn').onclick=act(l=>{const i=layers.indexOf(l);if(i>0){layers[i]=layers[i-1];layers[i-1]=l}},1);
