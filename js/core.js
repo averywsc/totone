@@ -375,6 +375,7 @@ function render(ov=true,rect,printTable=null){
   if(ov&&tab==='text')textGuides();if(ov&&tab==='grade')film.maskGuides();
   if(ov&&tab==='layers'){drawRepairSource();drawVectorGuides()}
   if(ov&&tab==='crop'&&CR)drawCrop();
+  if(ov&&typeof window._totoneDrawDocGuides==='function')window._totoneDrawDocGuides(ctx,KK());
   if(!rect)frameOK=ov&&st===1;
 }
 let stride=1,lastMs=0,idleT=0;
@@ -727,7 +728,6 @@ function drawHandles(){const l=active,k=KK(),[hw,hh]=EXT(l),hs=7.5*k,pts=cropMod
    }
   }
   ctx.restore();for(const g of guides){ctx.beginPath();if(g.x!==undefined){ctx.moveTo(g.x,0);ctx.lineTo(g.x,H)}else{ctx.moveTo(0,g.y);ctx.lineTo(W,g.y)}ctx.strokeStyle='#2563eb';ctx.lineWidth=1.4*k;ctx.stroke()}
-  if(typeof window._totoneDrawDocGuides==='function')window._totoneDrawDocGuides(ctx,k);
 }
 function layerHit(l,p){const k=KK(),[u,v]=LOC(l,p),[hw,hh]=EXT(l),t=cropMode?24*k:18*k,Hs=cropMode?{l:[-hw,0],r:[hw,0],t:[0,-hh],b:[0,hh],ctl:[-hw,-hh],ctr:[hw,-hh],cbl:[-hw,hh],cbr:[hw,hh]}:{tl:[-hw,-hh],tr:[hw,-hh],bl:[-hw,hh],br:[hw,hh],rot:[0,-hh-30*k]};
   for(const n in Hs)if(hyp(u-Hs[n][0],v-Hs[n][1])<t)return n;return Math.abs(u)<=hw&&Math.abs(v)<=hh?'body':null}

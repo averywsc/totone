@@ -21,6 +21,30 @@ let maskBaseSnap=null;  // Clean base ImageData snapshot before multi-mask grade
 let pendingAddOp=null;  // null (new mask) | 'add' | 'sub' | 'intersect'
 let dragState=null;
 let aiModelCache=null;
+let refPreviewCache=null; // Cached downscaled snapshots for 60 FPS overlay & thumbnails
+let gradeRaf=0;
+
+function invalidateMask(m){
+ if(!m)return;
+ m._alphaCache=null;
+ m._thumbCache=null;
+}
+function invalidateAllMaskCaches(){
+ refPreviewCache=null;
+ thumbRefCache=null;
+ for(const m of masks)invalidateMask(m);
+}
+function getRefPreview(refIm,tw,th){
+ if(refPreviewCache&&refPreviewCache.ref===refIm&&refPreviewCache.w===W&&refPreviewCache.h===H&&refPreviewCache.tw===tw&&refPreviewCache.th===th){
+  return refPreviewCache.data;
+ }
+ const fc=bc(W,H);fc.getContext('2d').putImageData(refIm,0,0);
+ const sc=bc(tw,th),sg=sc.getContext('2d',{willReadFrequently:true});
+ sg.drawImage(fc,0,0,tw,th);
+ const data=sg.getImageData(0,0,tw,th).data;
+ refPreviewCache={ref:refIm,w:W,h:H,tw,th,data};
+ return data;
+}
 
 function freshGrade(){
  return {exp:0,con:0,hi:0,sh:0,warm:0,sat:0,blur:0,tintCol:'#3b82f6',tintAmt:0};
@@ -55,8 +79,9 @@ function resetAllMasks(restorePixels=true){
   base.data.set(maskBaseSnap.data);
   outIm=null;fcache=null;cdirty=true;draw();
  }
- masks=[];selMaskId=null;selCompIdx=0;maskBaseSnap=null;pendingAddOp=null;
+ masks=[];selMaskId=null;selCompIdx=0;maskBaseSnap=null;pendingAddOp=null;refPreviewCache=null;
  renderMaskList();syncMaskControls();drawMaskOverlay();
+ const ring=$('ring');if(ring)ring.style.display='none';
 }
 $('file')?.addEventListener('change',()=>resetAllMasks(false));
 $('rlook')?.addEventListener('click',()=>resetAllMasks(false));
@@ -166,7 +191,7 @@ function computeSkyAlpha(srcData,w,h,sens,feath){
  const vis=new Uint8Array(w*h),q=new Int32Array(w*h);
  let head=0,tail=0;
  for(let x=0;x<w;x++){vis[x]=1;q[tail++]=x}
- const distAt=p=>{const i=p*4;return Math.hypot(srcData[i]-sr,srcData[i+1]-sg,srcData[i+2]-sb)};
+ const distAt=p=>{const i=p*4,dr=srcData[i]-sr,dg=srcData[i+1]-sg,db=srcData[i+2]-sb;return Math.sqrt(dr*dr+dg*dg+db*db)};
  while(head<tail){
   const p=q[head++],y=(p/w)|0,x=p%w;
   const yFactor=1-(y/h)*0.45; // gently stricter near bottom of frame
@@ -270,7 +295,8 @@ function computeComponentAlpha(comp,srcData,w,h){
   const tr=m?parseInt(m[1],16):59,tg=m?parseInt(m[2],16):130,tb=m?parseInt(m[3],16):246;
   const tol=Math.max(8,clamp(p.tol??42,5,160)*1.8),soft=Math.max(6,feath*90);
   for(let i=0;i<w*h;i++){
-   const j=i*4,dist=Math.hypot(srcData[j]-tr,srcData[j+1]-tg,srcData[j+2]-tb);
+   const j=i*4,dr=srcData[j]-tr,dg=srcData[j+1]-tg,db=srcData[j+2]-tb;
+   const dist=Math.sqrt(dr*dr+dg*dg+db*db);
    let a=dist<=tol?1:dist>=tol+soft?0:1-(dist-tol)/soft;
    out[i]=a*a*(3-2*a);
   }
@@ -320,6 +346,20 @@ function hasNonZeroGrade(g){
  return g&&(g.exp||g.con||g.hi||g.sh||g.warm||g.sat||g.blur||g.tintAmt);
 }
 
+function getMaskAlphaFull(mask,srcData){
+ if(mask._alphaCache&&mask._alphaCache.w===W&&mask._alphaCache.h===H&&mask._alphaCache.ref===srcData){
+  return mask._alphaCache.data;
+ }
+ const data=computeMaskAlpha(mask,srcData,W,H);
+ mask._alphaCache={w:W,h:H,ref:srcData,data};
+ return data;
+}
+
+function scheduleGradeOnly(){
+ if(gradeRaf)return;
+ gradeRaf=requestAnimationFrame(()=>{gradeRaf=0;applyAllMaskGrades()});
+}
+
 function applyAllMaskGrades(){
  if(!base)return;
  const activeGraded=masks.filter(m=>m.enabled&&hasNonZeroGrade(m.grade));
@@ -333,12 +373,13 @@ function applyAllMaskGrades(){
  if(!maskBaseSnap||maskBaseSnap.width!==W||maskBaseSnap.height!==H){
   pushU(mkSnap('base'));
   maskBaseSnap=new ImageData(new Uint8ClampedArray(base.data),W,H);
+  invalidateAllMaskCaches();
  }
  // Start from clean snapshot and composite each enabled mask sequentially!
  const work=new Uint8ClampedArray(maskBaseSnap.data);
  for(const mask of activeGraded){
   const g=mask.grade;
-  const alpha=computeMaskAlpha(mask,maskBaseSnap.data,W,H);
+  const alpha=getMaskAlphaFull(mask,maskBaseSnap.data);
   let blurData=null;
   if(g.blur>0){
    const bcv=bc(W,H),bg=bcv.getContext('2d',{willReadFrequently:true});
@@ -392,12 +433,10 @@ function drawMaskOverlay(){
  }
  const cr=c.getBoundingClientRect();
  if(!cr.width||!cr.height)return;
- const sw=Math.min(340,Math.round(cr.width)),sh=Math.max(1,Math.round(sw*(H/W)));
- const srcCv=bc(sw,sh),sg=srcCv.getContext('2d',{willReadFrequently:true});
+ const sw=Math.min(320,Math.round(cr.width)),sh=Math.max(1,Math.round(sw*(H/W)));
+ const srcCv=bc(sw,sh),sg=srcCv.getContext('2d');
  const refIm=maskBaseSnap&&maskBaseSnap.width===W&&maskBaseSnap.height===H?maskBaseSnap:base;
- const fullCv=bc(W,H);fullCv.getContext('2d').putImageData(refIm,0,0);
- sg.drawImage(fullCv,0,0,sw,sh);
- const sd=sg.getImageData(0,0,sw,sh).data;
+ const sd=getRefPreview(refIm,sw,sh);
  const alpha=computeMaskAlpha(sel,sd,sw,sh);
 
  const ovIm=sg.createImageData(sw,sh),od=ovIm.data;
@@ -467,6 +506,7 @@ async function createMaskOrComponent(type){
  const curMask=getSelMask();
  if(pendingAddOp&&curMask){
   curMask.components.push(comp);
+  invalidateMask(curMask);
   selCompIdx=curMask.components.length-1;
   showToast(`${pendingAddOp==='sub'?'Subtracted':pendingAddOp==='intersect'?'Intersected':'Added'} ${TYPE_LABELS[type]} on ${curMask.name}`,1500);
  }else{
@@ -504,18 +544,28 @@ function updateOpModeBanner(){
 }
 
 /* ========== Render Multi-Mask Stack UI with Live Grayscale Thumbnails ========== */
+let thumbRefCache=null;
+function getThumbRefData(refIm,tw,th){
+ if(thumbRefCache&&thumbRefCache.ref===refIm&&thumbRefCache.w===W&&thumbRefCache.h===H)return thumbRefCache.data;
+ const fc=bc(W,H);fc.getContext('2d').putImageData(refIm,0,0);
+ const tc=bc(tw,th),tg=tc.getContext('2d',{willReadFrequently:true});
+ tg.drawImage(fc,0,0,tw,th);
+ const data=tg.getImageData(0,0,tw,th).data;
+ thumbRefCache={ref:refIm,w:W,h:H,data};
+ return data;
+}
 function renderMaskThumb(mask){
- const tw=44,th=32,cv=bc(tw,th),g=cv.getContext('2d',{willReadFrequently:true});
+ if(mask._thumbCache)return mask._thumbCache;
+ const tw=44,th=32,cv=bc(tw,th),g=cv.getContext('2d');
  if(!base){g.fillStyle='#111';g.fillRect(0,0,tw,th);return cv.toDataURL()}
  const refIm=maskBaseSnap&&maskBaseSnap.width===W&&maskBaseSnap.height===H?maskBaseSnap:base;
- const fc=bc(W,H);fc.getContext('2d').putImageData(refIm,0,0);
- g.drawImage(fc,0,0,tw,th);
- const sd=g.getImageData(0,0,tw,th).data;
+ const sd=getThumbRefData(refIm,tw,th);
  const a=computeMaskAlpha(mask,sd,tw,th);
  const out=g.createImageData(tw,th);
  for(let i=0;i<tw*th;i++){const v=Math.round(a[i]*255),j=i*4;out.data[j]=v;out.data[j+1]=v;out.data[j+2]=v;out.data[j+3]=255}
  g.putImageData(out,0,0);
- return cv.toDataURL();
+ mask._thumbCache=cv.toDataURL();
+ return mask._thumbCache;
 }
 
 function renderMaskList(){
@@ -566,7 +616,7 @@ $('msk-list')?.addEventListener('click',e=>{
  if(actBtn){
   const act=actBtn.dataset.mska;
   if(act==='vis'){m.enabled=!m.enabled;applyAllMaskGrades()}
-  else if(act==='inv'){m.inverted=!m.inverted;applyAllMaskGrades()}
+  else if(act==='inv'){m.inverted=!m.inverted;invalidateMask(m);applyAllMaskGrades()}
   else if(act==='dupinv'){
    const copy={
     id:'m'+(nextId++),name:m.name+' (Inverted)',enabled:true,inverted:!m.inverted,opacity:m.opacity,
@@ -585,6 +635,14 @@ $('msk-list')?.addEventListener('click',e=>{
  }
  selMaskId=id;selCompIdx=0;
  renderMaskList();syncMaskControls();drawMaskOverlay();
+});
+$('msk-list')?.addEventListener('dblclick',e=>{
+ const nm=e.target.closest('.msk-head strong');
+ const row=e.target.closest('[data-mskid]');
+ if(!nm||!row)return;
+ const m=masks.find(x=>x.id===row.dataset.mskid);if(!m)return;
+ const next=prompt('Rename mask:',m.name);
+ if(next&&next.trim()){m.name=next.trim().slice(0,40);renderMaskList()}
 });
 function cloneCv(src){const cv=bc(src.width,src.height);cv.getContext('2d').drawImage(src,0,0);return cv}
 
@@ -652,6 +710,23 @@ function scheduleMaskRefresh(regrade){
  });
 }
 
+function updateMaskBrushRing(e){
+ const ring=$('ring');if(!ring)return;
+ const comp=tab==='masking'&&base?getSelComp():null;
+ if(!comp||comp.type!=='brush'||spaceDown){
+  if(tab==='masking')ring.style.display='none';
+  return;
+ }
+ const cr=c.getBoundingClientRect();
+ const diam=Math.max(8,((comp.params.size??48)/1000)*Math.max(cr.width,cr.height)*2);
+ ring.style.display='block';
+ ring.style.width=diam+'px';ring.style.height=diam+'px';
+ ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';
+ ring.style.borderColor=comp.params.erase?'#f87171':'#ffffff';
+}
+c.addEventListener('pointermove',e=>{if(tab==='masking')updateMaskBrushRing(e)});
+c.addEventListener('pointerleave',()=>{if(tab==='masking'){const r=$('ring');if(r)r.style.display='none'}});
+
 c.addEventListener('pointerdown',e=>{
  if(tab!=='masking'||!base||e.button!==0||spaceDown)return;
  const comp=getSelComp();if(!comp)return;
@@ -663,6 +738,7 @@ c.addEventListener('pointerdown',e=>{
   c.setPointerCapture(e.pointerId);
   dragState={type:'brush',comp,last:[nx,ny]};
   paintMaskDab(comp,nx,ny);
+  invalidateMask(getSelMask());
   scheduleMaskRefresh(true);
  }else if(comp.type==='radial'){
   e.stopImmediatePropagation();e.preventDefault();
@@ -674,6 +750,7 @@ c.addEventListener('pointerdown',e=>{
   else if(Math.hypot(nx-cx,ny-(cy+ry))<0.04||Math.hypot(nx-cx,ny-(cy-ry))<0.04)handle='ry';
   dragState={type:'radial',comp,handle};
   if(handle==='move'){p.cx=Math.round(nx*100);p.cy=Math.round(ny*100)}
+  invalidateMask(getSelMask());
   syncMaskControls();scheduleMaskRefresh(true);
  }else if(comp.type==='linear'){
   e.stopImmediatePropagation();e.preventDefault();
@@ -693,6 +770,7 @@ c.addEventListener('pointermove',e=>{
   const steps=Math.max(1,Math.ceil(dist*90));
   for(let s=1;s<=steps;s++)paintMaskDab(comp,lx+(nx-lx)*(s/steps),ly+(ny-ly)*(s/steps));
   dragState.last=[nx,ny];
+  invalidateMask(getSelMask());
   scheduleMaskRefresh(false);
  }else if(dragState.type==='radial'){
   const px=nx*100,py=ny*100;
@@ -702,6 +780,7 @@ c.addEventListener('pointermove',e=>{
    p.rx=clamp(Math.round(Math.abs(px-p.cx)),4,100);
    p.ry=clamp(Math.round(Math.abs(py-p.cy)),4,100);
   }else{p.cx=Math.round(px);p.cy=Math.round(py)}
+  invalidateMask(getSelMask());
   syncMaskControls();scheduleMaskRefresh(true);
  }else if(dragState.type==='linear'){
   const px=nx*100,py=ny*100,dx=px-dragState.start[0],dy=py-dragState.start[1],dist=Math.hypot(dx,dy);
@@ -711,6 +790,7 @@ c.addEventListener('pointermove',e=>{
    p.ang=Math.round(deg);
    p.pos=clamp(Math.round(50+mx*Math.sin(rad)-my*Math.cos(rad)),0,100);
    p.feath=clamp(Math.round(dist*1.35),4,100);
+   invalidateMask(getSelMask());
    syncMaskControls();scheduleMaskRefresh(true);
   }
  }
@@ -782,6 +862,7 @@ $('msk-int-comp')?.addEventListener('click',()=>{if(!getSelMask()){showToast('Cr
 $('msk-del-comp')?.addEventListener('click',()=>{
  const m=getSelMask();if(!m||m.components.length<=1)return;
  m.components.splice(selCompIdx,1);selCompIdx=Math.max(0,selCompIdx-1);
+ invalidateMask(m);
  renderMaskList();syncMaskControls();drawMaskOverlay();applyAllMaskGrades();
 });
 
@@ -798,6 +879,7 @@ $('msk-col-pick')?.addEventListener('click',()=>{
   const px=c.getContext('2d').getImageData(sx,sy,1,1).data;
   const hx='#'+[px[0],px[1],px[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
   comp.params.col=hx;
+  invalidateMask(getSelMask());
   syncMaskControls();drawMaskOverlay();applyAllMaskGrades();renderMaskList();
   showToast('Sampled '+hx.toUpperCase(),1200);
  };
@@ -811,6 +893,7 @@ $('msk-luma-presets')?.addEventListener('click',e=>{
  if(b.dataset.lp==='sh'){comp.params.lo=0;comp.params.hi=95}
  else if(b.dataset.lp==='mid'){comp.params.lo=85;comp.params.hi=175}
  else if(b.dataset.lp==='hi'){comp.params.lo=165;comp.params.hi=255}
+ invalidateMask(getSelMask());
  syncMaskControls();drawMaskOverlay();applyAllMaskGrades();renderMaskList();
 });
 
@@ -818,23 +901,40 @@ $('msk-luma-presets')?.addEventListener('click',e=>{
 $('msk-b-clear')?.addEventListener('click',()=>{
  const comp=getSelComp();if(!comp?.paintCanvas)return;
  comp.paintCanvas.getContext('2d').clearRect(0,0,comp.paintCanvas.width,comp.paintCanvas.height);
+ invalidateMask(getSelMask());
  drawMaskOverlay();applyAllMaskGrades();renderMaskList();
 });
 
-// Overlay mode switcher + 'O' shortcut while in Masking tab
+// Overlay mode switcher + Masking keyboard shortcuts (O overlay, [ ] brush size, X paint/erase)
 $('msk-ov-mode')?.addEventListener('change',e=>{overlayMode=e.target.value;drawMaskOverlay()});
 window.addEventListener('keydown',e=>{
- if(tab==='masking'&&e.key.toLowerCase()==='o'&&!e.ctrlKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){
+ if(tab!=='masking'||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+ const k=e.key.toLowerCase();
+ if(k==='o'){
   overlayMode=overlayMode==='off'?'ruby':'off';
   if($('msk-ov-mode'))$('msk-ov-mode').value=overlayMode;
   drawMaskOverlay();
+ }else if(k==='x'){
+  const comp=getSelComp();
+  if(comp?.type==='brush'){
+   comp.params.erase=!comp.params.erase;
+   syncMaskControls();
+   showToast(comp.params.erase?'Mask Brush: Erase':'Mask Brush: Paint',1000);
+  }
+ }else if(e.key==='['||e.key===']'){
+  const comp=getSelComp();
+  if(comp?.type==='brush'){
+   e.preventDefault();
+   comp.params.size=clamp((comp.params.size??48)+(e.key===']'?8:-8),4,200);
+   syncMaskControls();
+  }
  }
 });
 
 // Mask & Component parameter sliders
 const bindParam=(id,fn)=>{
- $(id)?.addEventListener('input',e=>{fn(e.target);scheduleMaskRefresh(true)});
- $(id)?.addEventListener('change',e=>{fn(e.target);renderMaskList();drawMaskOverlay();applyAllMaskGrades()});
+ $(id)?.addEventListener('input',e=>{fn(e.target);invalidateMask(getSelMask());scheduleMaskRefresh(true)});
+ $(id)?.addEventListener('change',e=>{fn(e.target);invalidateMask(getSelMask());renderMaskList();drawMaskOverlay();applyAllMaskGrades()});
 };
 bindParam('msk-inv',el=>{const m=getSelMask();if(m)m.inverted=!!el.checked});
 bindParam('msk-opacity',el=>{const m=getSelMask();if(m)m.opacity=+el.value});
@@ -857,17 +957,17 @@ bindParam('msk-b-feath',el=>{const cp=getSelComp();if(cp)cp.params.feath=+el.val
 bindParam('msk-b-flow',el=>{const cp=getSelComp();if(cp)cp.params.flow=+el.value});
 bindParam('msk-b-erase',el=>{const cp=getSelComp();if(cp)cp.params.erase=!!el.checked});
 
-// Per-Mask Local Grade Sliders
+// Per-Mask Local Grade Sliders (60 FPS via RAF + cached mask alpha!)
 [['msk-exp','exp'],['msk-con','con'],['msk-hi','hi'],['msk-sh','sh'],['msk-warm','warm'],['msk-sat','sat'],['msk-blur','blur'],['msk-tint-amt','tintAmt']].forEach(([id,k])=>{
  $(id)?.addEventListener('input',e=>{
   const m=getSelMask();if(!m)return;
   m.grade[k]=parseFloat(e.target.value)||0;
-  applyAllMaskGrades();
+  scheduleGradeOnly();
  });
 });
 $('msk-tint-col')?.addEventListener('input',e=>{
  const m=getSelMask();if(!m)return;
- m.grade.tintCol=e.target.value;applyAllMaskGrades();
+ m.grade.tintCol=e.target.value;scheduleGradeOnly();
 });
 
 $('msk-commit')?.addEventListener('click',commitAllMasks);
@@ -882,7 +982,10 @@ $('msk-clear-all')?.addEventListener('click',()=>{resetAllMasks(true);showToast(
 document.querySelectorAll('.tabs button, #cat-tabs button').forEach(b=>{
  b.addEventListener('click',()=>setTimeout(()=>{
   if(tab==='masking')drawMaskOverlay();
-  else{const gcv=$('stage-guides');if(gcv&&$('grid-toggle')?.getAttribute('aria-pressed')!=='true'&&window.totoneSettings?.safezone==='off')gcv.style.display='none'}
+  else{
+   const ring=$('ring');if(ring)ring.style.display='none';
+   const gcv=$('stage-guides');if(gcv&&$('grid-toggle')?.getAttribute('aria-pressed')!=='true'&&window.totoneSettings?.safezone==='off')gcv.style.display='none';
+  }
  },40));
 });
 })();

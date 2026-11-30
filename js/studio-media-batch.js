@@ -281,7 +281,7 @@
    samples.forEach(([sx,sy])=>{const i=(sy*w+sx)*4;br+=d[i];bg+=d[i+1];bb+=d[i+2]});
    br/=samples.length;bg/=samples.length;bb/=samples.length;
   }
-  const distAt=idx=>Math.hypot(d[idx]-br,d[idx+1]-bg,d[idx+2]-bb);
+  const distAt=idx=>{const dr=d[idx]-br,dg=d[idx+1]-bg,db=d[idx+2]-bb;return Math.sqrt(dr*dr+dg*dg+db*db)};
   if(mode==='white'){
    for(let i=0;i<d.length;i+=4){
     const dist=distAt(i);
@@ -368,7 +368,10 @@
 
  $('br-upload-btn')?.addEventListener('click',()=>$('br-file')?.click());
  $('br-file')?.addEventListener('change',e=>{addBrFiles(e.target.files);e.target.value=''});
- $('br-clear')?.addEventListener('click',()=>{brItems=[];renderBrGrid()});
+ $('br-clear')?.addEventListener('click',()=>{
+  brItems.forEach(it=>{if(it.origUrl)try{URL.revokeObjectURL(it.origUrl)}catch{}});
+  brItems=[];renderBrGrid();
+ });
  $('br-sens')?.addEventListener('input',e=>{const o=e.target.nextElementSibling;if(o)o.textContent=e.target.value});
  $('br-run-all')?.addEventListener('click',async()=>{
   if(!brItems.length){notify('Drop some photos first.');return}
@@ -406,7 +409,9 @@
     zip.file(it.name.replace(/\.[^.]+$/,'')+'-cutout.png',blob);
    }
    const out=await zip.generateAsync({type:'blob'});
-   const a=document.createElement('a');a.download='totone-bulk-cutouts.zip';a.href=URL.createObjectURL(out);a.click();
+   const u=URL.createObjectURL(out);
+   const a=document.createElement('a');a.download='totone-bulk-cutouts.zip';a.href=u;a.click();
+   setTimeout(()=>URL.revokeObjectURL(u),6000);
    notify(`Exported ${ready.length} transparent cutouts (.ZIP)`);
   }else{
    ready.forEach(it=>{const a=document.createElement('a');a.download=it.name.replace(/\.[^.]+$/,'')+'-cutout.png';a.href=it.cutoutUrl;a.click()});
@@ -472,11 +477,13 @@
    const blob=await new Promise(res=>cv.toBlob(res,fmt,0.92));
    const outName=f.name.replace(/\.[^.]+$/,'')+`-totone.${ext}`;
    if(zip)zip.file(outName,blob);
-   else{const a=document.createElement('a');a.download=outName;a.href=URL.createObjectURL(blob);a.click()}
+   else{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.download=outName;a.href=u;a.click();setTimeout(()=>URL.revokeObjectURL(u),6000)}
   }
   if(zip){
    const zblob=await zip.generateAsync({type:'blob'});
-   const a=document.createElement('a');a.download='totone-batch-graded.zip';a.href=URL.createObjectURL(zblob);a.click();
+   const u=URL.createObjectURL(zblob);
+   const a=document.createElement('a');a.download='totone-batch-graded.zip';a.href=u;a.click();
+   setTimeout(()=>URL.revokeObjectURL(u),6000);
   }
   if(stEl)stEl.textContent=`Exported ${bgFiles.length} graded photos!`;
   notify(`Batch exported ${bgFiles.length} photos`);

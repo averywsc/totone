@@ -420,10 +420,28 @@
   if(typeof loadExtScript==='function'){try{await loadExtScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')}catch{}}
   return window.jspdf?.jsPDF||null;
  }
+ let previewSrcCache=null,previewSrcTime=0;
  function getExportCompositeCanvas(){
   const src=$('c');if(!src||!src.width||!src.height)return null;
   const cv=document.createElement('canvas');cv.width=src.width;cv.height=src.height;
   cv.getContext('2d').drawImage(src,0,0);return cv;
+ }
+ function getFastPreviewCanvas(){
+  const src=$('c');if(!src||!src.width||!src.height)return null;
+  const now=Date.now();
+  if(previewSrcCache&&now-previewSrcTime<1200)return previewSrcCache;
+  const sc=Math.min(1,420/Math.max(src.width,src.height));
+  const cv=document.createElement('canvas');
+  cv.width=Math.max(1,Math.round(src.width*sc));
+  cv.height=Math.max(1,Math.round(src.height*sc));
+  cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);
+  previewSrcCache=cv;previewSrcTime=now;
+  return cv;
+ }
+ function triggerBlobDownload(blob,filename){
+  const u=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.download=filename;a.href=u;a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),6000);
  }
 
  async function exportExactWordDocx(opts){
@@ -450,9 +468,8 @@
   zip.file('[Content_Types].xml',contentTypes);zip.file('_rels/.rels',rootRels);zip.file('word/document.xml',docXml);
   zip.file('word/settings.xml',settingsXml);zip.file('word/_rels/document.xml.rels',docRels);zip.file('word/media/image1.png',pngBuf);
   const outBlob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
-  const a=document.createElement('a');
   const baseName=($('top-proj-name')?.value||'totone-print').replace(/[^a-z0-9_-]+/gi,'-').toLowerCase();
-  a.download=`${baseName}-${wCm.toFixed(1)}x${hCm.toFixed(1)}cm.docx`;a.href=URL.createObjectURL(outBlob);a.click();
+  triggerBlobDownload(outBlob,`${baseName}-${wCm.toFixed(1)}x${hCm.toFixed(1)}cm.docx`);
   notify(`Exported Word .DOCX (${wCm.toFixed(1)} x ${hCm.toFixed(1)} cm on ${paper.name})`);
  }
 
@@ -485,7 +502,7 @@
   const pgW=opts.landscape?paper.hCm:paper.wCm,pgH=opts.landscape?paper.wCm:paper.hCm;
   const sc=220/pgH;pv.width=Math.max(80,Math.round(pgW*sc));pv.height=Math.max(80,Math.round(pgH*sc));
   const g=pv.getContext('2d');g.fillStyle=opts.pageBg||'#ffffff';g.fillRect(0,0,pv.width,pv.height);
-  const src=getExportCompositeCanvas(),wPx=Math.min(pv.width-4,opts.wCm*sc),hPx=Math.min(pv.height-4,opts.hCm*sc);
+  const src=getFastPreviewCanvas(),wPx=Math.min(pv.width-4,opts.wCm*sc),hPx=Math.min(pv.height-4,opts.hCm*sc);
   const drawOne=(x,y)=>{if(src)g.drawImage(src,x,y,wPx,hPx);else{g.fillStyle='#3b82f6';g.fillRect(x,y,wPx,hPx)}g.strokeStyle='rgba(37,99,235,0.65)';g.lineWidth=1;g.strokeRect(x,y,wPx,hPx)};
   if(opts.pos==='tile'){
    const gap=0.4*sc,m=0.8*sc,cols=Math.max(1,Math.floor((pv.width-m*2+gap)/(wPx+gap))),rows=Math.max(1,Math.floor((pv.height-m*2+gap)/(hPx+gap)));
@@ -633,7 +650,7 @@
    renderPrintPagePreview();
   });
  });
- $('ex-print-doc-box')?.addEventListener('toggle',e=>{if(e.target.open)renderPrintPagePreview()});
+ $('ex-print-doc-box')?.addEventListener('toggle',e=>{if(e.target.open){previewSrcCache=null;renderPrintPagePreview()}});
  $('exd-w')?.addEventListener('input',()=>{if($('exd-lock')?.checked&&typeof W!=='undefined'&&W&&H){const v=parseFloat($('exd-w').value)||0;if($('exd-h'))$('exd-h').value=(v*(H/W)).toFixed(2)}renderPrintPagePreview()});
  $('exd-h')?.addEventListener('input',()=>{if($('exd-lock')?.checked&&typeof W!=='undefined'&&W&&H){const v=parseFloat($('exd-h').value)||0;if($('exd-w'))$('exd-w').value=(v*(W/H)).toFixed(2)}renderPrintPagePreview()});
  $('exd-print-now')?.addEventListener('click',()=>printExactNow(readExDocOpts()));
@@ -668,17 +685,17 @@
  $('ex-share-native')?.addEventListener('click',async()=>{
   const file=await getShareFile('image/png','png');if(!file)return;
   if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:file.name});return}catch{}}
-  const a=document.createElement('a');a.download=file.name;a.href=URL.createObjectURL(file);a.click();notify('Saved image ready to share');
+  triggerBlobDownload(file,file.name);notify('Saved image ready to share');
  });
  $('ex-share-wa')?.addEventListener('click',async()=>{
   const file=await getShareFile('image/jpeg','jpg');if(!file)return;
   if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:file.name});return}catch{}}
-  const a=document.createElement('a');a.download=file.name;a.href=URL.createObjectURL(file);a.click();
+  triggerBlobDownload(file,file.name);
   window.open('https://web.whatsapp.com/','_blank','noopener');notify('Saved WhatsApp HD photo - drop it into your chat');
  });
  $('ex-share-email')?.addEventListener('click',async()=>{
   const file=await getShareFile('image/jpeg','jpg');if(!file)return;
-  const a=document.createElement('a');a.download=file.name;a.href=URL.createObjectURL(file);a.click();
+  triggerBlobDownload(file,file.name);
   location.href=`mailto:?subject=${encodeURIComponent(file.name.replace(/\.[^.]+$/,''))}&body=${encodeURIComponent('Attached is my edited image ('+file.name+').')}`;
   notify('Downloaded photo and opened Email draft');
  });

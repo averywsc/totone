@@ -22,11 +22,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050c1f'/%3E%3Cpath d='M14 16h36v10H37v26H27V26H14z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Lobster&family=Pacifico&family=Permanent+Marker&family=Bangers&family=Abril+Fatface&family=Righteous&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono&family=Monoton&family=Rubik+Mono+One&family=DM+Serif+Display&family=Cormorant+Garamond&family=Poppins&family=Archivo+Black&family=Shrikhand&family=Satisfy&family=Staatliches&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Black+Ops+One&family=Bungee&family=Special+Elite&family=Yeseva+One&family=Major+Mono+Display&family=Rock+Salt&family=Gloria+Hallelujah&family=Sacramento&family=Great+Vibes&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Lobster&family=Pacifico&family=Permanent+Marker&family=Bangers&family=Abril+Fatface&family=Righteous&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono&family=Monoton&family=Rubik+Mono+One&family=DM+Serif+Display&family=Cormorant+Garamond&family=Poppins&family=Archivo+Black&family=Shrikhand&family=Satisfy&family=Staatliches&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Black+Ops+One&family=Bungee&family=Special+Elite&family=Yeseva+One&family=Major+Mono+Display&family=Rock+Salt&family=Gloria+Hallelujah&family=Sacramento&family=Great+Vibes&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/core.css?v=4">
 <link rel="stylesheet" href="css/studio.css?v=4">
 <link rel="stylesheet" href="css/studio-pro-ui.css?v=33">
@@ -237,7 +239,7 @@
 <div class="bar"><button id="rmbg-smart" class="pri">Remove Background</button><button id="rmbg-refine">Refine hair / edges</button></div>
 <div class="bar"><button type="button" data-mbatch="bulk-rmbg" style="flex:1">Open Bulk Remove BG Workspace (Unlimited Photos)</button></div>
 <div class="rmbg-touchup" id="rmbg-touchup">
-<div class="rmbg-tu-head"><strong>Erase &amp; Restore Brush</strong><small>Press X to flip · [ ] size</small></div>
+<div class="rmbg-tu-head"><strong>Erase &amp; Restore Brush</strong><small>X to flip, [ ] size</small></div>
 <div class="el-chips rmbg-tu-modes" id="rmbg-tu-modes">
 <button type="button" class="on" data-tu="off">Off</button>
 <button type="button" data-tu="erase">Erase</button>
@@ -545,7 +547,7 @@
 <label id="lut-str-row" hidden>LUT strength <input id="lut-str" type="range" min="0" max="100" value="100"><output>100%</output></label>
 <p class="note" id="lut-status" role="status">No 3D LUT loaded.</p>
 </details>
-<details id="lr-point-color" open><summary>Point Color · Stage Light &amp; Skin Fix</summary>
+<details id="lr-point-color" open><summary>Point Color - Stage Light &amp; Skin Fix</summary>
 <p class="note">Pick any colour on the photo (e.g. red concert lighting on skin) and remap it cleanly to natural skin tones or any target colour.</p>
 <div class="bar"><button type="button" id="pc-pick" class="pri" aria-pressed="false">Pick colour in photo</button><button type="button" id="pc-add">+ New point</button><button type="button" id="pc-del" disabled>Remove</button></div>
 <div class="pc-swatches" id="pc-swatches" aria-label="Point Color swatches"></div>
@@ -612,11 +614,11 @@
 <div class="bar lr-wheel-modes" id="lr-wheel-mode-bar"><button type="button" class="on" data-wmode="3up">3-Up Wheels</button><button type="button" data-wmode="single">Single Wheel</button></div>
 <div id="lr-wheels-3up">
 <div class="lr-wheel-top">
-<div class="lr-wheel-cell"><small>Midtones</small><canvas class="lr-mini-wheel" data-wzone="midtones" width="160" height="160" title="Drag to tint midtones · Double-click to reset"></canvas><input class="lr-mini-lum" data-wzone="midtones" type="range" min="-100" max="100" value="0" aria-label="Midtones luminance"></div>
+<div class="lr-wheel-cell"><small>Midtones</small><canvas class="lr-mini-wheel" data-wzone="midtones" width="160" height="160" title="Drag to tint midtones, double-click to reset"></canvas><input class="lr-mini-lum" data-wzone="midtones" type="range" min="-100" max="100" value="0" aria-label="Midtones luminance"></div>
 </div>
 <div class="lr-wheel-bot">
-<div class="lr-wheel-cell"><small>Shadows</small><canvas class="lr-mini-wheel" data-wzone="shadows" width="150" height="150" title="Drag to tint shadows · Double-click to reset"></canvas><input class="lr-mini-lum" data-wzone="shadows" type="range" min="-100" max="100" value="0" aria-label="Shadows luminance"></div>
-<div class="lr-wheel-cell"><small>Highlights</small><canvas class="lr-mini-wheel" data-wzone="highlights" width="150" height="150" title="Drag to tint highlights · Double-click to reset"></canvas><input class="lr-mini-lum" data-wzone="highlights" type="range" min="-100" max="100" value="0" aria-label="Highlights luminance"></div>
+<div class="lr-wheel-cell"><small>Shadows</small><canvas class="lr-mini-wheel" data-wzone="shadows" width="150" height="150" title="Drag to tint shadows, double-click to reset"></canvas><input class="lr-mini-lum" data-wzone="shadows" type="range" min="-100" max="100" value="0" aria-label="Shadows luminance"></div>
+<div class="lr-wheel-cell"><small>Highlights</small><canvas class="lr-mini-wheel" data-wzone="highlights" width="150" height="150" title="Drag to tint highlights, double-click to reset"></canvas><input class="lr-mini-lum" data-wzone="highlights" type="range" min="-100" max="100" value="0" aria-label="Highlights luminance"></div>
 </div>
 </div>
 <div id="lr-wheel-single" hidden>
@@ -1023,8 +1025,8 @@
 <label>Grid gap <input id="collage-gap" type="range" min="0" max="48" value="14"></label>
 <label>Corner radius <input id="collage-rad" type="range" min="0" max="40" value="12"></label>
 <div class="studio-grid two" id="collage-grid">
-<button type="button" class="studio-card" data-col="2h"><span>2-Up Side</span><small>Left · Right</small></button>
-<button type="button" class="studio-card" data-col="2v"><span>2-Up Stack</span><small>Top · Bottom</small></button>
+<button type="button" class="studio-card" data-col="2h"><span>2-Up Side</span><small>Left / Right</small></button>
+<button type="button" class="studio-card" data-col="2v"><span>2-Up Stack</span><small>Top / Bottom</small></button>
 <button type="button" class="studio-card" data-col="3h"><span>3-Panel</span><small>Triptych</small></button>
 <button type="button" class="studio-card" data-col="2x2"><span>2 × 2 Grid</span><small>4 Photos</small></button>
 </div>
@@ -1132,7 +1134,7 @@
 
 <div class="pn" id="p-filters">
 <h3>Filter Studio (38 Live FX)</h3>
-<label>Apply filter to <select id="psfx-target"><option value="all-layer" selected>Everything · New FX layer (keeps layers)</option><option value="all-flat">Everything · Flatten &amp; bake</option><option value="layer">Selected layer only</option><option value="base">Base photo only</option></select></label>
+<label>Apply filter to <select id="psfx-target"><option value="all-layer" selected>Everything - New FX layer (keeps layers)</option><option value="all-flat">Everything - Flatten &amp; bake</option><option value="layer">Selected layer only</option><option value="base">Base photo only</option></select></label>
 <label><span><input type="checkbox" id="psfx-live" checked> Live preview while adjusting</span></label>
 <div class="bar" style="align-items:center">
 <label style="margin:0;flex:1">FX accent colour <input type="color" id="psfx-col" value="#2b6cff"></label>
@@ -1335,7 +1337,7 @@
 <p class="note">Upscayl-style AI super-resolution (ESRGAN in your browser) or instant crisp detail upscaling.</p>
 <div class="up-grid">
 <label>Target <select id="up-target"><option value="photo">Whole photo</option><option value="layer">Selected layer</option></select></label>
-<label>Engine <select id="up-engine"><option value="esrgan-medium">AI · ESRGAN Medium (Recommended)</option><option value="esrgan-slim">AI · ESRGAN Slim (Fast)</option><option value="esrgan-gan">AI · ESRGAN Photo GAN (4×)</option><option value="detail">Crisp Detail (Instant / Offline)</option></select></label>
+<label>Engine <select id="up-engine"><option value="esrgan-medium">AI: ESRGAN Medium (Recommended)</option><option value="esrgan-slim">AI: ESRGAN Slim (Fast)</option><option value="esrgan-gan">AI: ESRGAN Photo GAN (4×)</option><option value="detail">Crisp Detail (Instant / Offline)</option></select></label>
 <label>Scale <select id="up-scale"><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label>
 <label>Preview zoom <select id="up-zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2" selected>200% detail</option><option value="4">400% pixel</option></select></label>
 </div>
@@ -1444,7 +1446,7 @@
 <button type="button" data-pt="video">Video / Slideshow</button>
 <button type="button" data-pt="portrait">Portrait Retouch</button>
 <button type="button" data-pt="annotate">Arrows &amp; Callouts</button>
-<button type="button" data-pt="extras">ASCII · Tile · Slicer</button>
+<button type="button" data-pt="extras">ASCII / Tile / Slicer</button>
 </div>
 <div class="pro-pane" id="pt-svg">
 <p class="note">Illustrator-style Image Trace powered by open-source <code>imagetracerjs</code>. Convert any image or logo into scalable SVG vectors.</p>
@@ -1664,7 +1666,7 @@
 <div class="bar" style="justify-content:flex-end;margin-top:10px"><button type="button" id="pro-close">Close</button></div>
 </dialog>
 <dialog id="lab10-dialog" class="studio-dialog" aria-label="Totone Pro Lab - 10 Open-Source Tools">
-<h2>Pro Lab · 10 Open-Source Tools</h2>
+<h2>Pro Lab: 10 Open-Source Tools</h2>
 <div class="el-chips" id="lab10-tabs" role="tablist">
 <button type="button" class="on" data-l10="smartcrop">1. Smart Crop</button>
 <button type="button" data-l10="lowpoly">2. Low-Poly SVG</button>
@@ -1728,7 +1730,7 @@
 <div class="bar" style="align-items:center">
 <label style="margin:0">Text <input type="color" id="wcag-fg" value="#ffffff"></label>
 <label style="margin:0">Bg <input type="color" id="wcag-bg" value="#091534"></label>
-<span id="wcag-badge" class="exp-est-pill ok">17.8:1 · AAA Pass</span>
+<span id="wcag-badge" class="exp-est-pill ok">17.8:1 (AAA Pass)</span>
 </div>
 </div>
 <div class="l10-pane" id="l10-kaleido" hidden>
@@ -1882,7 +1884,15 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v9.5.0
+<pre id="patch-notes-text" class="patch-notes-pre">v9.6.0
+- Performance, Optimization &amp; Polish Pass across the whole studio:
+  - 60 FPS Multi-Mask Engine: added per-mask full-res alpha caching, cached downscaled overlay/thumbnail buffers, RAF-coalesced local grading, live brush ring cursor (#ring), [ / ] brush sizing, X Paint/Erase toggle, and double-click mask renaming
+  - Faster First Paint: added Google Fonts preconnect and non-blocking loading for the 4 decorative typography font packs while keeping UI typography instant
+  - Print Margin Guides now remain visible in core rendering even when no layer is selected
+  - Export Studio Print Page Preview now caches a fast 420px preview buffer for instant lag-free adjustments, and all .DOCX / .ZIP / Share / Bulk Cutout blob URLs are cleanly revoked to prevent memory leaks
+  - Deduplicated sw.js cache manifest and cleaned up remaining UI separators
+
+v9.5.0
 - Completely rebuilt Edit / Masking into a Lightroom-style Multi-Mask Studio:
   - Unlimited stackable masks with live grayscale thumbnails, visibility toggles, Invert, Duplicate &amp; Invert (1-click Subject to Background), and Add / Subtract / Intersect boolean sub-masks
   - 9 real mask types directly inside Masking (no more redirecting to AI Remove BG): AI Subject (RMBG-1.4), Background, Sky (horizon-aware), 60 FPS Brush (Paint/Erase), Radial Gradient (draggable center + 4 edge handles), Linear Gradient, Luminance Range (Shadows/Midtones/Highlights), Color Range (with on-canvas Eyedropper), and Focus / Edge Sharpness
@@ -1968,20 +1978,20 @@ v8.3.1
 
 v8.3.0
 - Added Custom Mood Board &amp; Photo Board Studio (10 editorial, scrapbook, 3x3 grid, lookbook, bento, polaroid, and 35mm contact sheet templates):
-  · Click any frame to upload a photo or Batch Fill all frames at once
-  · Drag directly inside any frame to pan/reposition, plus per-frame Zoom, Tilt, Fit/Fill mode, and Film Looks
-  · Board Background &amp; Frame Formatter: Paper, Linen, Dot Grid, Graph, Gradient, Charcoal, or custom photo background + Corner Radius, Frame Border, Drop Shadow, Washi Tape, Titles &amp; Auto Color Palette extraction
-  · Open directly in Totone Editor or download high-res PNG
+  - Click any frame to upload a photo or Batch Fill all frames at once
+  - Drag directly inside any frame to pan/reposition, plus per-frame Zoom, Tilt, Fit/Fill mode, and Film Looks
+  - Board Background &amp; Frame Formatter: Paper, Linen, Dot Grid, Graph, Gradient, Charcoal, or custom photo background + Corner Radius, Frame Border, Drop Shadow, Washi Tape, Titles &amp; Auto Color Palette extraction
+  - Open directly in Totone Editor or download high-res PNG
 - Upgraded Totone Studio Homepage with a clean matte dark hero, mode tabs (Home / Mood Boards / Canvas Sizes), live search bar, quick-action icon strip, and live visual Mood Board &amp; Photo Board shelves
 
 v8.2.0
 - Added Pro Photo Toolkit (6 new client-side tools, all searchable via Ctrl+K):
-  · Selective Color Swap (on-canvas Eyedropper + surgical Hue / Saturation / Lightness replace with live preview)
-  · Lens &amp; Chromatic Aberration Fixer (Barrel/Pincushion distortion, Red/Cyan &amp; Blue/Yellow radial CA alignment, Lens Vignette recovery)
-  · Frequency Separation Pro Retouch (smooth color/tone while preserving fine texture, or split into 2 editable Low/High Frequency layers)
-  · Broadcast Cinema Scopes &amp; Live Pixel Loupe (RGB Parade, Luma Waveform, Vectorscope with Skin-Tone I-Line + live canvas RGB/HEX/HSL cursor HUD)
-  · Seamless Panorama Carousel &amp; Wall Poster Tiler (2-5 swipeable slides or 2x2 / 3x3 printable poster tiles with crop marks)
-  · Image Diff &amp; PSNR Inspector (compare any two images via Thermal Heatmap, Onion Skin, or Split Wipe with exact PSNR dB &amp; changed-pixel metrics)
+  - Selective Color Swap (on-canvas Eyedropper + surgical Hue / Saturation / Lightness replace with live preview)
+  - Lens &amp; Chromatic Aberration Fixer (Barrel/Pincushion distortion, Red/Cyan &amp; Blue/Yellow radial CA alignment, Lens Vignette recovery)
+  - Frequency Separation Pro Retouch (smooth color/tone while preserving fine texture, or split into 2 editable Low/High Frequency layers)
+  - Broadcast Cinema Scopes &amp; Live Pixel Loupe (RGB Parade, Luma Waveform, Vectorscope with Skin-Tone I-Line + live canvas RGB/HEX/HSL cursor HUD)
+  - Seamless Panorama Carousel &amp; Wall Poster Tiler (2-5 swipeable slides or 2x2 / 3x3 printable poster tiles with crop marks)
+  - Image Diff &amp; PSNR Inspector (compare any two images via Thermal Heatmap, Onion Skin, or Split Wipe with exact PSNR dB &amp; changed-pixel metrics)
 
 v8.1.0
 - Interactive On-Canvas Linear &amp; Radial Mask Handles: drag directly on the canvas to set Linear Gradient angle, position &amp; feather (with live start/mid/end handles), or Shift+drag on Radial Mask to resize its X/Y radius interactively.
@@ -2539,10 +2549,10 @@ v1.0.0
 <div class="tk-pane" id="tk-tiler" hidden>
 <p class="note">Split wide photos into seamless swipeable Instagram/LinkedIn carousel slides, or multi-page printable wall posters.</p>
 <label>Grid layout <select id="tk-tile-mode">
-<option value="carousel-2">Seamless Carousel (2 Slides · 2×1)</option>
-<option value="carousel-3" selected>Seamless Carousel (3 Slides · 3×1)</option>
-<option value="carousel-4">Seamless Carousel (4 Slides · 4×1)</option>
-<option value="carousel-5">Seamless Carousel (5 Slides · 5×1)</option>
+<option value="carousel-2">Seamless Carousel (2 Slides, 2x1)</option>
+<option value="carousel-3" selected>Seamless Carousel (3 Slides, 3x1)</option>
+<option value="carousel-4">Seamless Carousel (4 Slides, 4x1)</option>
+<option value="carousel-5">Seamless Carousel (5 Slides, 5x1)</option>
 <option value="poster-2x2">Printable Wall Poster (2×2 = 4 Pages)</option>
 <option value="poster-3x3">Printable Wall Poster (3×3 = 9 Pages)</option>
 </select></label>
@@ -2834,10 +2844,10 @@ v1.0.0
 <dialog id="cmd-dialog" class="studio-dialog" aria-label="Command Palette">
 <input type="search" id="cmd-input" placeholder="Type any tool, filter, theme, safe-zone, export, or action…" autocomplete="off">
 <div id="cmd-list" role="listbox"></div>
-<p class="note" style="margin:6px 0 0">to navigate · Enter to run · Esc to close</p>
+<p class="note" style="margin:6px 0 0">Up/Down to navigate, Enter to run, Esc to close</p>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script defer src="js/core.js?v=942"></script>
+<script defer src="js/core.js?v=96"></script>
 <script defer src="js/studio-canva.js"></script>
 <script defer src="js/studio-ps.js"></script>
 <script defer src="js/studio-ux.js"></script>
@@ -2862,16 +2872,16 @@ v1.0.0
 <script defer src="js/studio-stickers.js"></script>
 <script defer src="js/studio-creative.js"></script>
 <script defer src="js/studio-fontmaker.js"></script>
-<script defer src="js/studio-masking.js?v=95"></script>
+<script defer src="js/studio-masking.js?v=96"></script>
 <script defer src="js/studio-hf-open.js?v=932"></script>
 <script defer src="js/studio-toolkit.js?v=932"></script>
 <script defer src="js/studio-moodboard.js?v=89"></script>
 <script defer src="js/studio-rulers.js?v=86"></script>
 <script defer src="js/studio-gradmap-pro.js?v=94"></script>
 <script defer src="js/studio-contextmenu.js?v=932"></script>
-<script defer src="js/studio-media-batch.js?v=89"></script>
+<script defer src="js/studio-media-batch.js?v=96"></script>
 <script defer src="js/studio-v9.js?v=91"></script>
-<script defer src="js/studio-printsize.js?v=94"></script>
+<script defer src="js/studio-printsize.js?v=96"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>
