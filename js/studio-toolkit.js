@@ -28,7 +28,7 @@
 
  function openToolkit(tabId){
   if(typeof base==='undefined'||!base){toast('Open or create an image first.');return}
-  dlg.showModal();
+  if(!dlg.open)dlg.showModal();
   showTab(tabId||'tk-swap');
  }
  window._totoneOpenToolkit=openToolkit;

@@ -13,7 +13,10 @@ let hfMod=null,capPipe=null,detPipe=null;
 async function loadHF(){
  if(hfMod)return hfMod;
  hfMod=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3/+esm');
- if(hfMod.env)hfMod.env.allowLocalModels=false;
+ if(hfMod.env){
+  hfMod.env.allowLocalModels=false;
+  if(hfMod.env.backends?.onnx?.wasm)hfMod.env.backends.onnx.wasm.proxy=false;
+ }
  return hfMod;
 }
 
@@ -22,7 +25,7 @@ function openHFDialog(paneId='hf-caption'){
  if(!dlg)return;
  $('hf-tabs')?.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.hfp===paneId));
  dlg.querySelectorAll('.hf-pane').forEach(p=>p.hidden=p.id!==paneId);
- dlg.showModal();
+ if(!dlg.open)dlg.showModal();
 }
 window.openHFOpenSuite=openHFDialog;
 $('hf-tabs')?.addEventListener('click',e=>{
@@ -49,7 +52,7 @@ $('hf-cap-run')?.addEventListener('click',async()=>{
  if(st)st.textContent='Loading Hugging Face ViT-GPT2 model locally (first run downloads once & caches)…';
  try{
   const {pipeline}=await loadHF();
-  if(!capPipe)capPipe=await pipeline('image-to-text','Xenova/vit-gpt2-image-captioning');
+  if(!capPipe)capPipe=await pipeline('image-to-text','Xenova/vit-gpt2-image-captioning',{dtype:'q8'});
   if(st)st.textContent='Generating caption locally…';
   const url=getCurrentPhotoDataURL(480);
   const res=await capPipe(url);
@@ -76,7 +79,7 @@ $('hf-det-run')?.addEventListener('click',async()=>{
  if(st)st.textContent='Loading Hugging Face DETR ResNet-50 object detector locally…';
  try{
   const {pipeline}=await loadHF();
-  if(!detPipe)detPipe=await pipeline('object-detection','Xenova/detr-resnet-50');
+  if(!detPipe)detPipe=await pipeline('object-detection','Xenova/detr-resnet-50',{dtype:'q8'});
   if(st)st.textContent='Detecting objects locally…';
   const url=getCurrentPhotoDataURL(640);
   const res=await detPipe(url,{threshold:0.65,percentage:true});

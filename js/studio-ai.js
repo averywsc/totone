@@ -6,7 +6,10 @@ let aiBusy=false,lastDepthCache=null;
 function loadTransformers(){
  if(!tfModPromise){
   tfModPromise=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3/+esm').then(mod=>{
-   if(mod.env){mod.env.allowLocalModels=false}
+   if(mod.env){
+    mod.env.allowLocalModels=false;
+    if(mod.env.backends?.onnx?.wasm)mod.env.backends.onnx.wasm.proxy=false;
+   }
    return mod;
   }).catch(e=>{tfModPromise=null;throw e});
  }
