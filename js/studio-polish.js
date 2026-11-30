@@ -160,6 +160,7 @@ window.addEventListener('drop',e=>{
  const files=[...(e.dataTransfer?.files||[])].filter(f=>f.type?.startsWith('image/'));
  if(files.length>1&&base){
   e.preventDefault();e.stopImmediatePropagation();
+  $('stage')?.classList.remove('drag-over');
   let placed=0;
   files.forEach(f=>{
    const img=new Image(),u=URL.createObjectURL(f);
