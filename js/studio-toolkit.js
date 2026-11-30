@@ -175,7 +175,7 @@
    const px=cv.getContext('2d').getImageData(sx,sy,1,1).data;
    const hex=rgbToHex(px[0],px[1],px[2]);
    if($('tk-swap-col'))$('tk-swap-col').value=hex;
-   dlg.showModal();showTab('tk-swap');
+   if(!dlg.open)dlg.showModal();showTab('tk-swap');
    previewColorSwap();
    toast('Picked '+hex.toUpperCase());
   };

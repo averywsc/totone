@@ -28,7 +28,7 @@ function addLayerCanvas(cv,name){
 function hexRgb(h){return [parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255]}
 
 /* ========== 0. Patch Notes Modal & Next-Gen Studio Launcher ========== */
-$('patch-notes-open')?.addEventListener('click',()=>$('patch-notes-dialog')?.showModal());
+$('patch-notes-open')?.addEventListener('click',()=>{const d=$('patch-notes-dialog');if(d&&!d.open)d.showModal()});
 $('patch-notes-close')?.addEventListener('click',()=>$('patch-notes-dialog')?.close());
 $('patch-notes-dialog')?.addEventListener('click',e=>{if(e.target===$('patch-notes-dialog'))$('patch-notes-dialog').close()});
 

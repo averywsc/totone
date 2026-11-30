@@ -266,14 +266,14 @@
    img.src=URL.createObjectURL(f);
    e.target.value='';
   });
-  $('cl-mix')?.addEventListener('input',e=>{const o=e.target.nextElementSibling;if(o)o.textContent=e.target.value+'%'});
+  $('copylook-mix')?.addEventListener('input',e=>{const o=e.target.nextElementSibling;if(o)o.textContent=e.target.value+'%'});
   $('cl-match-grade')?.addEventListener('click',()=>{
    if(!clRefImg){toast('Upload a reference photo first.');return}
-   copyColorGradeFromRef(clRefImg,(+$('cl-mix')?.value||80)/100,false);
+   copyColorGradeFromRef(clRefImg,(+$('copylook-mix')?.value||80)/100,false);
   });
   $('cl-match-tone')?.addEventListener('click',()=>{
    if(!clRefImg){toast('Upload a reference photo first.');return}
-   copyColorGradeFromRef(clRefImg,(+$('cl-mix')?.value||80)/100,true);
+   copyColorGradeFromRef(clRefImg,(+$('copylook-mix')?.value||80)/100,true);
   });
   $('cl-match-gm')?.addEventListener('click',()=>{
    if(!clRefImg){toast('Upload a reference photo first.');return}
@@ -285,21 +285,6 @@
    navigator.clipboard?.writeText(css).then(()=>{
     if(typeof toast==='function')toast('Copied CSS linear-gradient to clipboard');
    }).catch(()=>{if(typeof toast==='function')toast(css)});
-  });
-
-  // Quick Export Presets (#ex-quick-presets)
-  document.querySelectorAll('#ex-quick-presets [data-exp]').forEach(btn=>{
-   btn.addEventListener('click',()=>{
-    const p=btn.dataset.exp,f=$('exf'),s=$('exs'),q=$('exq'),limOn=$('ex-limit-on'),limVal=$('ex-limit-val'),limUnit=$('ex-limit-unit');
-    if(!f||!s||!q)return;
-    if(p==='discord'){f.value='webp';s.value='-2048';q.value=88;if(limOn)limOn.checked=true;if(limVal)limVal.value='9.5';if(limUnit)limUnit.value='MB'}
-    else if(p==='ig'){f.value='jpg';s.value='-2048';q.value=95;if(limOn)limOn.checked=false}
-    else if(p==='web'){f.value='webp';s.value='-2048';q.value=82;if(limOn)limOn.checked=false}
-    else if(p==='print'){f.value='png';s.value='1';q.value=100;if(limOn)limOn.checked=false}
-    [f,s,q,limOn].forEach(el=>el?.dispatchEvent(new Event('change',{bubbles:true})));
-    q.dispatchEvent(new Event('input',{bubbles:true}));
-    if(typeof toast==='function')toast('Export preset: '+btn.textContent);
-   });
   });
  }
 

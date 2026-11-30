@@ -80,7 +80,7 @@ function renderShotsTo(outCv,maxW=0){
  if(!base)return;
  const src=captureCanvas(maxW),sw=src.width,sh=src.height;
  const pad=Math.round((+($('sh-pad')?.value||72))*(sw/1000||1));
- const rad=Math.round((+($('sh-rad')?.value||18))*(sw/1000||1));
+ const rad=Math.round((+($('shot-rad')?.value||18))*(sw/1000||1));
  const shad=Math.round((+($('sh-shad')?.value||44))*(sw/1000||1));
  const frame=$('sh-frame')?.value||'mac-dark';
  const barH=(frame==='mac-dark'||frame==='mac-light'||frame==='browser')?Math.max(24,Math.round(sw*0.036)):0;
@@ -129,7 +129,7 @@ function renderShotsTo(outCv,maxW=0){
 }
 
 function renderShotsPreview(){if($('sh-canvas'))renderShotsTo($('sh-canvas'),760)}
-['sh-frame','sh-pad','sh-rad','sh-shad'].forEach(id=>{
+['sh-frame','sh-pad','shot-rad','sh-shad'].forEach(id=>{
  $(id)?.addEventListener('input',e=>{
   if(e.target.type==='range')e.target.nextElementSibling.value=e.target.value+(id==='sh-shad'?'':' px');
   renderShotsPreview();

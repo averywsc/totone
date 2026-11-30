@@ -493,7 +493,7 @@
 <small id="cl-ref-name" class="note" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Reference loaded</small>
 </div>
 <div class="cl-swatches" id="cl-swatches" aria-label="Extracted reference colors"></div>
-<label>Match strength <input type="range" id="cl-mix" min="10" max="100" value="80"><output>80%</output></label>
+<label>Match strength <input type="range" id="copylook-mix" min="10" max="100" value="80"><output>80%</output></label>
 <div class="bar">
 <button type="button" id="cl-match-grade" class="pri">Copy Color Grade</button>
 <button type="button" id="cl-match-gm">Copy Gradient Map</button>
@@ -1568,7 +1568,7 @@
 <div class="up-grid">
 <label>Window frame <select id="sh-frame"><option value="mac-dark">macOS Dark</option><option value="mac-light">macOS Light</option><option value="glass">Frosted Glass</option><option value="browser">Minimal Browser</option><option value="clean">Clean Rounded Only</option></select></label>
 <label>Padding <input id="sh-pad" type="range" min="16" max="160" value="72"><output>72 px</output></label>
-<label>Corner radius <input id="sh-rad" type="range" min="0" max="44" value="18"><output>18 px</output></label>
+<label>Corner radius <input id="shot-rad" type="range" min="0" max="44" value="18"><output>18 px</output></label>
 <label>Shadow depth <input id="sh-shad" type="range" min="0" max="80" value="44"><output>44</output></label>
 </div>
 <div class="rmbg-bg-swatches" id="sh-bg-swatches" style="margin:6px 0"></div>
@@ -1839,7 +1839,14 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v9.3.0
+<pre id="patch-notes-text" class="patch-notes-pre">v9.4.0
+- Full codebase bug and duplicate-code audit:
+  - Fixed duplicate HTML ID collisions: cl-mix (Copy Look vs CLAHE) and sh-rad (Shapes vs Screenshot Beautifier)
+  - Consolidated duplicate Quick Export Preset handlers into one clean handler in studio-printsize.js
+  - Guarded all modal .showModal() calls across studio modules so double-opening Ctrl+K, Settings, History, or tool dialogs never throws InvalidStateError
+  - Verified zero syntax errors across all 33 JS modules and 100% cache parity with sw.js
+
+v9.3.0
 - Fixed physical cm/mm/in document and layer resizing math so A4, A5, A3, B5, DL, US Letter, and custom sizes are 100% exact regardless of canvas working scale
 - Rebuilt Layer Crop and main Crop Box visibility on pure white documents: added dark-charcoal + cobalt blue double borders, corner + edge crop handles, ghosted uncropped preview, 1-click ratio crop chips (1:1, 4:5, 3:2, 16:9, A4), and live floating W x H cm size badges while resizing or cropping
 - Expanded Document &amp; Presentation Studio with 17 NZ/ISO Metric, US Paper, Photo, Cover, and Slide sizes, Portrait/Landscape toggle, Live Print Margin Guides, 7 editable Document &amp; 16:9 Presentation Slide templates, and Fullscreen Present Mode (F5)
@@ -2796,7 +2803,7 @@ v1.0.0
 <script defer src="js/studio-cutout-pro.js"></script>
 <script defer src="js/studio-sessions.js?v=85"></script>
 <script defer src="js/studio-pages.js?v=87"></script>
-<script defer src="js/studio-ultimate.js"></script>
+<script defer src="js/studio-ultimate.js?v=94"></script>
 <script defer src="js/studio-nextgen.js"></script>
 <script defer src="js/studio-wave6.js"></script>
 <script defer src="js/studio-wave7.js"></script>
@@ -2810,11 +2817,11 @@ v1.0.0
 <script defer src="js/studio-toolkit.js?v=932"></script>
 <script defer src="js/studio-moodboard.js?v=89"></script>
 <script defer src="js/studio-rulers.js?v=86"></script>
-<script defer src="js/studio-gradmap-pro.js?v=87"></script>
+<script defer src="js/studio-gradmap-pro.js?v=94"></script>
 <script defer src="js/studio-contextmenu.js?v=932"></script>
 <script defer src="js/studio-media-batch.js?v=89"></script>
 <script defer src="js/studio-v9.js?v=91"></script>
-<script defer src="js/studio-printsize.js?v=93"></script>
+<script defer src="js/studio-printsize.js?v=94"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

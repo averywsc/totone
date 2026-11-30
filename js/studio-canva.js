@@ -71,7 +71,7 @@ function openNewCanvasDialog(){
   }
  }
  $('nc-resize').disabled=!base;
- $('new-canvas-dialog').showModal();
+ if(!$('new-canvas-dialog').open)$('new-canvas-dialog').showModal();
 }
 window.openNewCanvasDialog=openNewCanvasDialog;
 $('new-canvas-open').onclick=openNewCanvasDialog;

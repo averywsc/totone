@@ -471,7 +471,7 @@ $('fm-export-otf')?.addEventListener('click',async()=>{
 function openFontMaker(){
  if(!dlg)return;
  renderCharGrid();renderPad();renderLivePreview();
- dlg.showModal();
+ if(!dlg.open)dlg.showModal();
 }
 window.openFontMaker=openFontMaker;
 $('font-maker-open')?.addEventListener('click',openFontMaker);

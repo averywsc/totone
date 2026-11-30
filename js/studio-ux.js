@@ -153,7 +153,7 @@ function renderHistoryModal(){
 function openHistoryDialog(){
  if(!base){showToast('Open an image first',1400);return}
  renderHistoryModal();
- $('history-dialog').showModal();
+ if(!$('history-dialog').open)$('history-dialog').showModal();
 }
 window.openHistoryDialog=openHistoryDialog;
 $('history-open').onclick=openHistoryDialog;

@@ -208,7 +208,7 @@ function openSettings(tab='theme'){
  syncSettingsUI();updateStorageInfo();
  const btn=document.querySelector(`#set-tabs [data-st="${tab}"]`);
  if(btn)btn.click();
- $('settings-dialog').showModal();
+ if(!$('settings-dialog').open)$('settings-dialog').showModal();
 }
 window.openTotoneSettings=openSettings;
 $('settings-open')?.addEventListener('click',()=>openSettings('theme'));
@@ -493,7 +493,7 @@ function renderCmdList(q=''){
  cmdList.innerHTML=cmdItems.map((it,i)=>`<button type="button" class="cmd-item${i===cmdSel?' on':''}" data-ci="${i}"><span>${it.label}</span><small>${it.cat}</small></button>`).join('')||'<p class="note" style="padding:8px">No matching commands.</p>';
 }
 function openCommandPalette(){
- cmdSel=0;cmdIn.value='';renderCmdList('');cmdDlg.showModal();cmdIn.focus();
+ cmdSel=0;cmdIn.value='';renderCmdList('');if(!cmdDlg.open)cmdDlg.showModal();cmdIn.focus();
 }
 $('cmd-open')?.addEventListener('click',openCommandPalette);
 cmdIn?.addEventListener('input',()=>{cmdSel=0;renderCmdList(cmdIn.value)});

@@ -640,15 +640,18 @@
  $('exd-docx-btn')?.addEventListener('click',()=>exportExactWordDocx(readExDocOpts()));
  $('exd-pdf-btn')?.addEventListener('click',()=>exportExactPrintPdf(readExDocOpts()));
 
- // Super HQ, WhatsApp HD & Email export presets
+ // Consolidated Quick Export Presets (all 7 presets in one single handler)
  document.querySelectorAll('#ex-quick-presets [data-exp]').forEach(btn=>{
-  const p=btn.dataset.exp;if(!['superhq','whatsapp','email'].includes(p))return;
   btn.addEventListener('click',()=>{
-   const f=$('exf'),s=$('exs'),q=$('exq'),limOn=$('ex-limit-on'),limVal=$('ex-limit-val'),limUnit=$('ex-limit-unit');
+   const p=btn.dataset.exp,f=$('exf'),s=$('exs'),q=$('exq'),limOn=$('ex-limit-on'),limVal=$('ex-limit-val'),limUnit=$('ex-limit-unit');
    if(!f||!s||!q)return;
    if(p==='superhq'){f.value='png';s.value='2';q.value=100;if(limOn)limOn.checked=false}
+   else if(p==='print'){f.value='png';s.value='1';q.value=100;if(limOn)limOn.checked=false}
    else if(p==='whatsapp'){f.value='jpg';s.value='-2048';q.value=94;if(limOn)limOn.checked=false}
    else if(p==='email'){f.value='jpg';s.value='-2048';q.value=88;if(limOn)limOn.checked=true;if(limVal)limVal.value='1.9';if(limUnit)limUnit.value='MB'}
+   else if(p==='discord'){f.value='webp';s.value='-2048';q.value=88;if(limOn)limOn.checked=true;if(limVal)limVal.value='9.5';if(limUnit)limUnit.value='MB'}
+   else if(p==='ig'){f.value='jpg';s.value='-2048';q.value=95;if(limOn)limOn.checked=false}
+   else if(p==='web'){f.value='webp';s.value='-2048';q.value=82;if(limOn)limOn.checked=false}
    [f,s,q,limOn].forEach(el=>el?.dispatchEvent(new Event('change',{bubbles:true})));
    q.dispatchEvent(new Event('input',{bubbles:true}));
    notify('Export preset: '+btn.textContent);
