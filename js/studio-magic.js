@@ -380,11 +380,11 @@ $('pal-swatches')?.addEventListener('click',e=>{
 
 $('pal-to-grad')?.addEventListener('click',()=>{
  if(!extractedPalette.length)return;
- if(typeof setCustomGradientStops==='function')setCustomGradientStops(extractedPalette);
- else if(typeof customStops!=='undefined'&&Array.isArray(customStops)){
-  customStops.length=0;
-  extractedPalette.forEach((col,i)=>customStops.push({c:col,p:Math.round(i/(extractedPalette.length-1)*100)}));
-  if($('gradient-enabled')){$('gradient-enabled').checked=true;$('gradient-enabled').dispatchEvent(new Event('change'))}
+ if(typeof setStops==='function'){
+  if(typeof cur!=='undefined')cur=-1;
+  setStops(extractedPalette);
+  if($('gradient-enabled')){$('gradient-enabled').checked=true;$('gradient-enabled').dispatchEvent(new Event('change',{bubbles:true}))}
+  if(typeof showP==='function')showP($('q')?.value?.toLowerCase()||'');
   draw();
  }
  $('pro-studio-dialog').close();

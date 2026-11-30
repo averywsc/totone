@@ -1,12 +1,12 @@
-/* Totone v9.5.0 - Lightroom-Class Multi-Mask Studio
-   - Unlimited stackable non-destructive masks, each with independent local grading
-   - Add / Subtract / Intersect boolean sub-mask components on any mask
-   - 9 Real Mask Types directly inside Masking (never kicks you to AI Remove BG):
-     Subject (On-Device AI RMBG-1.4 / Smart), Background (Auto-Inverted Subject), Sky Detector,
-     60 FPS Brush (Paint / Erase), Radial Gradient, Linear Gradient, Luminance Range,
-     Color Range (with On-Canvas Eyedropper), and Focus / Sharpness Range
-   - 5 Overlay View Modes (Ruby Red, Green, Blue, B&W Alpha Matte, Off - press O to toggle)
-   - 1-Click Duplicate & Invert, Apply as Layer Mask, Cut Out Layer, Commit All Masks */
+/* Totone v9.7.0 - Lightroom-Class Multi-Mask Studio (60 FPS Cached Engine + Floating Mask Stack)
+   - Unlimited stackable non-destructive masks (NEVER removes/erases background!)
+   - Floating "Masks" Layer-Style Stack Drawer on stage so you can view & manage all masks from any tab
+   - 12 Real Mask Types: Subject (AI Matte), Background, Sky, Landscape (Foliage/Water/Ground/Sky),
+     Objects (Drag-Box GrabCut-style isolator), People / Skin, 60 FPS Brush (Paint/Erase/Auto-Mask, K),
+     Linear Gradient (L), Radial Gradient (R), Luminance Range, Color Range (Eyedropper), Focus / Depth
+   - Add / Subtract / Intersect boolean sub-mask components + Up/Down reorder + Rename + Dup+Inv
+   - 15 Independent Per-Mask Local Grading Controls (Exposure, Contrast, Highlights, Shadows, Whites,
+     Blacks, Dehaze, Warmth, Tint, Saturation, Hue Shift, Color Overlay, Clarity, Blur, Film Grain) */
 (function(){
 'use strict';
 const clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
@@ -17,11 +17,13 @@ let selMaskId=null;  // Selected mask ID
 let selCompIdx=0;    // Selected component index within selected mask
 let nextId=1;
 let overlayMode='ruby'; // ruby | green | blue | bw | off
+let showAllOverlay=false;
 let maskBaseSnap=null;  // Clean base ImageData snapshot before multi-mask grades
 let pendingAddOp=null;  // null (new mask) | 'add' | 'sub' | 'intersect'
 let dragState=null;
 let aiModelCache=null;
-let refPreviewCache=null; // Cached downscaled snapshots for 60 FPS overlay & thumbnails
+let refPreviewCache=null;
+let thumbRefCache=null;
 let gradeRaf=0;
 
 function invalidateMask(m){
@@ -33,6 +35,13 @@ function invalidateAllMaskCaches(){
  refPreviewCache=null;
  thumbRefCache=null;
  for(const m of masks)invalidateMask(m);
+}
+function getMaskSourceImageData(){
+ if(maskBaseSnap&&maskBaseSnap.width===W&&maskBaseSnap.height===H)return maskBaseSnap;
+ if(layers&&layers.length&&c&&c.width===W&&c.height===H){
+  try{return ctx.getImageData(0,0,W,H)}catch{}
+ }
+ return base;
 }
 function getRefPreview(refIm,tw,th){
  if(refPreviewCache&&refPreviewCache.ref===refIm&&refPreviewCache.w===W&&refPreviewCache.h===H&&refPreviewCache.tw===tw&&refPreviewCache.th===th){
@@ -47,7 +56,7 @@ function getRefPreview(refIm,tw,th){
 }
 
 function freshGrade(){
- return {exp:0,con:0,hi:0,sh:0,warm:0,sat:0,blur:0,tintCol:'#3b82f6',tintAmt:0};
+ return {exp:0,con:0,hi:0,sh:0,wh:0,bl:0,deh:0,warm:0,gtint:0,sat:0,hue:0,cla:0,blur:0,grain:0,tintCol:'#3b82f6',tintAmt:0};
 }
 function defaultParams(type){
  if(type==='radial')return {cx:50,cy:50,rx:36,ry:36,feath:48};
@@ -55,14 +64,18 @@ function defaultParams(type){
  if(type==='luma')return {lo:0,hi:128,feath:35};
  if(type==='color')return {col:'#3b82f6',tol:42,feath:35};
  if(type==='sky')return {sens:55,feath:35};
+ if(type==='landscape')return {part:'foliage',sens:58,feath:35};
+ if(type==='objects')return {bx:22,by:20,bw:56,bh:60,tol:58,feath:25};
+ if(type==='people')return {sens:52,feath:35};
  if(type==='focus')return {thresh:35,feath:40};
- if(type==='brush')return {size:48,feath:55,flow:85,erase:false};
+ if(type==='brush')return {size:48,feath:55,flow:85,erase:false,autoMask:false};
  if(type==='subject'||type==='background')return {feath:15,expand:0};
  return {feath:35};
 }
 const TYPE_LABELS={
- subject:'Subject',background:'Background',sky:'Sky',brush:'Brush',
- radial:'Radial',linear:'Linear',luma:'Luminance',color:'Color Range',focus:'Focus / Edge'
+ subject:'Subject',background:'Background',sky:'Sky',landscape:'Landscape',
+ objects:'Object',people:'People / Skin',brush:'Brush',
+ radial:'Radial',linear:'Linear',luma:'Luminance',color:'Color Range',focus:'Focus / Depth'
 };
 
 function getSelMask(){return masks.find(m=>m.id===selMaskId)||masks[0]||null}
@@ -79,14 +92,14 @@ function resetAllMasks(restorePixels=true){
   base.data.set(maskBaseSnap.data);
   outIm=null;fcache=null;cdirty=true;draw();
  }
- masks=[];selMaskId=null;selCompIdx=0;maskBaseSnap=null;pendingAddOp=null;refPreviewCache=null;
+ masks=[];selMaskId=null;selCompIdx=0;maskBaseSnap=null;pendingAddOp=null;refPreviewCache=null;thumbRefCache=null;
  renderMaskList();syncMaskControls();drawMaskOverlay();
  const ring=$('ring');if(ring)ring.style.display='none';
 }
 $('file')?.addEventListener('change',()=>resetAllMasks(false));
 $('rlook')?.addEventListener('click',()=>resetAllMasks(false));
 
-/* ========== On-Device AI Subject Segmentation (Runs RIGHT inside Masking!) ========== */
+/* ========== On-Device AI Subject Segmentation (Pure Non-Destructive Matte - NEVER Removes BG) ========== */
 let tfPromise=null;
 async function loadTransformersLocal(){
  if(!tfPromise){
@@ -105,15 +118,13 @@ function showBusy(on,title,pct){
  const ov=$('ai-busy-overlay');if(!ov)return;
  if(!on){ov.hidden=true;return}
  ov.hidden=false;
- if($('ai-busy-title'))$('ai-busy-title').textContent=title||'Detecting Subject Locally…';
+ if($('ai-busy-title'))$('ai-busy-title').textContent=title||'Detecting Subject Mask Locally…';
  if($('ai-busy-msg'))$('ai-busy-msg').textContent='Running on-device AI in your browser.';
  if($('ai-busy-bar'))$('ai-busy-bar').style.width=Math.max(5,Math.min(100,pct||15))+'%';
 }
 
-// Fast local saliency + border-contrast fallback if neural model fails or offline
 function computeFastSubjectMask(srcData,w,h){
  const out=new Float32Array(w*h);
- // Estimate border color from edges
  let br=0,bg=0,bb=0,cnt=0;
  for(let x=0;x<w;x+=2){
   for(const y of [0,h-1]){const i=(y*w+x)*4;br+=srcData[i];bg+=srcData[i+1];bb+=srcData[i+2];cnt++}
@@ -126,10 +137,11 @@ function computeFastSubjectMask(srcData,w,h){
   const dy=(y/h-0.5)*1.5;
   for(let x=0;x<w;x++){
    const dx=(x/w-0.5)*1.5;
-   const centerBias=Math.max(0,1-Math.hypot(dx,dy));
+   const centerBias=Math.max(0,1-Math.sqrt(dx*dx+dy*dy));
    const i=(y*w+x)*4;
-   const dist=Math.hypot(srcData[i]-br,srcData[i+1]-bg,srcData[i+2]-bb)/190;
-   const v=clamp(dist*0.78+centerBias*0.42-0.25,0,1);
+   const dr=srcData[i]-br,dg=srcData[i+1]-bg,db=srcData[i+2]-bb;
+   const dist=Math.sqrt(dr*dr+dg*dg+db*db)/185;
+   const v=clamp(dist*0.78+centerBias*0.42-0.24,0,1);
    out[y*w+x]=v*v*(3-2*v);
   }
  }
@@ -137,18 +149,18 @@ function computeFastSubjectMask(srcData,w,h){
 }
 
 async function computeAISubjectMap(){
- const src=maskBaseSnap||base;
+ const src=getMaskSourceImageData();
  if(!src)return null;
- showBusy(true,'Detecting Subject Locally…',12);
- await new Promise(r=>setTimeout(r,40));
+ showBusy(true,'Creating Subject Mask (Non-Destructive)…',12);
+ await new Promise(r=>setTimeout(r,35));
  try{
   const {AutoModel,AutoProcessor,RawImage}=await loadTransformersLocal();
   if(!aiModelCache){
-   showBusy(true,'Loading Subject AI Model…',28);
+   showBusy(true,'Loading Subject Mask AI…',28);
    const model=await AutoModel.from_pretrained('briaai/RMBG-1.4',{
     config:{model_type:'custom'},
     progress_callback:info=>{
-     if(info?.status==='progress'&&Number.isFinite(info.progress))showBusy(true,'Downloading Subject AI…',20+info.progress*0.55);
+     if(info?.status==='progress'&&Number.isFinite(info.progress))showBusy(true,'Downloading Subject Mask AI…',20+info.progress*0.55);
     }
    });
    const processor=await AutoProcessor.from_pretrained('briaai/RMBG-1.4',{
@@ -156,7 +168,7 @@ async function computeAISubjectMap(){
    });
    aiModelCache={model,processor};
   }
-  showBusy(true,'Segmenting Subject…',82);
+  showBusy(true,'Building Subject Matte…',82);
   const scv=bc(W,H);scv.getContext('2d').putImageData(src,0,0);
   const rawImg=await RawImage.fromURL(scv.toDataURL('image/png'));
   const {pixel_values}=await aiModelCache.processor(rawImg);
@@ -169,15 +181,14 @@ async function computeAISubjectMap(){
   return {w:W,h:H,data:alpha};
  }catch(err){
   showBusy(false);
-  showToast('AI model offline - used instant smart subject mask',1800);
+  showToast('Used instant smart subject matte (AI offline)',1600);
   return {w:W,h:H,data:computeFastSubjectMask(src.data,W,H)};
  }
 }
 
-/* ========== Smart Sky Detector (Instant, Horizon-Aware) ========== */
+/* ========== Smart Sky, Landscape, Object Box, People/Skin & Focus Detectors ========== */
 function computeSkyAlpha(srcData,w,h,sens,feath){
  const out=new Float32Array(w*h);
- // Sample top 12% of image to estimate sky luminance & hue
  let sr=0,sg=0,sb=0,sc=0;
  const topRows=Math.max(2,Math.floor(h*0.12));
  for(let y=0;y<topRows;y+=2)for(let x=0;x<w;x+=2){
@@ -187,14 +198,13 @@ function computeSkyAlpha(srcData,w,h,sens,feath){
  const tol=35+(sens/100)*155;
  const soft=Math.max(12,(feath/100)*95);
 
- // Flood-fill downward from the top row so bright objects on the ground aren't selected!
  const vis=new Uint8Array(w*h),q=new Int32Array(w*h);
  let head=0,tail=0;
  for(let x=0;x<w;x++){vis[x]=1;q[tail++]=x}
  const distAt=p=>{const i=p*4,dr=srcData[i]-sr,dg=srcData[i+1]-sg,db=srcData[i+2]-sb;return Math.sqrt(dr*dr+dg*dg+db*db)};
  while(head<tail){
   const p=q[head++],y=(p/w)|0,x=p%w;
-  const yFactor=1-(y/h)*0.45; // gently stricter near bottom of frame
+  const yFactor=1-(y/h)*0.45;
   const d=distAt(p);
   if(d<=tol*yFactor){
    out[p]=1;
@@ -210,7 +220,98 @@ function computeSkyAlpha(srcData,w,h,sens,feath){
  return out;
 }
 
-/* ========== Focus / Edge Sharpness Mask ========== */
+function computeLandscapeAlpha(srcData,w,h,part,sens,feath){
+ if(part==='sky')return computeSkyAlpha(srcData,w,h,sens,feath);
+ const out=new Float32Array(w*h);
+ const sMul=0.55+(sens/100)*0.95;
+ const fSoft=Math.max(0.08,(feath/100)*0.55);
+ for(let y=0;y<h;y++){
+  const ny=y/Math.max(1,h-1);
+  for(let x=0;x<w;x++){
+   const i=(y*w+x)*4,r=srcData[i],g=srcData[i+1],b=srcData[i+2];
+   const mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=(mx-mn)/Math.max(1,mx);
+   let score=0;
+   if(part==='foliage'){
+    // Green, olive & autumn foliage chrominance
+    const greenEx=(g-Math.max(r*0.86,b*0.92))/90;
+    const autumn=(r>g*0.95&&g>b*1.25&&sat>0.25)?0.55:0;
+    score=Math.max(greenEx,autumn)*sMul*(0.55+0.45*Math.min(1,ny*1.5));
+   }else if(part==='water'){
+    // Blue/cyan water primarily in lower/mid frame
+    const blueEx=(b-r*0.88)/95 + (g-r*0.92)/160;
+    const lowerW=clamp((ny-0.25)*1.8,0.15,1);
+    score=blueEx*sMul*lowerW;
+   }else{
+    // Ground / architecture: lower-frame warm/neutral/textured surfaces
+    const skyLike=b>r*1.12&&ny<0.45?0.65:0;
+    score=(clamp((ny-0.32)*1.6,0,1)-skyLike)*sMul;
+   }
+   const v=clamp((score-0.22)/fSoft,0,1);
+   out[y*w+x]=v*v*(3-2*v);
+  }
+ }
+ return out;
+}
+
+function computeObjectBoxAlpha(srcData,w,h,p){
+ const out=new Float32Array(w*h);
+ const bx=clamp(Math.round(((p.bx??22)/100)*w),0,w-2);
+ const by=clamp(Math.round(((p.by??20)/100)*h),0,h-2);
+ const bw=clamp(Math.round(((p.bw??56)/100)*w),4,w-bx);
+ const bh=clamp(Math.round(((p.bh??60)/100)*h),4,h-by);
+ const x1=bx+bw,y1=by+bh;
+ // Estimate background color from box perimeter ring & foreground color from inner core
+ let br=0,bg=0,bb=0,bcnt=0,fr=0,fg=0,fb=0,fcnt=0;
+ for(let x=bx;x<x1;x+=2){
+  for(const y of [by,y1-1]){const i=(y*w+x)*4;br+=srcData[i];bg+=srcData[i+1];bb+=srcData[i+2];bcnt++}
+ }
+ for(let y=by;y<y1;y+=2){
+  for(const x of [bx,x1-1]){const i=(y*w+x)*4;br+=srcData[i];bg+=srcData[i+1];bb+=srcData[i+2];bcnt++}
+ }
+ const ix0=bx+Math.round(bw*0.25),ix1=bx+Math.round(bw*0.75),iy0=by+Math.round(bh*0.25),iy1=by+Math.round(bh*0.75);
+ for(let y=iy0;y<iy1;y+=2)for(let x=ix0;x<ix1;x+=2){
+  const i=(y*w+x)*4;fr+=srcData[i];fg+=srcData[i+1];fb+=srcData[i+2];fcnt++;
+ }
+ br/=Math.max(1,bcnt);bg/=Math.max(1,bcnt);bb/=Math.max(1,bcnt);
+ fr/=Math.max(1,fcnt);fg/=Math.max(1,fcnt);fb/=Math.max(1,fcnt);
+ const tol=Math.max(12,(p.tol??58)*1.5);
+ const soft=Math.max(10,((p.feath??25)/100)*75);
+ const cx=bx+bw/2,cy=by+bh/2;
+ for(let y=by;y<y1;y++){
+  const ny=(y-cy)/(bh/2);
+  for(let x=bx;x<x1;x++){
+   const nx=(x-cx)/(bw/2);
+   const i=(y*w+x)*4;
+   const r=srcData[i],g=srcData[i+1],b=srcData[i+2];
+   const dBg=Math.sqrt((r-br)**2+(g-bg)**2+(b-bb)**2);
+   const dFg=Math.sqrt((r-fr)**2+(g-fg)**2+(b-fb)**2);
+   const ellip=Math.max(0,1-Math.sqrt(nx*nx+ny*ny)*0.88);
+   const score=(dBg-dFg*0.55)+ellip*tol*0.7;
+   const a=clamp((score)/(soft+tol*0.4),0,1);
+   out[y*w+x]=a*a*(3-2*a);
+  }
+ }
+ return out;
+}
+
+function computePeopleSkinAlpha(srcData,w,h,sens,feath){
+ const out=new Float32Array(w*h);
+ const pad=((sens??52)-50)*0.32;
+ const soft=Math.max(6,((feath??35)/100)*28);
+ const cbLo=77-pad,cbHi=127+pad,crLo=133-pad,crHi=173+pad;
+ for(let i=0;i<w*h;i++){
+  const j=i*4,r=srcData[j],g=srcData[j+1],b=srcData[j+2];
+  const cb=128-0.168736*r-0.331264*g+0.5*b;
+  const cr=128+0.5*r-0.418688*g-0.081312*b;
+  const dCb=cb<cbLo?cbLo-cb:cb>cbHi?cb-cbHi:0;
+  const dCr=cr<crLo?crLo-cr:cr>crHi?cr-crHi:0;
+  const dist=Math.sqrt(dCb*dCb+dCr*dCr);
+  const a=clamp(1-dist/soft,0,1);
+  out[i]=a*a*(3-2*a);
+ }
+ return out;
+}
+
 function computeFocusAlpha(srcData,w,h,thresh,feath){
  const out=new Float32Array(w*h);
  const lo=thresh*0.6,soft=Math.max(8,feath*1.1);
@@ -227,7 +328,6 @@ function computeFocusAlpha(srcData,w,h,thresh,feath){
  return out;
 }
 
-/* ========== Resample Stored Mask (AI Subject / Brush Canvas) to Any Target Resolution ========== */
 function sampleFloatMap(mapObj,tw,th){
  const out=new Float32Array(tw*th);
  if(!mapObj||!mapObj.data)return out;
@@ -302,6 +402,12 @@ function computeComponentAlpha(comp,srcData,w,h){
   }
  }else if(comp.type==='sky'){
   return computeSkyAlpha(srcData,w,h,p.sens??55,p.feath??35);
+ }else if(comp.type==='landscape'){
+  return computeLandscapeAlpha(srcData,w,h,p.part||'foliage',p.sens??58,p.feath??35);
+ }else if(comp.type==='objects'){
+  return computeObjectBoxAlpha(srcData,w,h,p);
+ }else if(comp.type==='people'){
+  return computePeopleSkinAlpha(srcData,w,h,p.sens??52,p.feath??35);
  }else if(comp.type==='focus'){
   return computeFocusAlpha(srcData,w,h,p.thresh??35,p.feath??40);
  }else if(comp.type==='brush'){
@@ -319,7 +425,7 @@ function computeComponentAlpha(comp,srcData,w,h){
  return out;
 }
 
-/* ========== Combine All Components in a Mask (Add / Subtract / Intersect + Invert + Opacity) ========== */
+/* ========== Combine All Components in a Mask ========== */
 function computeMaskAlpha(mask,srcData,w,h){
  const out=new Float32Array(w*h);
  if(!mask||!mask.components.length)return out;
@@ -341,11 +447,10 @@ function computeMaskAlpha(mask,srcData,w,h){
  return out;
 }
 
-/* ========== Apply ALL Enabled Masks Non-Destructively onto Base Canvas ========== */
+/* ========== 60 FPS Cached Multi-Mask Local Grading Engine ========== */
 function hasNonZeroGrade(g){
- return g&&(g.exp||g.con||g.hi||g.sh||g.warm||g.sat||g.blur||g.tintAmt);
+ return g&&(g.exp||g.con||g.hi||g.sh||g.wh||g.bl||g.deh||g.warm||g.gtint||g.sat||g.hue||g.cla||g.blur||g.grain||g.tintAmt);
 }
-
 function getMaskAlphaFull(mask,srcData){
  if(mask._alphaCache&&mask._alphaCache.w===W&&mask._alphaCache.h===H&&mask._alphaCache.ref===srcData){
   return mask._alphaCache.data;
@@ -354,7 +459,6 @@ function getMaskAlphaFull(mask,srcData){
  mask._alphaCache={w:W,h:H,ref:srcData,data};
  return data;
 }
-
 function scheduleGradeOnly(){
  if(gradeRaf)return;
  gradeRaf=requestAnimationFrame(()=>{gradeRaf=0;applyAllMaskGrades()});
@@ -375,23 +479,31 @@ function applyAllMaskGrades(){
   maskBaseSnap=new ImageData(new Uint8ClampedArray(base.data),W,H);
   invalidateAllMaskCaches();
  }
- // Start from clean snapshot and composite each enabled mask sequentially!
  const work=new Uint8ClampedArray(maskBaseSnap.data);
  for(const mask of activeGraded){
   const g=mask.grade;
   const alpha=getMaskAlphaFull(mask,maskBaseSnap.data);
-  let blurData=null;
+  let blurData=null,claBlurData=null;
   if(g.blur>0){
    const bcv=bc(W,H),bg=bcv.getContext('2d',{willReadFrequently:true});
    const scv=bc(W,H);scv.getContext('2d').putImageData(new ImageData(work,W,H),0,0);
    bg.filter=`blur(${g.blur}px)`;bg.drawImage(scv,0,0);
    blurData=bg.getImageData(0,0,W,H).data;
   }
+  if(g.cla){
+   const ccv=bc(W,H),cg=ccv.getContext('2d',{willReadFrequently:true});
+   const scv=bc(W,H);scv.getContext('2d').putImageData(new ImageData(work,W,H),0,0);
+   cg.filter='blur(6px)';cg.drawImage(scv,0,0);
+   claBlurData=cg.getImageData(0,0,W,H).data;
+  }
   const expMul=Math.pow(2,(g.exp||0)*0.65);
-  const conMul=1+((g.con||0)/100)*0.85;
-  const satMul=1+((g.sat||0)/100);
+  const deh=(g.deh||0)/100;
+  const conMul=(1+((g.con||0)/100)*0.85)*(1+deh*0.35);
+  const satMul=(1+((g.sat||0)/100))*(1+deh*0.25);
   const hiAmt=(g.hi||0)*0.7,shAmt=(g.sh||0)*0.7;
-  const warm=g.warm||0;
+  const whAmt=(g.wh||0)*0.85,blAmt=(g.bl||0)*0.85;
+  const warm=g.warm||0,gtint=g.gtint||0,claAmt=(g.cla||0)/100*0.85,grainAmt=(g.grain||0)*0.65;
+  const hueRad=(g.hue||0)*Math.PI/180,hc=Math.cos(hueRad),hs=Math.sin(hueRad),hasHue=!!g.hue;
   const tintAmt=(g.tintAmt||0)/100;
   const tm=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(g.tintCol||'#3b82f6');
   const tr=tm?parseInt(tm[1],16):59,tg=tm?parseInt(tm[2],16):130,tb=tm?parseInt(tm[3],16):246;
@@ -401,19 +513,34 @@ function applyAllMaskGrades(){
    const j=i*4;
    const r0=work[j],g0=work[j+1],b0=work[j+2];
    let r=blurData?blurData[j]:r0,gr=blurData?blurData[j+1]:g0,b=blurData?blurData[j+2]:b0;
+   if(claBlurData){
+    r+=(r-claBlurData[j])*claAmt;gr+=(gr-claBlurData[j+1])*claAmt;b+=(b-claBlurData[j+2])*claAmt;
+   }
    r*=expMul;gr*=expMul;b*=expMul;
-   // Shadows & Highlights recovery
-   if(shAmt||hiAmt){
-    const l0=(0.299*r+0.587*gr+0.114*b)/255;
-    const shW=Math.pow(1-clamp(l0,0,1),2),hiW=Math.pow(clamp(l0,0,1),2);
-    const delta=shAmt*shW+hiAmt*hiW;
+   if(deh){r-=deh*18;gr-=deh*18;b-=deh*18}
+   if(shAmt||hiAmt||whAmt||blAmt){
+    const l0=clamp((0.299*r+0.587*gr+0.114*b)/255,0,1);
+    const shW=(1-l0)*(1-l0),hiW=l0*l0;
+    const blW=shW*(1-l0),whW=hiW*l0;
+    const delta=shAmt*shW+hiAmt*hiW+blAmt*blW+whAmt*whW;
     r+=delta;gr+=delta;b+=delta;
    }
    r=(r-128)*conMul+128;gr=(gr-128)*conMul+128;b=(b-128)*conMul+128;
    const lum=0.299*r+0.587*gr+0.114*b;
    r=lum+(r-lum)*satMul;gr=lum+(gr-lum)*satMul;b=lum+(b-lum)*satMul;
+   if(hasHue){
+    const y_=0.299*r+0.587*gr+0.114*b;
+    const I=0.596*r-0.274*gr-0.322*b,Q=0.211*r-0.523*gr+0.312*b;
+    const I2=I*hc-Q*hs,Q2=I*hs+Q*hc;
+    r=y_+0.956*I2+0.621*Q2;gr=y_-0.272*I2-0.647*Q2;b=y_-1.106*I2+1.703*Q2;
+   }
    if(warm){r+=warm*0.65;b-=warm*0.65}
+   if(gtint){gr-=gtint*0.55;r+=gtint*0.28;b+=gtint*0.28}
    if(tintAmt>0){r=r*(1-tintAmt)+tr*tintAmt;gr=gr*(1-tintAmt)+tg*tintAmt;b=b*(1-tintAmt)+tb*tintAmt}
+   if(grainAmt>0){
+    const n=((((Math.sin(i*12.9898)*43758.5453)%1)+1)%1-0.5)*grainAmt;
+    r+=n;gr+=n;b+=n;
+   }
    work[j]=clamp8(r0+(r-r0)*a);
    work[j+1]=clamp8(g0+(gr-g0)*a);
    work[j+2]=clamp8(b0+(b-b0)*a);
@@ -424,6 +551,7 @@ function applyAllMaskGrades(){
 }
 
 /* ========== Draw Mask Overlay & Interactive Handles on #stage-guides ========== */
+const MULTI_OV_COLORS=[[239,48,64],[56,152,255],[34,215,110],[245,158,11],[168,85,247]];
 function drawMaskOverlay(){
  const gcv=$('stage-guides');
  const sel=getSelMask();
@@ -435,19 +563,35 @@ function drawMaskOverlay(){
  if(!cr.width||!cr.height)return;
  const sw=Math.min(320,Math.round(cr.width)),sh=Math.max(1,Math.round(sw*(H/W)));
  const srcCv=bc(sw,sh),sg=srcCv.getContext('2d');
- const refIm=maskBaseSnap&&maskBaseSnap.width===W&&maskBaseSnap.height===H?maskBaseSnap:base;
+ const refIm=getMaskSourceImageData();
  const sd=getRefPreview(refIm,sw,sh);
- const alpha=computeMaskAlpha(sel,sd,sw,sh);
-
  const ovIm=sg.createImageData(sw,sh),od=ovIm.data;
- for(let i=0;i<sw*sh;i++){
-  const a=alpha[i],j=i*4;
-  if(overlayMode==='bw'){
-   const v=Math.round(a*255);od[j]=v;od[j+1]=v;od[j+2]=v;od[j+3]=235;
-  }else if(a>=0.01){
-   if(overlayMode==='green'){od[j]=34;od[j+1]=215;od[j+2]=110;od[j+3]=Math.round(a*120)}
-   else if(overlayMode==='blue'){od[j]=56;od[j+1]=152;od[j+2]=255;od[j+3]=Math.round(a*120)}
-   else{od[j]=239;od[j+1]=48;od[j+2]=64;od[j+3]=Math.round(a*122)}
+
+ if(showAllOverlay&&masks.length>1&&overlayMode!=='bw'){
+  masks.forEach((m,mi)=>{
+   if(!m.enabled)return;
+   const a=computeMaskAlpha(m,sd,sw,sh);
+   const col=MULTI_OV_COLORS[mi%MULTI_OV_COLORS.length];
+   for(let i=0;i<sw*sh;i++){
+    if(a[i]<0.02)continue;
+    const j=i*4,addA=Math.round(a[i]*105);
+    od[j]=Math.min(255,od[j]+Math.round(col[0]*a[i]));
+    od[j+1]=Math.min(255,od[j+1]+Math.round(col[1]*a[i]));
+    od[j+2]=Math.min(255,od[j+2]+Math.round(col[2]*a[i]));
+    od[j+3]=Math.min(185,od[j+3]+addA);
+   }
+  });
+ }else{
+  const alpha=computeMaskAlpha(sel,sd,sw,sh);
+  for(let i=0;i<sw*sh;i++){
+   const a=alpha[i],j=i*4;
+   if(overlayMode==='bw'){
+    const v=Math.round(a*255);od[j]=v;od[j+1]=v;od[j+2]=v;od[j+3]=235;
+   }else if(a>=0.01){
+    if(overlayMode==='green'){od[j]=34;od[j+1]=215;od[j+2]=110;od[j+3]=Math.round(a*120)}
+    else if(overlayMode==='blue'){od[j]=56;od[j+1]=152;od[j+2]=255;od[j+3]=Math.round(a*120)}
+    else{od[j]=239;od[j+1]=48;od[j+2]=64;od[j+3]=Math.round(a*122)}
+   }
   }
  }
  sg.putImageData(ovIm,0,0);
@@ -460,7 +604,6 @@ function drawMaskOverlay(){
  g.clearRect(0,0,gcv.width,gcv.height);
  g.drawImage(srcCv,0,0,gcv.width,gcv.height);
 
- // Draw crisp interactive handles for the selected Radial / Linear component
  const comp=getSelComp();
  if(comp?.type==='radial'){
   const p=comp.params;
@@ -483,6 +626,12 @@ function drawMaskOverlay(){
   g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
   g.fillStyle='#ffffff';g.strokeStyle='#0f172a';g.lineWidth=1.6;
   [[x0,y0,4.5],[mx,my,6],[x1,y1,4.5]].forEach(([px,py,r])=>{g.beginPath();g.arc(px,py,r,0,Math.PI*2);g.fill();g.stroke()});
+ }else if(comp?.type==='objects'){
+  const p=comp.params;
+  const x=(p.bx/100)*gcv.width,y=(p.by/100)*gcv.height,bw=(p.bw/100)*gcv.width,bh=(p.bh/100)*gcv.height;
+  g.strokeStyle='#0f172a';g.lineWidth=3;g.strokeRect(x,y,bw,bh);
+  g.strokeStyle='#38bdf8';g.lineWidth=1.6;g.setLineDash([5,4]);g.strokeRect(x,y,bw,bh);
+  g.setLineDash([]);
  }
 }
 
@@ -522,7 +671,9 @@ async function createMaskOrComponent(type){
   masks.push(m);
   selMaskId=m.id;
   selCompIdx=0;
-  showToast(`Created ${m.name}`,1400);
+  if(type==='subject')showToast('Subject mask ready (non-destructive) - grade Light & Color below',1800);
+  else if(type==='objects')showToast('Drag a box around any object on the canvas to isolate it',1800);
+  else showToast(`Created ${m.name}`,1400);
  }
  pendingAddOp=null;
  updateOpModeBanner();
@@ -539,12 +690,11 @@ function updateOpModeBanner(){
  const m=getSelMask();
  const verb=pendingAddOp==='sub'?'Subtract from':pendingAddOp==='intersect'?'Intersect with':'Add to';
  b.hidden=false;
- b.innerHTML=`<span>Pick a mask type above to <b>${verb}</b> ${m?m.name:'selected mask'}</span><button type="button" id="msk-op-cancel">Cancel</button>`;
+ b.innerHTML=`<span>Pick a mask type above to <b>${verb}</b> ${m?esc(m.name):'selected mask'}</span><button type="button" id="msk-op-cancel">Cancel</button>`;
  $('msk-op-cancel')?.addEventListener('click',()=>{pendingAddOp=null;updateOpModeBanner()});
 }
 
-/* ========== Render Multi-Mask Stack UI with Live Grayscale Thumbnails ========== */
-let thumbRefCache=null;
+/* ========== Render Multi-Mask Stack UI (Sidebar + Floating Layer-Style Mask Stack Drawer) ========== */
 function getThumbRefData(refIm,tw,th){
  if(thumbRefCache&&thumbRefCache.ref===refIm&&thumbRefCache.w===W&&thumbRefCache.h===H)return thumbRefCache.data;
  const fc=bc(W,H);fc.getContext('2d').putImageData(refIm,0,0);
@@ -558,7 +708,7 @@ function renderMaskThumb(mask){
  if(mask._thumbCache)return mask._thumbCache;
  const tw=44,th=32,cv=bc(tw,th),g=cv.getContext('2d');
  if(!base){g.fillStyle='#111';g.fillRect(0,0,tw,th);return cv.toDataURL()}
- const refIm=maskBaseSnap&&maskBaseSnap.width===W&&maskBaseSnap.height===H?maskBaseSnap:base;
+ const refIm=getMaskSourceImageData();
  const sd=getThumbRefData(refIm,tw,th);
  const a=computeMaskAlpha(mask,sd,tw,th);
  const out=g.createImageData(tw,th);
@@ -568,55 +718,71 @@ function renderMaskThumb(mask){
  return mask._thumbCache;
 }
 
-function renderMaskList(){
- const list=$('msk-list');if(!list)return;
- const editor=$('msk-active-editor');
+function buildMaskStackHtml(forDrawer){
  if(!masks.length){
-  list.innerHTML='<p class="note" style="margin:6px 0">No masks yet. Pick any mask type above (Subject, Sky, Brush, Radial, Linear, Luminance, Color) to create Mask 1.</p>';
-  if(editor)editor.hidden=true;
-  return;
+  return '<p class="note">No masks yet. Pick any mask type to create Mask 1.</p>';
  }
- if(editor)editor.hidden=false;
- list.innerHTML=masks.map(m=>{
+ return masks.map((m,mi)=>{
   const isSel=m.id===selMaskId;
   const thumb=renderMaskThumb(m);
-  const compTags=m.components.map((cp,idx)=>{
+  const compRows=m.components.map((cp,idx)=>{
    const sym=idx===0?'':cp.op==='sub'?'- ':cp.op==='intersect'?'& ':'+ ';
    return `<button type="button" class="msk-ctag${isSel&&idx===selCompIdx?' on':''}" data-mskc="${m.id}:${idx}">${sym}${TYPE_LABELS[cp.type]||cp.type}</button>`;
   }).join('');
+  const graded=hasNonZeroGrade(m.grade)?'<span class="msk-gdot" title="Has local grade edits"></span>':'';
   return `<div class="msk-row${isSel?' on':''}${m.enabled?'':' off'}" data-mskid="${m.id}">
    <img class="msk-thumb" src="${thumb}" alt="">
    <div class="msk-info">
     <div class="msk-head">
-     <strong>${esc(m.name)}</strong>
+     <strong title="Double-click to rename">${graded}${esc(m.name)}</strong>
      <div class="msk-acts">
+      ${masks.length>1?`<button type="button" data-mska="up" title="Move up" ${mi===0?'disabled':''}>Up</button><button type="button" data-mska="dn" title="Move down" ${mi===masks.length-1?'disabled':''}>Dn</button>`:''}
       <button type="button" data-mska="vis" title="Toggle mask on/off">${m.enabled?'On':'Off'}</button>
       <button type="button" data-mska="inv" title="Invert mask">Inv</button>
-      <button type="button" data-mska="dupinv" title="Duplicate and invert (e.g. Subject to Background)">Dup+Inv</button>
+      ${forDrawer?'':`<button type="button" data-mska="dupinv" title="Duplicate and invert (e.g. Subject to Background)">Dup+Inv</button>`}
       <button type="button" data-mska="del" title="Delete mask">x</button>
      </div>
     </div>
-    <div class="msk-ctags">${compTags}</div>
+    <div class="msk-ctags">${compRows}</div>
    </div>
   </div>`;
  }).join('');
 }
 
-$('msk-list')?.addEventListener('click',e=>{
+function renderMaskList(){
+ const list=$('msk-list'),drawerList=$('all-masks-list'),editor=$('msk-active-editor');
+ const btn=$('all-masks-btn'),cnt=$('all-masks-count');
+ if(cnt)cnt.textContent=String(masks.length);
+ if(btn)btn.hidden=!masks.length&&$('all-masks-drawer')?.hidden!==false;
+ if(!masks.length){
+  if(list)list.innerHTML='<p class="note">No masks yet. Pick any mask type above to create Mask 1.</p>';
+  if(drawerList)drawerList.innerHTML='<p class="note" style="padding:6px">No masks yet. Click + New to create a mask.</p>';
+  if(editor)editor.hidden=true;
+  return;
+ }
+ if(editor)editor.hidden=false;
+ if(list)list.innerHTML=buildMaskStackHtml(false);
+ if(drawerList)drawerList.innerHTML=buildMaskStackHtml(true);
+}
+
+function handleMaskListClick(e,fromDrawer){
  const ctag=e.target.closest('[data-mskc]');
  if(ctag){
   const [mid,cidx]=ctag.dataset.mskc.split(':');
   selMaskId=mid;selCompIdx=+cidx;
+  if(fromDrawer&&tab!=='masking'){document.querySelector('#cat-tabs [data-cat="edit"]')?.click();document.querySelector('.tabs [data-t="masking"]')?.click()}
   renderMaskList();syncMaskControls();drawMaskOverlay();
   return;
  }
  const row=e.target.closest('[data-mskid]');if(!row)return;
- const id=row.dataset.mskid,m=masks.find(x=>x.id===id);if(!m)return;
+ const id=row.dataset.mskid,idx=masks.findIndex(x=>x.id===id),m=masks[idx];if(!m)return;
  const actBtn=e.target.closest('[data-mska]');
  if(actBtn){
   const act=actBtn.dataset.mska;
   if(act==='vis'){m.enabled=!m.enabled;applyAllMaskGrades()}
   else if(act==='inv'){m.inverted=!m.inverted;invalidateMask(m);applyAllMaskGrades()}
+  else if(act==='up'&&idx>0){masks.splice(idx-1,0,masks.splice(idx,1)[0]);applyAllMaskGrades()}
+  else if(act==='dn'&&idx<masks.length-1){masks.splice(idx+1,0,masks.splice(idx,1)[0]);applyAllMaskGrades()}
   else if(act==='dupinv'){
    const copy={
     id:'m'+(nextId++),name:m.name+' (Inverted)',enabled:true,inverted:!m.inverted,opacity:m.opacity,
@@ -634,16 +800,41 @@ $('msk-list')?.addEventListener('click',e=>{
   return;
  }
  selMaskId=id;selCompIdx=0;
+ if(fromDrawer&&tab!=='masking'){document.querySelector('#cat-tabs [data-cat="edit"]')?.click();document.querySelector('.tabs [data-t="masking"]')?.click()}
  renderMaskList();syncMaskControls();drawMaskOverlay();
-});
-$('msk-list')?.addEventListener('dblclick',e=>{
+}
+
+function handleMaskRename(e){
  const nm=e.target.closest('.msk-head strong');
  const row=e.target.closest('[data-mskid]');
  if(!nm||!row)return;
  const m=masks.find(x=>x.id===row.dataset.mskid);if(!m)return;
  const next=prompt('Rename mask:',m.name);
  if(next&&next.trim()){m.name=next.trim().slice(0,40);renderMaskList()}
+}
+
+$('msk-list')?.addEventListener('click',e=>handleMaskListClick(e,false));
+$('msk-list')?.addEventListener('dblclick',handleMaskRename);
+$('all-masks-list')?.addEventListener('click',e=>handleMaskListClick(e,true));
+$('all-masks-list')?.addEventListener('dblclick',handleMaskRename);
+
+// Floating "Masks" Layer-Style Drawer toggle
+function toggleMaskDrawer(force){
+ const dr=$('all-masks-drawer'),btn=$('all-masks-btn');
+ if(!dr)return;
+ const open=force!==undefined?force:dr.hidden;
+ dr.hidden=!open;
+ if(btn){btn.hidden=false;btn.setAttribute('aria-expanded',String(open))}
+ if(open)renderMaskList();
+}
+$('all-masks-btn')?.addEventListener('click',()=>toggleMaskDrawer());
+$('all-masks-close')?.addEventListener('click',()=>toggleMaskDrawer(false));
+$('msk-open-drawer')?.addEventListener('click',()=>toggleMaskDrawer());
+$('all-masks-new')?.addEventListener('click',()=>{
+ document.querySelector('#cat-tabs [data-cat="edit"]')?.click();
+ document.querySelector('.tabs [data-t="masking"]')?.click();
 });
+
 function cloneCv(src){const cv=bc(src.width,src.height);cv.getContext('2d').drawImage(src,0,0);return cv}
 
 /* ========== Sync Active Mask & Component Controls ========== */
@@ -657,7 +848,7 @@ function syncMaskControls(){
  if(!m||!comp)return;
  setVal('msk-inv',m.inverted);
  setVal('msk-opacity',m.opacity??100);
- ['radial','linear','luma','color','sky','focus','brush','subject'].forEach(k=>{
+ ['radial','linear','luma','color','sky','landscape','objects','people','focus','brush','subject'].forEach(k=>{
   const el=$('msk-opt-'+k);
   if(el)el.hidden=(k==='subject'?(comp.type!=='subject'&&comp.type!=='background'):k!==comp.type);
  });
@@ -667,22 +858,25 @@ function syncMaskControls(){
  setVal('msk-llo',p.lo??0);setVal('msk-lhi',p.hi??128);
  setVal('msk-col',p.col||'#3b82f6');setVal('msk-tol',p.tol??42);
  setVal('msk-sky-sens',p.sens??55);setVal('msk-focus-th',p.thresh??35);
+ setVal('msk-land-part',p.part||'foliage');setVal('msk-land-sens',p.sens??58);
+ setVal('msk-obj-tol',p.tol??58);setVal('msk-ppl-sens',p.sens??52);
  setVal('msk-sub-exp',p.expand??0);
  setVal('msk-b-size',p.size??48);setVal('msk-b-feath',p.feath??55);setVal('msk-b-flow',p.flow??85);
- setVal('msk-b-erase',!!p.erase);
+ setVal('msk-b-erase',!!p.erase);setVal('msk-b-auto',!!p.autoMask);
  setVal('msk-feath',p.feath??40);
  const delCompBtn=$('msk-del-comp');
  if(delCompBtn)delCompBtn.disabled=m.components.length<=1;
 
- // Sync per-mask local grading sliders
  const g=m.grade;
  setVal('msk-exp',g.exp);setVal('msk-con',g.con);setVal('msk-hi',g.hi);setVal('msk-sh',g.sh);
- setVal('msk-warm',g.warm);setVal('msk-sat',g.sat);setVal('msk-blur',g.blur);
+ setVal('msk-wh',g.wh||0);setVal('msk-bl',g.bl||0);setVal('msk-deh',g.deh||0);
+ setVal('msk-warm',g.warm);setVal('msk-gtint',g.gtint||0);setVal('msk-sat',g.sat);setVal('msk-hue',g.hue||0);
+ setVal('msk-cla',g.cla||0);setVal('msk-blur',g.blur);setVal('msk-grain',g.grain||0);
  setVal('msk-tint-col',g.tintCol);setVal('msk-tint-amt',g.tintAmt);
  if(typeof syncAutoOutputs==='function')syncAutoOutputs();
 }
 
-/* ========== Interactive Canvas Painting (Brush) & Dragging (Radial / Linear) ========== */
+/* ========== Interactive Canvas Painting (Brush + Auto-Mask) & Dragging (Radial / Linear / Object Box) ========== */
 function paintMaskDab(comp,nx,ny){
  if(!comp?.paintCanvas)return;
  const cv=comp.paintCanvas,g=cv.getContext('2d'),p=comp.params;
@@ -690,6 +884,35 @@ function paintMaskDab(comp,nx,ny){
  const rad=Math.max(3,((p.size??48)/1000)*Math.max(cv.width,cv.height));
  const feath=clamp((p.feath??55)/100,0.05,0.98);
  const flow=clamp((p.flow??85)/100,0.05,1);
+ if(p.autoMask&&base){
+  // Edge-aware Auto-Mask dab: only paints pixels color-similar to brush center
+  const refIm=getMaskSourceImageData();
+  const sx0=clamp(Math.floor(nx*W),0,W-1),sy0=clamp(Math.floor(ny*H),0,H-1);
+  const ci=(sy0*W+sx0)*4,cr0=refIm.data[ci],cg0=refIm.data[ci+1],cb0=refIm.data[ci+2];
+  const rInt=Math.ceil(rad),bx0=Math.max(0,Math.floor(x-rInt)),by0=Math.max(0,Math.floor(y-rInt));
+  const bw=Math.min(cv.width-bx0,rInt*2+1),bh=Math.min(cv.height-by0,rInt*2+1);
+  if(bw>0&&bh>0){
+   const im=g.getImageData(bx0,by0,bw,bh),d=im.data;
+   for(let py=0;py<bh;py++){
+    const dy=(by0+py)-y;
+    for(let px=0;px<bw;px++){
+     const dx=(bx0+px)-x,dist=Math.sqrt(dx*dx+dy*dy);
+     if(dist>rad)continue;
+     const rx=clamp(Math.floor(((bx0+px)/cv.width)*W),0,W-1),ry=clamp(Math.floor(((by0+py)/cv.height)*H),0,H-1);
+     const ri=(ry*W+rx)*4;
+     const cdist=Math.sqrt((refIm.data[ri]-cr0)**2+(refIm.data[ri+1]-cg0)**2+(refIm.data[ri+2]-cb0)**2);
+     if(cdist>58)continue;
+     const fall=1-Math.max(0,(dist-rad*(1-feath))/Math.max(1,rad*feath));
+     const edgeW=clamp(1-cdist/58,0,1)*fall*flow;
+     const idx=(py*bw+px)*4;
+     if(p.erase)d[idx+3]=Math.max(0,Math.round(d[idx+3]*(1-edgeW)));
+     else{d[idx]=255;d[idx+1]=255;d[idx+2]=255;d[idx+3]=Math.min(255,Math.round(d[idx+3]+(255-d[idx+3])*edgeW))}
+    }
+   }
+   g.putImageData(im,bx0,by0);
+   return;
+  }
+ }
  g.save();
  g.globalCompositeOperation=p.erase?'destination-out':'source-over';
  const gr=g.createRadialGradient(x,y,rad*(1-feath),x,y,rad);
@@ -744,7 +967,6 @@ c.addEventListener('pointerdown',e=>{
   e.stopImmediatePropagation();e.preventDefault();
   c.setPointerCapture(e.pointerId);
   const p=comp.params,cx=p.cx/100,cy=p.cy/100,rx=p.rx/100,ry=p.ry/100;
-  // Detect edge handle grab vs center drag
   let handle=e.shiftKey?'resize':'move';
   if(Math.hypot(nx-(cx+rx),ny-cy)<0.04||Math.hypot(nx-(cx-rx),ny-cy)<0.04)handle='rx';
   else if(Math.hypot(nx-cx,ny-(cy+ry))<0.04||Math.hypot(nx-cx,ny-(cy-ry))<0.04)handle='ry';
@@ -756,6 +978,13 @@ c.addEventListener('pointerdown',e=>{
   e.stopImmediatePropagation();e.preventDefault();
   c.setPointerCapture(e.pointerId);
   dragState={type:'linear',comp,start:[nx*100,ny*100]};
+ }else if(comp.type==='objects'){
+  e.stopImmediatePropagation();e.preventDefault();
+  c.setPointerCapture(e.pointerId);
+  dragState={type:'objects',comp,start:[nx*100,ny*100]};
+  comp.params.bx=Math.round(nx*100);comp.params.by=Math.round(ny*100);comp.params.bw=4;comp.params.bh=4;
+  invalidateMask(getSelMask());
+  scheduleMaskRefresh(false);
  }
 },true);
 
@@ -793,14 +1022,21 @@ c.addEventListener('pointermove',e=>{
    invalidateMask(getSelMask());
    syncMaskControls();scheduleMaskRefresh(true);
   }
+ }else if(dragState.type==='objects'){
+  const x0=Math.min(dragState.start[0],nx*100),y0=Math.min(dragState.start[1],ny*100);
+  p.bx=Math.round(x0);p.by=Math.round(y0);
+  p.bw=Math.max(4,Math.round(Math.abs(nx*100-dragState.start[0])));
+  p.bh=Math.max(4,Math.round(Math.abs(ny*100-dragState.start[1])));
+  invalidateMask(getSelMask());
+  scheduleMaskRefresh(false);
  }
 },true);
 
 window.addEventListener('pointerup',()=>{
  if(!dragState)return;
- const wasBrush=dragState.type==='brush';
+ const needsRegrade=dragState.type==='brush'||dragState.type==='objects';
  dragState=null;
- if(wasBrush)applyAllMaskGrades();
+ if(needsRegrade)applyAllMaskGrades();
  renderMaskList();
 });
 
@@ -810,7 +1046,7 @@ function commitAllMasks(){
  applyAllMaskGrades();
  orig.data.set(base.data);
  maskBaseSnap=null;
- masks=[];selMaskId=null;selCompIdx=0;
+ masks=[];selMaskId=null;selCompIdx=0;refPreviewCache=null;thumbRefCache=null;
  renderMaskList();drawMaskOverlay();
  showToast('Committed all masks to image (Ctrl+Z to undo)',1700);
 }
@@ -840,10 +1076,10 @@ function applySelectedAsLayerMask(){
 function liftSelectedToLayer(){
  const m=getSelMask();
  if(!base||!m){showToast('Create or select a mask first',1400);return}
- const refIm=maskBaseSnap&&maskBaseSnap.width===W&&maskBaseSnap.height===H?maskBaseSnap:base;
+ const refIm=getMaskSourceImageData();
  const alpha=computeMaskAlpha(m,refIm.data,W,H);
  const cv=bc(W,H),g=cv.getContext('2d');
- const im=new ImageData(new Uint8ClampedArray(base.data),W,H),d=im.data;
+ const im=new ImageData(new Uint8ClampedArray(refIm.data),W,H),d=im.data;
  for(let i=0;i<W*H;i++)d[i*4+3]=Math.round(d[i*4+3]*alpha[i]);
  g.putImageData(im,0,0);
  pushU(mkSnap('p'));
@@ -852,7 +1088,7 @@ function liftSelectedToLayer(){
  showToast(`Created layer from "${m.name}"`,1500);
 }
 
-/* ========== Wire Panel Controls ========== */
+/* ========== Wire Panel Controls & Shortcuts ========== */
 $('msk-create-grid')?.addEventListener('click',e=>{
  const b=e.target.closest('[data-mt]');if(b)createMaskOrComponent(b.dataset.mt);
 });
@@ -866,7 +1102,6 @@ $('msk-del-comp')?.addEventListener('click',()=>{
  renderMaskList();syncMaskControls();drawMaskOverlay();applyAllMaskGrades();
 });
 
-// Color Range On-Canvas Eyedropper
 $('msk-col-pick')?.addEventListener('click',()=>{
  const comp=getSelComp();if(!comp||comp.type!=='color'||!base)return;
  showToast('Click anywhere on the photo to sample mask color',1800);
@@ -886,7 +1121,6 @@ $('msk-col-pick')?.addEventListener('click',()=>{
  c.addEventListener('pointerdown',pick,true);
 });
 
-// Luminance Quick Presets (Shadows / Midtones / Highlights)
 $('msk-luma-presets')?.addEventListener('click',e=>{
  const b=e.target.closest('[data-lp]');const comp=getSelComp();
  if(!b||!comp||comp.type!=='luma')return;
@@ -897,7 +1131,6 @@ $('msk-luma-presets')?.addEventListener('click',e=>{
  syncMaskControls();drawMaskOverlay();applyAllMaskGrades();renderMaskList();
 });
 
-// Brush clear
 $('msk-b-clear')?.addEventListener('click',()=>{
  const comp=getSelComp();if(!comp?.paintCanvas)return;
  comp.paintCanvas.getContext('2d').clearRect(0,0,comp.paintCanvas.width,comp.paintCanvas.height);
@@ -905,8 +1138,9 @@ $('msk-b-clear')?.addEventListener('click',()=>{
  drawMaskOverlay();applyAllMaskGrades();renderMaskList();
 });
 
-// Overlay mode switcher + Masking keyboard shortcuts (O overlay, [ ] brush size, X paint/erase)
 $('msk-ov-mode')?.addEventListener('change',e=>{overlayMode=e.target.value;drawMaskOverlay()});
+$('msk-ov-all')?.addEventListener('change',e=>{showAllOverlay=!!e.target.checked;drawMaskOverlay()});
+
 window.addEventListener('keydown',e=>{
  if(tab!=='masking'||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
  const k=e.key.toLowerCase();
@@ -914,7 +1148,10 @@ window.addEventListener('keydown',e=>{
   overlayMode=overlayMode==='off'?'ruby':'off';
   if($('msk-ov-mode'))$('msk-ov-mode').value=overlayMode;
   drawMaskOverlay();
- }else if(k==='x'){
+ }else if(k==='k'){e.preventDefault();createMaskOrComponent('brush')}
+ else if(k==='l'){e.preventDefault();createMaskOrComponent('linear')}
+ else if(k==='r'){e.preventDefault();createMaskOrComponent('radial')}
+ else if(k==='x'){
   const comp=getSelComp();
   if(comp?.type==='brush'){
    comp.params.erase=!comp.params.erase;
@@ -925,13 +1162,12 @@ window.addEventListener('keydown',e=>{
   const comp=getSelComp();
   if(comp?.type==='brush'){
    e.preventDefault();
-   comp.params.size=clamp((comp.params.size??48)+(e.key===']'?8:-8),4,200);
+   comp.params.size=clamp((comp.params.size??48)+(e.key===']'?8:-8),4,220);
    syncMaskControls();
   }
  }
 });
 
-// Mask & Component parameter sliders
 const bindParam=(id,fn)=>{
  $(id)?.addEventListener('input',e=>{fn(e.target);invalidateMask(getSelMask());scheduleMaskRefresh(true)});
  $(id)?.addEventListener('change',e=>{fn(e.target);invalidateMask(getSelMask());renderMaskList();drawMaskOverlay();applyAllMaskGrades()});
@@ -950,20 +1186,31 @@ bindParam('msk-lhi',el=>{const cp=getSelComp();if(cp)cp.params.hi=+el.value});
 bindParam('msk-col',el=>{const cp=getSelComp();if(cp)cp.params.col=el.value});
 bindParam('msk-tol',el=>{const cp=getSelComp();if(cp)cp.params.tol=+el.value});
 bindParam('msk-sky-sens',el=>{const cp=getSelComp();if(cp)cp.params.sens=+el.value});
+bindParam('msk-land-part',el=>{const cp=getSelComp();if(cp)cp.params.part=el.value});
+bindParam('msk-land-sens',el=>{const cp=getSelComp();if(cp)cp.params.sens=+el.value});
+bindParam('msk-obj-tol',el=>{const cp=getSelComp();if(cp)cp.params.tol=+el.value});
+bindParam('msk-ppl-sens',el=>{const cp=getSelComp();if(cp)cp.params.sens=+el.value});
 bindParam('msk-focus-th',el=>{const cp=getSelComp();if(cp)cp.params.thresh=+el.value});
 bindParam('msk-sub-exp',el=>{const cp=getSelComp();if(cp)cp.params.expand=+el.value});
 bindParam('msk-b-size',el=>{const cp=getSelComp();if(cp)cp.params.size=+el.value});
 bindParam('msk-b-feath',el=>{const cp=getSelComp();if(cp)cp.params.feath=+el.value});
 bindParam('msk-b-flow',el=>{const cp=getSelComp();if(cp)cp.params.flow=+el.value});
 bindParam('msk-b-erase',el=>{const cp=getSelComp();if(cp)cp.params.erase=!!el.checked});
+bindParam('msk-b-auto',el=>{const cp=getSelComp();if(cp)cp.params.autoMask=!!el.checked});
 
-// Per-Mask Local Grade Sliders (60 FPS via RAF + cached mask alpha!)
-[['msk-exp','exp'],['msk-con','con'],['msk-hi','hi'],['msk-sh','sh'],['msk-warm','warm'],['msk-sat','sat'],['msk-blur','blur'],['msk-tint-amt','tintAmt']].forEach(([id,k])=>{
+// 15 Per-Mask Local Grade Sliders (60 FPS via RAF + cached mask alpha!)
+[
+ ['msk-exp','exp'],['msk-con','con'],['msk-hi','hi'],['msk-sh','sh'],
+ ['msk-wh','wh'],['msk-bl','bl'],['msk-deh','deh'],
+ ['msk-warm','warm'],['msk-gtint','gtint'],['msk-sat','sat'],['msk-hue','hue'],
+ ['msk-cla','cla'],['msk-blur','blur'],['msk-grain','grain'],['msk-tint-amt','tintAmt']
+].forEach(([id,k])=>{
  $(id)?.addEventListener('input',e=>{
   const m=getSelMask();if(!m)return;
   m.grade[k]=parseFloat(e.target.value)||0;
   scheduleGradeOnly();
  });
+ $(id)?.addEventListener('change',()=>renderMaskList());
 });
 $('msk-tint-col')?.addEventListener('input',e=>{
  const m=getSelMask();if(!m)return;
@@ -975,7 +1222,7 @@ $('msk-to-layer')?.addEventListener('click',applySelectedAsLayerMask);
 $('msk-lift-layer')?.addEventListener('click',liftSelectedToLayer);
 $('msk-reset-grade')?.addEventListener('click',()=>{
  const m=getSelMask();if(!m)return;
- m.grade=freshGrade();syncMaskControls();applyAllMaskGrades();showToast('Reset grade for '+m.name,1200);
+ m.grade=freshGrade();syncMaskControls();applyAllMaskGrades();renderMaskList();showToast('Reset grade for '+m.name,1200);
 });
 $('msk-clear-all')?.addEventListener('click',()=>{resetAllMasks(true);showToast('Cleared all masks',1200)});
 

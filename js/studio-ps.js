@@ -954,14 +954,107 @@ function applyPsFilterToImageData(im,kind,amt,angleDeg,accentHex='#2b6cff'){
   }
   return;
  }
- if(kind==='fisheye'){
-  const cx=w/2,cy=h/2,R=Math.hypot(cx,cy),k=(amt-50)/50*0.65;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const nx=(x-cx)/R,ny=(y-cy)/R,r2=nx*nx+ny*ny,f=1+k*r2;
-   const sx=Math.max(0,Math.min(w-1,Math.round(cx+nx*f*R))),sy=Math.max(0,Math.min(h-1,Math.round(cy+ny*f*R)));
-   const i=(y*w+x)*4,q=(sy*w+sx)*4;
-   dst[i]=src[q];dst[i+1]=src[q+1];dst[i+2]=src[q+2];dst[i+3]=src[q+3];
+ // Bilinear pixel sampler for crisp optical lens warps
+ function sampleBilinear(src,w,h,fx,fy,ch){
+  const x0=Math.max(0,Math.min(w-1,Math.floor(fx))),y0=Math.max(0,Math.min(h-1,Math.floor(fy)));
+  const x1=Math.min(w-1,x0+1),y1=Math.min(h-1,y0+1);
+  const dx=Math.max(0,Math.min(1,fx-x0)),dy=Math.max(0,Math.min(1,fy-y0));
+  const i00=(y0*w+x0)*4+ch,i10=(y0*w+x1)*4+ch,i01=(y1*w+x0)*4+ch,i11=(y1*w+x1)*4+ch;
+  const top=src[i00]+(src[i10]-src[i00])*dx,bot=src[i01]+(src[i11]-src[i01])*dx;
+  return top+(bot-top)*dy;
+ }
+
+ function applyOpticalFisheyeToImageData(src,dst,w,h,opts){
+  const style=opts.style||'circular8'; // circular8 | skate180 | full15 | globe | defish
+  const str=Math.max(0,Math.min(1.5,(opts.strength??75)/100));
+  const radiusScale=Math.max(0.4,Math.min(1.25,(opts.circleSize??92)/100));
+  const caAmt=(opts.ca??35)/100;
+  const vigAmt=(opts.vignette??45)/100;
+  const bgMode=opts.bg||'black'; // black | white | transparent
+  const cx=w/2,cy=h/2;
+  const minHalf=Math.min(cx,cy);
+  const circR=minHalf*radiusScale;
+  const diagR=Math.sqrt(cx*cx+cy*cy);
+  const isCircular=style==='circular8'||style==='skate180'||style==='globe';
+  const R=isCircular?circR:diagR;
+  const bgR=bgMode==='white'?255:0,bgG=bgMode==='white'?255:0,bgB=bgMode==='white'?255:0,bgA=bgMode==='transparent'?0:255;
+
+  for(let y=0;y<h;y++){
+   const dy=y-cy;
+   for(let x=0;x<w;x++){
+    const dx=x-cx,i=(y*w+x)*4;
+    const dist=Math.sqrt(dx*dx+dy*dy);
+    const rn=dist/Math.max(1,R);
+    if(isCircular&&rn>=1.0){
+     dst[i]=bgR;dst[i+1]=bgG;dst[i+2]=bgB;dst[i+3]=bgA;
+     continue;
+    }
+    let mapR=rn;
+    if(style==='circular8'){
+     // True 8mm circular equidistant-spherical fisheye dome
+     const p=1.2+str*2.1;
+     const theta=Math.min(0.999,rn);
+     const dome=Math.asin(theta)/(Math.PI*0.5);
+     mapR=Math.pow(dome,1/p)*(1+str*0.18);
+    }else if(style==='skate180'){
+     // Extreme 180-degree skate / peephole dome with steep peripheral compression
+     const theta=Math.min(0.9995,rn);
+     const dome=Math.tan(theta*1.46)/Math.tan(1.46);
+     mapR=Math.pow(dome,0.68+str*0.45);
+    }else if(style==='globe'){
+     // Stereographic dome / orb projection
+     const theta=Math.min(0.999,rn);
+     mapR=Math.pow(theta,0.45)*(0.55+0.45*Math.sin(theta*Math.PI*0.5))*(0.85+str*0.45);
+    }else if(style==='full15'){
+     // Full-frame 15mm diagonal fisheye (no black circle)
+     const k=0.4+str*1.55;
+     mapR=rn/(1+k*(1-rn*rn)*0.55);
+    }else if(style==='defish'){
+     // Reverse fisheye (pincushion de-warp)
+     const k=str*0.75;
+     mapR=rn*(1-k*rn*rn*0.48);
+    }
+
+    const scale=dist>0.0001?(mapR*diagR*0.72)/dist:1;
+    const ux=dx*scale,uy=dy*scale;
+    // Radial lens edge chromatic aberration (R pushed slightly outward, B inward)
+    const caShift=caAmt*rn*rn*0.042;
+    const sxR=cx+ux*(1+caShift),syR=cy+uy*(1+caShift);
+    const sxG=cx+ux,syG=cy+uy;
+    const sxB=cx+ux*(1-caShift),syB=cy+uy*(1-caShift);
+
+    let r=sampleBilinear(src,w,h,sxR,syR,0);
+    let g=sampleBilinear(src,w,h,sxG,syG,1);
+    let b=sampleBilinear(src,w,h,sxB,syB,2);
+    let a=sampleBilinear(src,w,h,sxG,syG,3);
+
+    // Optical glass dome rim vignette + crisp anti-aliased lens barrel edge
+    const vig=1-vigAmt*Math.pow(Math.min(1,rn),3.2)*0.78;
+    r*=vig;g*=vig;b*=vig;
+    if(isCircular&&rn>0.965){
+     const edgeFade=Math.max(0,Math.min(1,(1.0-rn)/0.035));
+     const sm=edgeFade*edgeFade*(3-2*edgeFade);
+     r=bgR+(r-bgR)*sm;g=bgG+(g-bgG)*sm;b=bgB+(b-bgB)*sm;a=bgA+(a-bgA)*sm;
+    }
+    dst[i]=Math.max(0,Math.min(255,r));
+    dst[i+1]=Math.max(0,Math.min(255,g));
+    dst[i+2]=Math.max(0,Math.min(255,b));
+    dst[i+3]=Math.max(0,Math.min(255,a));
+   }
   }
+ }
+ window._totoneApplyOpticalFisheye=applyOpticalFisheyeToImageData;
+
+ if(kind==='fisheye'||kind==='fisheye8mm'||kind==='fisheye180'){
+  const style=kind==='fisheye180'?'skate180':kind==='fisheye8mm'?'circular8':'full15';
+  applyOpticalFisheyeToImageData(src,dst,w,h,{
+   style,
+   strength:amt,
+   circleSize:kind==='fisheye180'?88:94,
+   ca:kind==='fisheye180'?55:28,
+   vignette:kind==='fisheye180'?60:42,
+   bg:'black'
+  });
   return;
  }
  if(kind==='highpass'){
@@ -1177,6 +1270,73 @@ $('ps-skew-apply').onclick=()=>{
  refreshLayers();draw();showToast('Applied perspective / skew to layer',1500);
 };
 $('ps-skew-reset').onclick=()=>{$('ps-skewx').value=0;$('ps-skewy').value=0;$('ps-persp').value=0;syncAutoOutputs()};
+
+/* ---------- Optical Fisheye Lens Studio (8mm Circular / 180° Skate / 15mm / Globe / Defish) ---------- */
+let feStyle='circular8',feSnap=null,feRaf=0;
+function readFeOpts(){
+ return {
+  style:feStyle,
+  strength:+$('fe-str')?.value||78,
+  circleSize:+$('fe-rad')?.value||92,
+  ca:+$('fe-ca')?.value||35,
+  vignette:+$('fe-vig')?.value||48,
+  bg:$('fe-bg')?.value||'black'
+ };
+}
+function previewOpticalFisheye(){
+ if(!base||typeof window._totoneApplyOpticalFisheye!=='function')return;
+ if(!feSnap||feSnap.w!==W||feSnap.h!==H){
+  const flatSrc=layers.length&&c&&c.width===W&&c.height===H?ctx.getImageData(0,0,W,H):new ImageData(new Uint8ClampedArray(base.data),W,H);
+  feSnap={w:W,h:H,src:new Uint8ClampedArray(flatSrc.data),origBase:new Uint8ClampedArray(base.data)};
+ }
+ const opts=readFeOpts();
+ const out=new Uint8ClampedArray(feSnap.src.length);
+ window._totoneApplyOpticalFisheye(feSnap.src,out,W,H,opts);
+ base.data.set(out);
+ outIm=null;fcache=null;cdirty=true;draw();
+}
+function scheduleFePreview(){
+ if(feRaf)return;
+ feRaf=requestAnimationFrame(()=>{feRaf=0;previewOpticalFisheye()});
+}
+$('fe-presets')?.addEventListener('click',e=>{
+ const b=e.target.closest('[data-fe]');if(!b)return;
+ feStyle=b.dataset.fe;
+ document.querySelectorAll('#fe-presets button').forEach(x=>x.classList.toggle('on',x===b));
+ if(feStyle==='skate180'){if($('fe-str'))$('fe-str').value=95;if($('fe-rad'))$('fe-rad').value=88;if($('fe-ca'))$('fe-ca').value=55;if($('fe-vig'))$('fe-vig').value=60}
+ else if(feStyle==='circular8'){if($('fe-str'))$('fe-str').value=78;if($('fe-rad'))$('fe-rad').value=92;if($('fe-ca'))$('fe-ca').value=35;if($('fe-vig'))$('fe-vig').value=48}
+ else if(feStyle==='full15'){if($('fe-str'))$('fe-str').value=72;if($('fe-rad'))$('fe-rad').value=100;if($('fe-ca'))$('fe-ca').value=24;if($('fe-vig'))$('fe-vig').value=32}
+ else if(feStyle==='globe'){if($('fe-str'))$('fe-str').value=88;if($('fe-rad'))$('fe-rad').value=90;if($('fe-ca'))$('fe-ca').value=28;if($('fe-vig'))$('fe-vig').value=40}
+ else if(feStyle==='defish'){if($('fe-str'))$('fe-str').value=65;if($('fe-ca'))$('fe-ca').value=10;if($('fe-vig'))$('fe-vig').value=0}
+ syncAutoOutputs();
+ scheduleFePreview();
+});
+['fe-str','fe-rad','fe-ca','fe-vig','fe-bg'].forEach(id=>{
+ $(id)?.addEventListener('input',scheduleFePreview);
+ $(id)?.addEventListener('change',scheduleFePreview);
+});
+$('fe-apply')?.addEventListener('click',()=>{
+ if(!base)return;
+ if(!feSnap)previewOpticalFisheye();
+ const mode=$('psfx-target')?.value||'all-layer';
+ if(mode==='all-layer'&&feSnap){
+  pushU(mkSnap('all'));
+  const cv=bc(W,H),d=new ImageData(new Uint8ClampedArray(base.data),W,H);
+  cv.getContext('2d').putImageData(d,0,0);
+  base.data.set(feSnap.origBase);
+  const l={name:'Optical Fisheye ('+feStyle+')',cv,d,o:null,lk:false,sh:null,ol:null,x:W/2,y:H/2,s:1,r:0,op:1,bm:'source-over',fl:false,vis:true,cl:0,ct:0,cr:0,cb:0};
+  layers.push(l);active=l;feSnap=null;refreshLayers();draw();
+ }else{
+  pushU(mkSnap('base'));
+  feSnap=null;extract();draw();
+ }
+ showToast('Applied Optical Fisheye lens!',1500);
+});
+$('fe-reset')?.addEventListener('click',()=>{
+ if(feSnap&&base&&feSnap.w===W&&feSnap.h===H){base.data.set(feSnap.origBase);outIm=null;fcache=null;cdirty=true;draw()}
+ feSnap=null;
+ showToast('Reset Optical Fisheye preview',1200);
+});
 
 syncDrawToolUI();
 enhanceSliders($('p-draw'));

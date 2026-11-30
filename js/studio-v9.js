@@ -209,6 +209,12 @@
    $('all-layers-btn')?.setAttribute('aria-expanded','false');
    return;
   }
+  const amDrawer=$('all-masks-drawer');
+  if(amDrawer&&!amDrawer.hidden){
+   amDrawer.hidden=true;
+   $('all-masks-btn')?.setAttribute('aria-expanded','false');
+   return;
+  }
   if(refPane&&!refPane.hidden){refPane.hidden=true}
  });
 })();

@@ -149,9 +149,14 @@ async function load(f){
   setTypeDrawing(false);undoStack=[];redoS=[];edits=[];maskIdx=-1;sel=null;layers=[];active=null;refreshLayers();drawEdits();updInfo();c.style.display='block';$('empty').style.display='none';extract();film?.afterOpen();showP($('q').value.toLowerCase());draw();syncActionStates();if(typeof showToast==='function')showToast(`Opened ${W} × ${H} px`,1600);return true;
 }
 function extract(){
-  if(!base)return;const K=+$('k').value,d=base.data,n=W*H,pts=[];
+  if(!base)return;const K=+$('k').value,n=W*H,pts=[];
+  let d=base.data;
+  if(layers.length&&c&&c.width===W&&c.height===H){
+    try{d=ctx.getImageData(0,0,W,H).data}catch{}
+  }
   const step=Math.max(1,Math.floor(n/5000));
-  for(let i=0;i<n;i+=step)pts.push([d[i*4],d[i*4+1],d[i*4+2]]);
+  for(let i=0;i<n;i+=step){const q=i*4;if(d[q+3]>20)pts.push([d[q],d[q+1],d[q+2]])}
+  if(!pts.length){for(let i=0;i<n;i+=step)pts.push([d[i*4],d[i*4+1],d[i*4+2]])}
   let cen=[];for(let i=0;i<K;i++)cen.push(pts[Math.floor(i*pts.length/K)].slice());
   for(let it=0;it<8;it++){
     const sum=cen.map(()=>[0,0,0,0]);
@@ -162,16 +167,36 @@ function extract(){
   paintPalette();
 }
 function paintPalette(){
-  $('pal').innerHTML=palette.map((q,i)=>`<button data-i="${i}" style="background:${hex(...q)}" aria-label="Edit colour ${hex(...q)}" title="${hex(...q)}"></button>`).join('');
+  const palEl=$('pal');if(!palEl)return;
+  palEl.innerHTML=palette.map((q,i)=>{
+    const hx=hex(...q).toUpperCase();
+    return `<button type="button" data-i="${i}" style="background:${hx}" aria-label="Pick colour ${hx}" title="${hx} (click to inspect &amp; swap)"><span class="sw-hx">${hx}</span></button>`;
+  }).join('');
 }
-function addEdit(col){edits.push({f:col.map(Math.round),t:col.map(Math.round),tol:50});maskIdx=-1;drawEdits();draw()}
+function showPickedColorInfo(col){
+  const r=Math.round(col[0]),g=Math.round(col[1]),b=Math.round(col[2]),hx=hex(r,g,b).toUpperCase();
+  const rn=r/255,gn=g/255,bn=b/255,mx=Math.max(rn,gn,bn),mn=Math.min(rn,gn,bn),l=(mx+mn)/2;
+  let h=0,s=0;
+  if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=(mx===rn?(gn-bn)/d+(gn<bn?6:0):mx===gn?(bn-rn)/d+2:(rn-gn)/d+4)*60}
+  window._totoneLastPicked=[r,g,b];
+  const sw=$('pal-pick-sw'),hxEl=$('pal-pick-hex'),rgbEl=$('pal-pick-rgb'),box=$('pal-picked-card');
+  if(box)box.hidden=false;
+  if(sw)sw.style.background=hx;
+  if(hxEl)hxEl.textContent=hx;
+  if(rgbEl)rgbEl.textContent=`RGB(${r}, ${g}, ${b})  HSL(${Math.round(h)}, ${Math.round(s*100)}%, ${Math.round(l*100)}%)`;
+}
+function addEdit(col){
+  showPickedColorInfo(col);
+  if(layers.length&&$('lgrade')&&!$('lgrade').checked){$('lgrade').checked=true}
+  edits.push({f:col.map(Math.round),t:col.map(Math.round),tol:50});maskIdx=-1;drawEdits();draw();
+}
 function drawEdits(){
   $('editsNote').style.display=edits.length?'none':'block';
-  $('edits').innerHTML=edits.map((e,i)=>`<div class="row" data-i="${i}"><input type="color" disabled value="${hex(...e.f)}" aria-label="From colour"><span aria-hidden="true">to</span><input type="range" min="5" max="220" value="${e.tol}" aria-label="Tolerance"><input type="color" value="${hex(...e.t)}" aria-label="New colour"><button data-x="${i}" aria-label="Remove edit">&times;</button></div><label style="margin:0 0 6px"><span><input type="checkbox" data-m="${i}" ${maskIdx===i?'checked':''}> Show selection</span><span>tolerance ${e.tol}</span></label>`).join('');
+  $('edits').innerHTML=edits.map((e,i)=>`<div class="row pal-edit-row" data-i="${i}"><span class="pal-from-sw" style="background:${hex(...e.f)}" title="Original ${hex(...e.f).toUpperCase()}"></span><span class="pal-to-lbl" aria-hidden="true">to</span><input type="color" value="${hex(...e.t)}" aria-label="New replacement colour" title="Click to choose replacement colour"><input type="range" min="5" max="220" value="${e.tol}" aria-label="Tolerance"><button type="button" data-x="${i}" aria-label="Remove edit">&times;</button></div><label class="pal-edit-meta"><span><input type="checkbox" data-m="${i}" ${maskIdx===i?'checked':''}> Show selection</span><span>Tolerance ${e.tol}</span></label>`).join('');
 }
 $('edits').addEventListener('input',ev=>{
   const row=ev.target.closest('.row');if(!row)return;const e=edits[+row.dataset.i];
-  if(ev.target.type==='range'){e.tol=+ev.target.value;row.nextElementSibling.lastElementChild.textContent='tolerance '+e.tol}else e.t=rgb(ev.target.value);
+  if(ev.target.type==='range'){e.tol=+ev.target.value;row.nextElementSibling.lastElementChild.textContent='Tolerance '+e.tol}else e.t=rgb(ev.target.value);
   draw();
 });
 $('edits').addEventListener('click',ev=>{
@@ -179,6 +204,22 @@ $('edits').addEventListener('click',ev=>{
   if(ev.target.dataset.m!==undefined){maskIdx=ev.target.checked?+ev.target.dataset.m:-1;drawEdits();draw()}
 });
 $('pal').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)addEdit(palette[+b.dataset.i])});
+$('pal-reextract')?.addEventListener('click',()=>{if(!base){showToast?.('Open an image first',1300);return}extract();draw();showToast?.('Extracted '+palette.length+' colors from canvas',1300)});
+$('pal-copy-hex')?.addEventListener('click',()=>{const hx=$('pal-pick-hex')?.textContent;if(hx){navigator.clipboard?.writeText(hx);showToast?.('Copied '+hx,1100)}});
+$('pal-copy-css')?.addEventListener('click',()=>{if(!palette.length)return;const css=':root {\n'+palette.map((q,i)=>`  --palette-${i+1}: ${hex(...q).toUpperCase()};`).join('\n')+'\n}';navigator.clipboard?.writeText(css);showToast?.('Copied CSS palette variables',1300)});
+// Hover live color loupe while on Palette tab
+c.addEventListener('pointermove',ev=>{
+  if(tab!=='colour'||!base)return;
+  const loupe=$('eyedrop-loupe');if(!loupe)return;
+  const col=px(pos(ev)),hx=hex(...col).toUpperCase();
+  loupe.style.display='flex';
+  loupe.style.left=(ev.clientX+16)+'px';
+  loupe.style.top=(ev.clientY-18)+'px';
+  const dot=loupe.querySelector('i'),sp=loupe.querySelector('span');
+  if(dot)dot.style.background=hx;
+  if(sp)sp.textContent=hx;
+});
+c.addEventListener('pointerleave',()=>{if(tab==='colour'){const l=$('eyedrop-loupe');if(l)l.style.display='none'}});
 
 function toneSnapshot(mapping=mapSettings()){
   const state={
@@ -523,7 +564,13 @@ $('stage').addEventListener('dragover',e=>{e.preventDefault()});
 $('stage').addEventListener('dragleave',()=>{dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)$('stage').classList.remove('drag-over')});
 $('stage').addEventListener('drop',async e=>{e.preventDefault();dragDepth=0;$('stage').classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f){if(/\.totone$/i.test(f.name||'')){openProject(f);return}if(film?.inDouble()){film.openExposureFiles(e.dataTransfer.files);return}importLayerFiles(e.dataTransfer.files);return}const html=e.dataTransfer.getData('text/html'),uri=e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text/plain');const m=html?.match(/<img[^>]+src=["']([^"']+)["']/i);const url=(m?.[1]||uri||'').trim().split(/\r?\n/)[0];if(/^https?:\/\//i.test(url)&&typeof importImageFromUrl==='function')importImageFromUrl(url,'layer')});
 
-const px=p=>{const i=(Math.floor(p[1])*W+Math.floor(p[0]))*4,d=base.data;return[d[i],d[i+1],d[i+2]]};
+const px=p=>{
+  const x=Math.max(0,Math.min(W-1,Math.floor(p[0]))),y=Math.max(0,Math.min(H-1,Math.floor(p[1])));
+  if(c&&c.width===W&&c.height===H){
+    try{const v=ctx.getImageData(x,y,1,1).data;return[v[0],v[1],v[2]]}catch{}
+  }
+  const i=(y*W+x)*4,d=base.data;return[d[i],d[i+1],d[i+2]];
+};
 function setSel(m,md){md=md||$('sm').value;if(!sel&&md==='sub')return;pushU(selSnap());
   if(!sel||md==='replace')sel=m;else for(let i=0;i<m.length;i++)sel[i]=md==='add'?Math.max(sel[i],m[i]):(m[i]?Math.round(sel[i]*(1-m[i]/255)):sel[i]);
   updInfo();draw(true)}
