@@ -1,10 +1,10 @@
 /* Totone PWA Offline Service Worker (Stale-While-Revalidate for Core Static Assets) */
-const CACHE='totone-app-v9.0.4';
+const CACHE='totone-app-v9.0.5';
 const CORE=[
  './','./index.html','./manifest.json','./og-preview.png',
  './css/core.css?v=4','./css/studio.css?v=4','./css/studio-pro-ui.css?v=31','./css/seo-landing.css',
  './js/seo-landing.js',
- './js/core.js','./js/studio-canva.js','./js/studio-ps.js','./js/studio-ux.js',
+ './js/core.js?v=905','./js/studio-canva.js','./js/studio-ps.js','./js/studio-ux.js',
  './js/studio-lightroom.js','./js/studio-ai.js','./js/studio-pro.js',
  './js/studio-settings.js','./js/studio-magic.js','./js/studio-power.js',
  './js/studio-overlays.js','./js/studio-lab10.js','./js/studio-polish.js',

@@ -1741,7 +1741,13 @@ function shapeTiles(){
   img.src=cv.toDataURL();img.alt='';b.append(img,document.createTextNode(name));grid.append(b);
  }
 }
-$('custom-warp').onclick=()=>{if(active?.tx&&!active.lk&&active.tx.shape!=='custom')retext({shape:'custom'})};
+$('custom-warp').onclick=()=>{
+ if(!active?.tx){if(typeof showToast==='function')showToast('Select a text layer first',1400);return}
+ if(active.lk){if(typeof showToast==='function')showToast('Unlock this text layer to warp it',1400);return}
+ retext({shape:'custom',pathMode:'off',knots:active.tx.knots||freshKnots()});
+ syncLettering(active.tx);
+ draw(true);
+};
 $('type-shapes').onclick=e=>{const b=e.target.closest('[data-shape]');if(b&&active?.tx&&!active.lk)retext({shape:b.dataset.shape})};
 $('letter-looks').replaceChildren(...letteringLooks.map(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.dataset.look=i;return b}));
 $('letter-looks').onclick=e=>{const b=e.target.closest('[data-look]');if(!b||!active?.tx||active.lk)return;
@@ -1796,14 +1802,14 @@ function drawEnvelope(){
  for(const v of [0,.5,1])for(let j=0;j<=48;j++){const p=projected(j/48,v);if(j)ctx.lineTo(...p);else ctx.moveTo(...p)}
  const columns=knots.length/2;for(let i=0;i<columns;i++)for(let j=0;j<=16;j++){const p=projected(i/(columns-1),j/16);if(j)ctx.lineTo(...p);else ctx.moveTo(...p)}
  ctx.stroke();
- for(const [i,knot] of envelopeHandles(l.tx).entries()){const [x,y]=point(...knot);ctx.beginPath();ctx.arc(x,y,5*k,0,2*Math.PI);ctx.fillStyle=i===+$('mesh-point').value?'#ffbd48':'#fff';ctx.fill();ctx.strokeStyle='#18599c';ctx.stroke()}
+ for(const [i,knot] of envelopeHandles(l.tx).entries()){const [x,y]=point(...knot);ctx.beginPath();ctx.arc(x,y,6.5*k,0,2*Math.PI);ctx.fillStyle=i===+$('mesh-point').value?'#ffbd48':'#fff';ctx.fill();ctx.strokeStyle='#18599c';ctx.stroke()}
  ctx.restore();
 }
 let meshDrag=null;
 c.addEventListener('pointerdown',e=>{
  if(!hasMesh()||active.lk||spaceDown||e.button!==0)return;
  const l=active,p=pos(e),knots=l.tx.knots||freshKnots(),nearest=envelopeHandles(l.tx).map((k,i)=>{const q=meshWorld(l,...meshPixel(l,...k));return {i,d:Math.hypot(q[0]-p[0],q[1]-p[1])}}).sort((a,b)=>a.d-b.d)[0];
- if(nearest.d>12*KK())return;e.stopImmediatePropagation();e.preventDefault();c.setPointerCapture(e.pointerId);
+ if(nearest.d>24*KK())return;e.stopImmediatePropagation();e.preventDefault();c.setPointerCapture(e.pointerId);
  $('mesh-point').value=nearest.i;syncLettering(l.tx);
  meshDrag={l,i:nearest.i,id:e.pointerId,p,knots,bows:l.tx.sideBows,handle:envelopeHandles(l.tx)[nearest.i],g:l.cv.typeGeometry,origin:meshWorld(l,...meshPixel(l,0,0)),changed:false};
  draw(true);
@@ -4216,6 +4222,7 @@ function applyTextPixelFx(src,tx){
   g.putImageData(im,0,0);
  }
  if(src.pathGeometry)out.pathGeometry=src.pathGeometry;
+ if(src.typeGeometry)out.typeGeometry=src.typeGeometry;
  return out;
 }
 function textCanvas(tx){
