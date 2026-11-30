@@ -1204,10 +1204,13 @@
 <label id="ex-pages-custom-row" hidden>Page numbers <input type="text" id="ex-pages-range" placeholder="e.g. 1, 3-5" value="1"></label>
 </div>
 <div class="el-chips" id="ex-quick-presets" style="margin:4px 0 8px" aria-label="Quick export presets">
+<button type="button" data-exp="superhq">Super HQ (2x PNG)</button>
+<button type="button" data-exp="print">Print Lossless PNG</button>
+<button type="button" data-exp="whatsapp">WhatsApp HD</button>
+<button type="button" data-exp="email">Email (&lt;2MB)</button>
 <button type="button" data-exp="discord">Discord &lt;10MB</button>
 <button type="button" data-exp="ig">Instagram High-Res</button>
 <button type="button" data-exp="web">WebP Fast</button>
-<button type="button" data-exp="print">Print Lossless PNG</button>
 </div>
 <label>Format <select id="exf"><option value="png">PNG (Lossless, Transparent)</option><option value="jpg">JPEG (Universal Photo)</option><option value="webp">WebP (Smallest, Transparent)</option><option value="avif">AVIF (Next-Gen Ultra-Small)</option><option value="ico">ICO (Favicon 256×256)</option><option value="svg">SVG (Scalable Wrapper)</option><option value="pdf">PDF (Print-Ready Document)</option></select></label>
 <label>Size preset <select id="exs"><option value="0.25">25%</option><option value="0.5">50%</option><option value="1" selected>100% (Original)</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option><option value="-2048">Medium (max 2048 px)</option><option value="-4096">Large (max 4096 px)</option><option value="custom">Custom Width × Height</option></select></label>
@@ -1229,13 +1232,20 @@
 </div>
 </div>
 <details id="ex-print-doc-box" style="margin:8px 0">
-<summary style="cursor:pointer;font-weight:600;font-size:12.5px">Export on Word Doc (.DOCX) or Print PDF at Exact Size</summary>
-<p class="note" style="margin:6px 0">Place your design onto a blank or black A4/Letter page at exact cm or inch dimensions (e.g. a 12 x 12 cm album cover).</p>
+<summary style="cursor:pointer;font-weight:600;font-size:12.5px">Print Sheet, Word Doc (.DOCX) &amp; Exact-Size PDF</summary>
+<p class="note" style="margin:6px 0">Preview where your image sits on the page, set exact cm or inch dimensions, then print directly or export as Word (.DOCX) or PDF.</p>
+<div style="display:flex;justify-content:center;background:#101114;border-radius:8px;padding:10px;margin:6px 0">
+<canvas id="exd-preview" width="180" height="254" style="max-height:190px;width:auto;border-radius:3px;box-shadow:0 4px 16px rgba(0,0,0,.5)"></canvas>
+</div>
 <div class="up-grid" style="margin:6px 0">
 <label>Page <select id="exd-paper"><option value="a4" selected>A4 (21 x 29.7 cm)</option><option value="letter">US Letter (8.5 x 11 in)</option><option value="a5">A5 (14.8 x 21 cm)</option><option value="a3">A3 (29.7 x 42 cm)</option></select></label>
 <label>Orientation <select id="exd-orient"><option value="portrait" selected>Portrait</option><option value="landscape">Landscape</option></select></label>
 <label>Page Color <select id="exd-bg"><option value="#ffffff" selected>White Page</option><option value="#000000">Black Page</option><option value="#f5f3ee">Warm Paper</option></select></label>
-<label>Placement <select id="exd-pos"><option value="center" selected>Centered</option><option value="left">Top-Left</option><option value="tile">Tile Copies to Fill Page</option></select></label>
+<label>Placement <select id="exd-pos"><option value="center" selected>Centered</option><option value="left">Top-Left</option><option value="top-center">Top-Center</option><option value="custom">Custom X / Y Position</option><option value="tile">Tile Copies to Fill Page</option></select></label>
+</div>
+<div id="exd-custom-xy" class="bar" hidden style="align-items:center;margin:4px 0">
+<label style="margin:0;flex:1">Left (cm) <input type="number" id="exd-x" min="0" max="40" step="0.2" value="2" style="width:62px"></label>
+<label style="margin:0;flex:1">Top (cm) <input type="number" id="exd-y" min="0" max="40" step="0.2" value="2" style="width:62px"></label>
 </div>
 <div class="bar" style="align-items:center;margin:6px 0">
 <label style="margin:0;flex:1">W <input type="number" id="exd-w" min="0.5" max="40" step="0.1" value="12" style="width:66px"></label>
@@ -1244,10 +1254,16 @@
 <label style="margin:0;white-space:nowrap"><input type="checkbox" id="exd-lock" checked> Lock</label>
 </div>
 <div class="bar">
-<button type="button" id="exd-docx-btn" class="pri" style="flex:1">Download Word (.DOCX)</button>
-<button type="button" id="exd-pdf-btn" style="flex:1">Download Print (.PDF)</button>
+<button type="button" id="exd-print-now" class="pri" style="flex:1">Print Now</button>
+<button type="button" id="exd-docx-btn" style="flex:1">Word (.DOCX)</button>
+<button type="button" id="exd-pdf-btn" style="flex:1">Print (.PDF)</button>
 </div>
 </details>
+<div class="bar" id="ex-share-bar" style="margin:6px 0" aria-label="Quick share options">
+<button type="button" id="ex-share-native" style="flex:1">Share</button>
+<button type="button" id="ex-share-wa" style="flex:1">WhatsApp</button>
+<button type="button" id="ex-share-email" style="flex:1">Email</button>
+</div>
 <label>File name <input type="text" id="exn" value="totone" aria-label="File name"></label>
 <div class="exp-est-bar"><span id="exinfo"></span><span id="ex-est-size" class="exp-est-pill">Estimating…</span></div>
 <div class="bar"><button class="pri" id="exgo">Save file</button><button id="excp">Copy PNG</button><button id="ex-upscale">AI Upscale…</button><button id="film-share" hidden>Share</button><button id="exx">Close</button></div>
@@ -1821,7 +1837,12 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v9.1.0
+<pre id="patch-notes-text" class="patch-notes-pre">v9.2.0
+- Added Super HQ (2x Lossless PNG), WhatsApp HD, and Email (&lt;2MB) quick export presets in Export Studio
+- Added Quick Share bar in Export Studio (System Share sheet, WhatsApp, and Email with auto-prepared file)
+- Added Live Visual Print Page Preview, Custom X/Y placement (cm), and 1-click "Print Now" (exact millimeter scale) directly inside the Word (.DOCX) / Print (.PDF) export section
+
+v9.1.0
 - Added Physical Print Size Studio (cm, mm, inches at 300/150 DPI): resize any selected layer to exact physical dimensions on an A4/Letter/custom document, or create/resize whole documents
 - New blank documents now start crisp white by default, with 1-click document background swatches and Canva-style "Set as Background" on any layer (in Layers and Right-Click Canvas Menu)
 - Added True 1:1 Real-World Screen Scale (calibrate with monitor diagonal inches or a credit card) plus a 1-click Zoom Lock button on the bottom canvas HUD to prevent accidental scroll-wheel zooming
@@ -2747,7 +2768,7 @@ v1.0.0
 <script defer src="js/studio-contextmenu.js?v=87"></script>
 <script defer src="js/studio-media-batch.js?v=89"></script>
 <script defer src="js/studio-v9.js?v=91"></script>
-<script defer src="js/studio-printsize.js?v=91"></script>
+<script defer src="js/studio-printsize.js?v=92"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

@@ -358,12 +358,89 @@ ${hasBg?`<w:background w:color="${bgHex}"/>`:''}
    }
   }else if(opts.pos==='left'){
    pdf.addImage(imgUrl,'PNG',10,10,wMm,hMm);
+  }else if(opts.pos==='top-center'){
+   pdf.addImage(imgUrl,'PNG',(pgW-wMm)/2,10,wMm,hMm);
+  }else if(opts.pos==='custom'){
+   pdf.addImage(imgUrl,'PNG',Math.max(0,opts.xCm*10),Math.max(0,opts.yCm*10),wMm,hMm);
   }else{
    pdf.addImage(imgUrl,'PNG',(pgW-wMm)/2,(pgH-hMm)/2,wMm,hMm);
   }
   const baseName=($('top-proj-name')?.value||'totone-print').replace(/[^a-z0-9_-]+/gi,'-').toLowerCase();
   pdf.save(`${baseName}-${opts.wCm.toFixed(1)}x${opts.hCm.toFixed(1)}cm.pdf`);
   notify(`Exported Print PDF (${opts.wCm.toFixed(1)} x ${opts.hCm.toFixed(1)} cm at 100% scale)`);
+ }
+
+ // Live visual preview of the Print / Word / PDF page right inside Export Studio!
+ function renderPrintPagePreview(){
+  const pv=$('exd-preview');if(!pv)return;
+  const opts=readExDocOpts();
+  const paper=PAPERS[opts.paper]||PAPERS.a4;
+  const pgW=opts.landscape?paper.hCm:paper.wCm;
+  const pgH=opts.landscape?paper.wCm:paper.hCm;
+  const maxH=220,sc=maxH/pgH;
+  pv.width=Math.max(80,Math.round(pgW*sc));
+  pv.height=Math.max(80,Math.round(pgH*sc));
+  const g=pv.getContext('2d');
+  g.fillStyle=opts.pageBg||'#ffffff';
+  g.fillRect(0,0,pv.width,pv.height);
+  const src=getExportCompositeCanvas();
+  const wPx=Math.min(pv.width-4,opts.wCm*sc);
+  const hPx=Math.min(pv.height-4,opts.hCm*sc);
+  const drawOne=(x,y)=>{
+   if(src)g.drawImage(src,x,y,wPx,hPx);
+   else{g.fillStyle='#3b82f6';g.fillRect(x,y,wPx,hPx)}
+   g.strokeStyle='rgba(59,130,246,0.6)';g.lineWidth=1;g.strokeRect(x,y,wPx,hPx);
+  };
+  if(opts.pos==='tile'){
+   const gap=0.4*sc,m=0.8*sc;
+   const cols=Math.max(1,Math.floor((pv.width-m*2+gap)/(wPx+gap)));
+   const rows=Math.max(1,Math.floor((pv.height-m*2+gap)/(hPx+gap)));
+   const sx=(pv.width-(cols*wPx+(cols-1)*gap))/2;
+   const sy=(pv.height-(rows*hPx+(rows-1)*gap))/2;
+   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)drawOne(sx+c*(wPx+gap),sy+r*(hPx+gap));
+  }else if(opts.pos==='left'){
+   drawOne(1*sc,1*sc);
+  }else if(opts.pos==='top-center'){
+   drawOne((pv.width-wPx)/2,1*sc);
+  }else if(opts.pos==='custom'){
+   drawOne(Math.max(0,opts.xCm*sc),Math.max(0,opts.yCm*sc));
+  }else{
+   drawOne((pv.width-wPx)/2,(pv.height-hPx)/2);
+  }
+ }
+
+ // Direct browser print at exact physical cm/mm dimensions!
+ function printExactNow(opts){
+  const src=getExportCompositeCanvas();
+  if(!src){notify('Open or create an image first');return}
+  const paper=PAPERS[opts.paper]||PAPERS.a4;
+  const pgW=opts.landscape?paper.hCm:paper.wCm;
+  const pgH=opts.landscape?paper.wCm:paper.hCm;
+  const imgUrl=src.toDataURL('image/png');
+  let imgsHtml='';
+  if(opts.pos==='tile'){
+   const cols=Math.max(1,Math.floor((pgW-1.6+0.4)/(opts.wCm+0.4)));
+   const rows=Math.max(1,Math.floor((pgH-1.6+0.4)/(opts.hCm+0.4)));
+   const sx=(pgW-(cols*opts.wCm+(cols-1)*0.4))/2;
+   const sy=(pgH-(rows*opts.hCm+(rows-1)*0.4))/2;
+   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    imgsHtml+=`<img src="${imgUrl}" style="position:absolute;left:${(sx+c*(opts.wCm+0.4)).toFixed(2)}cm;top:${(sy+r*(opts.hCm+0.4)).toFixed(2)}cm;width:${opts.wCm.toFixed(2)}cm;height:${opts.hCm.toFixed(2)}cm;object-fit:fill">`;
+   }
+  }else{
+   let lx=(pgW-opts.wCm)/2,ty=(pgH-opts.hCm)/2;
+   if(opts.pos==='left'){lx=1;ty=1}
+   else if(opts.pos==='top-center'){ty=1}
+   else if(opts.pos==='custom'){lx=opts.xCm;ty=opts.yCm}
+   imgsHtml=`<img src="${imgUrl}" style="position:absolute;left:${lx.toFixed(2)}cm;top:${ty.toFixed(2)}cm;width:${opts.wCm.toFixed(2)}cm;height:${opts.hCm.toFixed(2)}cm;object-fit:fill">`;
+  }
+  const win=window.open('','_blank','width=860,height=960');
+  if(!win){notify('Allow pop-ups to open the print sheet');return}
+  win.document.write(`<!DOCTYPE html><html><head><title>Totone Exact Print</title><style>
+   @page{size:${pgW}cm ${pgH}cm;margin:0}
+   *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+   html,body{width:${pgW}cm;height:${pgH}cm;background:${opts.pageBg||'#ffffff'};position:relative;overflow:hidden}
+  </style></head><body>${imgsHtml}<script>window.onload=()=>{setTimeout(()=>{window.print()},180)}<\/script></body></html>`);
+  win.document.close();
  }
 
  // ============================================================
@@ -430,7 +507,7 @@ ${hasBg?`<w:background w:color="${bgHex}"/>`:''}
  $('ps-actual-btn')?.addEventListener('click',()=>{applyRealWorldScale();dlg?.close()});
  $('ps-zlock-btn')?.addEventListener('click',()=>setZoomLock(!zoomLocked));
 
- // Export Dialog: Blank / Black Word .DOCX & Exact-Size .PDF sheet controls
+ // Export Dialog: Blank / Black Word .DOCX, Exact-Size .PDF & Direct Print controls
  function readExDocOpts(){
   const unit=$('exd-unit')?.value||'cm';
   let wCm=toCm($('exd-w')?.value||12,unit);
@@ -440,23 +517,84 @@ ${hasBg?`<w:background w:color="${bgHex}"/>`:''}
    landscape:$('exd-orient')?.value==='landscape',
    pageBg:$('exd-bg')?.value||'#ffffff',
    pos:$('exd-pos')?.value||'center',
+   xCm:parseFloat($('exd-x')?.value)||2,
+   yCm:parseFloat($('exd-y')?.value)||2,
    wCm,hCm
   };
  }
+ ['exd-paper','exd-orient','exd-bg','exd-pos','exd-w','exd-h','exd-unit','exd-x','exd-y'].forEach(id=>{
+  $(id)?.addEventListener('input',renderPrintPagePreview);
+  $(id)?.addEventListener('change',()=>{
+   if($('exd-custom-xy'))$('exd-custom-xy').hidden=$('exd-pos')?.value!=='custom';
+   renderPrintPagePreview();
+  });
+ });
+ $('ex-print-doc-box')?.addEventListener('toggle',e=>{if(e.target.open)renderPrintPagePreview()});
  $('exd-w')?.addEventListener('input',()=>{
   if($('exd-lock')?.checked&&typeof W!=='undefined'&&W&&H){
    const v=parseFloat($('exd-w').value)||0;
    if($('exd-h'))$('exd-h').value=(v*(H/W)).toFixed(2);
   }
+  renderPrintPagePreview();
  });
  $('exd-h')?.addEventListener('input',()=>{
   if($('exd-lock')?.checked&&typeof W!=='undefined'&&W&&H){
    const v=parseFloat($('exd-h').value)||0;
    if($('exd-w'))$('exd-w').value=(v*(W/H)).toFixed(2);
   }
+  renderPrintPagePreview();
  });
+ $('exd-print-now')?.addEventListener('click',()=>printExactNow(readExDocOpts()));
  $('exd-docx-btn')?.addEventListener('click',()=>exportExactWordDocx(readExDocOpts()));
  $('exd-pdf-btn')?.addEventListener('click',()=>exportExactPrintPdf(readExDocOpts()));
+
+ // Additional Super HQ, WhatsApp HD & Email quick export presets
+ document.querySelectorAll('#ex-quick-presets [data-exp]').forEach(btn=>{
+  const p=btn.dataset.exp;
+  if(!['superhq','whatsapp','email'].includes(p))return;
+  btn.addEventListener('click',()=>{
+   const f=$('exf'),s=$('exs'),q=$('exq'),limOn=$('ex-limit-on'),limVal=$('ex-limit-val'),limUnit=$('ex-limit-unit');
+   if(!f||!s||!q)return;
+   if(p==='superhq'){f.value='png';s.value='2';q.value=100;if(limOn)limOn.checked=false}
+   else if(p==='whatsapp'){f.value='jpg';s.value='-2048';q.value=94;if(limOn)limOn.checked=false}
+   else if(p==='email'){f.value='jpg';s.value='-2048';q.value=88;if(limOn)limOn.checked=true;if(limVal)limVal.value='1.9';if(limUnit)limUnit.value='MB'}
+   [f,s,q,limOn].forEach(el=>el?.dispatchEvent(new Event('change',{bubbles:true})));
+   q.dispatchEvent(new Event('input',{bubbles:true}));
+   notify('Export preset: '+btn.textContent);
+  });
+ });
+
+ // Quick Share Bar (Native System Share, WhatsApp, Email)
+ async function getShareFile(mime='image/png',ext='png'){
+  const src=getExportCompositeCanvas();if(!src)return null;
+  const blob=await new Promise(res=>src.toBlob(res,mime,0.94));
+  const name=($('exn')?.value||'totone-image').replace(/[^a-z0-9_-]+/gi,'-')+'.'+ext;
+  return new File([blob],name,{type:mime});
+ }
+ $('ex-share-native')?.addEventListener('click',async()=>{
+  const file=await getShareFile('image/png','png');if(!file)return;
+  if(navigator.canShare?.({files:[file]})){
+   try{await navigator.share({files:[file],title:file.name});return}catch{}
+  }
+  const a=document.createElement('a');a.download=file.name;a.href=URL.createObjectURL(file);a.click();
+  notify('Saved image ready to share');
+ });
+ $('ex-share-wa')?.addEventListener('click',async()=>{
+  const file=await getShareFile('image/jpeg','jpg');if(!file)return;
+  if(navigator.canShare?.({files:[file]})){
+   try{await navigator.share({files:[file],title:file.name});return}catch{}
+  }
+  const a=document.createElement('a');a.download=file.name;a.href=URL.createObjectURL(file);a.click();
+  window.open('https://web.whatsapp.com/','_blank','noopener');
+  notify('Saved WhatsApp HD photo - drop it into your chat');
+ });
+ $('ex-share-email')?.addEventListener('click',async()=>{
+  const file=await getShareFile('image/jpeg','jpg');if(!file)return;
+  const a=document.createElement('a');a.download=file.name;a.href=URL.createObjectURL(file);a.click();
+  const subj=encodeURIComponent(file.name.replace(/\.[^.]+$/,''));
+  location.href=`mailto:?subject=${subj}&body=${encodeURIComponent('Attached is my edited image ('+file.name+').')}`;
+  notify('Downloaded photo and opened Email draft');
+ });
 
  updateCalUI();
 })();
