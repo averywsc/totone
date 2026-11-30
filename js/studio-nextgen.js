@@ -539,7 +539,7 @@ if(Array.isArray(window.toolCommands)){
 }
 const prevJumpNG=jumpTool;
 jumpTool=function(tabName,id){
- if(tabName==='dialog'&&id==='open-patch-notes'){$('patch-notes-dialog')?.showModal();return}
+ if(tabName==='dialog'&&id==='open-patch-notes'){const pd=$('patch-notes-dialog');if(pd&&!pd.open)pd.showModal();return}
  if(tabName==='dialog'&&id.startsWith('ng-')){openNextGen(id.slice(3));return}
  prevJumpNG(tabName,id);
 };

@@ -1662,7 +1662,7 @@ function openTypeEditor(draft){
   typeInput.value=tx?.t??'';
   typeInput.style.fontFamily=tx?fam(tx.f):'inherit';
   typeInput.style.textAlign=tx?.al==='justify'?'left':tx?.al||'left';
-  typeEditor.showModal();
+  if(!typeEditor.open)typeEditor.showModal();
   const w=typeEditor.offsetWidth,h=typeEditor.offsetHeight;
   typeEditor.style.left=Math.max(12,Math.min(innerWidth-w-12,rect.left+x*rect.width/W-w/2))+'px';
   typeEditor.style.top=Math.max(12,Math.min(innerHeight-h-12,rect.top+y*rect.height/H+12))+'px';
@@ -4521,7 +4521,7 @@ async function openProject(file){
 for(const id of ['project-dialog','version-dialog'])$(id).addEventListener('keydown',e=>e.stopPropagation());
 $('project-open').onclick=()=>$('project-file').click();$('project-file').onchange=e=>{openProject(e.target.files[0]);e.target.value=''};
 $('project-save').onclick=saveProject;$('project-close').onclick=()=>$('project-dialog').close();
-$('project-menu').onclick=()=>{$('project-name').value=projectTitle;$('project-message').textContent='';$('project-save').disabled=!base;$('project-dialog').showModal()};
+$('project-menu').onclick=()=>{$('project-name').value=projectTitle;$('project-message').textContent='';$('project-save').disabled=!base;const pd=$('project-dialog');if(!pd.open)pd.showModal()};
 
 
 let compareZoom=1,compareCenter=[.5,.5],compareDrag=null,versionJob=0;
@@ -5440,7 +5440,7 @@ function openUpscaler(){
  $('up-apply').disabled=true;$('up-download').disabled=true;
  $('up-status').textContent='Choose a model and click Run upscale.';
  $('upscale-progress-wrap').hidden=true;$('upscale-progress-bar').style.width='0%';
- upSyncControls();$('upscale-dialog').showModal();
+ upSyncControls();if(!$('upscale-dialog').open)$('upscale-dialog').showModal();
  requestAnimationFrame(drawUpComparison);
 }
 $('upscale-open').onclick=openUpscaler;
@@ -5701,7 +5701,7 @@ function openElements(){
  if($('elements-dialog').open)return;
  $('el-tint-row').hidden=elSource!=='icons';
  elRenderSuggestions();
- $('elements-dialog').showModal();
+ if(!$('elements-dialog').open)$('elements-dialog').showModal();
  $('el-query').focus();
  if(!elOpenedOnce){elOpenedOnce=true;elRunSearch(false)}
 }
