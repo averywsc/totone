@@ -29,7 +29,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/core.css?v=4">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=32">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=33">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
@@ -854,43 +854,86 @@
 <label>Link edges <input type="checkbox" checked id="outside-link"></label><label>Top <input type="number" id="outside-top" min="0" value="4"></label><label>Right <input type="number" id="outside-right" min="0" value="4"></label><label>Bottom <input type="number" id="outside-bottom" min="0" value="4"></label><label>Left <input type="number" id="outside-left" min="0" value="4"></label><label>Frame color <input type="color" id="outside-color" value="#ffffff"></label><button id="outside-picker">Pick screen color</button><label>Opacity <input id="outside-opacity" type="range" min="0" max="100" value="100"></label><button id="outside-apply">Add outside frame</button><p class="note" role="status" id="outside-status"></p></details></div>
 
 <div class="pn" id="p-masking">
-<h3>Pro Masking Studio</h3>
-<p class="note">Create Radial, Linear, Luminance, or Color Range masks - drag directly on the canvas to position Radial masks, then grade locally or export as a Layer Mask.</p>
-<div class="el-chips" id="msk-type-bar">
-<button type="button" class="on" data-mt="radial">Radial</button>
-<button type="button" data-mt="linear">Linear</button>
-<button type="button" data-mt="luma">Luminance</button>
-<button type="button" data-mt="color">Color Range</button>
+<h3>Multi-Mask Studio</h3>
+<p class="note">Stack unlimited non-destructive masks, combine with Add / Subtract / Intersect, and grade each region independently. Press O to toggle overlay.</p>
+<div class="msk-create-grid" id="msk-create-grid" aria-label="Create new mask">
+<button type="button" data-mt="subject"><strong>Subject</strong><small>AI Detect</small></button>
+<button type="button" data-mt="background"><strong>Background</strong><small>Behind Subject</small></button>
+<button type="button" data-mt="sky"><strong>Sky</strong><small>Auto Horizon</small></button>
+<button type="button" data-mt="brush"><strong>Brush</strong><small>Paint / Erase</small></button>
+<button type="button" data-mt="radial"><strong>Radial</strong><small>Spotlight</small></button>
+<button type="button" data-mt="linear"><strong>Linear</strong><small>Gradient</small></button>
+<button type="button" data-mt="luma"><strong>Luminance</strong><small>Light / Dark</small></button>
+<button type="button" data-mt="color"><strong>Color Range</strong><small>Eyedropper</small></button>
+<button type="button" data-mt="focus"><strong>Focus / Edge</strong><small>Sharp Detail</small></button>
 </div>
-<div class="bar"><label style="margin:0"><input type="checkbox" id="msk-overlay-on" checked> Red mask overlay</label><label style="margin:0"><input type="checkbox" id="msk-inv"> Invert mask</label></div>
-<div id="msk-opt-radial">
+<div id="msk-op-banner" class="msk-op-banner" hidden></div>
+<div class="bar" style="align-items:center;margin:6px 0">
+<label style="margin:0;flex:1">Overlay <select id="msk-ov-mode"><option value="ruby" selected>Ruby Red</option><option value="green">Green Screen</option><option value="blue">Blue Tint</option><option value="bw">B&amp;W Alpha Matte</option><option value="off">Off (O)</option></select></label>
+<button type="button" id="msk-clear-all">Clear All</button>
+</div>
+<div id="msk-list" class="msk-list"><p class="note" style="margin:6px 0">No masks yet. Pick any mask type above to create Mask 1.</p></div>
+
+<div id="msk-active-editor" hidden>
+<div class="bar" style="margin:6px 0">
+<button type="button" id="msk-add-comp" title="Add another mask shape/brush to this mask">+ Add</button>
+<button type="button" id="msk-sub-comp" title="Subtract a brush or shape from this mask">- Subtract</button>
+<button type="button" id="msk-int-comp" title="Intersect with another mask">&amp; Intersect</button>
+<button type="button" id="msk-del-comp" title="Remove selected sub-mask">Remove Sub</button>
+</div>
+<div class="bar"><label style="margin:0"><input type="checkbox" id="msk-inv"> Invert mask</label><label style="margin:0;flex:1">Opacity <input type="range" id="msk-opacity" min="0" max="100" value="100"><output>100%</output></label></div>
+
+<div id="msk-opt-subject" hidden>
+<label>Expand / Contract edge <input type="range" id="msk-sub-exp" min="-50" max="50" value="0"><output>0</output></label>
+</div>
+<div id="msk-opt-sky" hidden>
+<label>Sky sensitivity <input type="range" id="msk-sky-sens" min="10" max="100" value="55"><output>55</output></label>
+</div>
+<div id="msk-opt-focus" hidden>
+<label>Sharpness threshold <input type="range" id="msk-focus-th" min="5" max="90" value="35"><output>35</output></label>
+</div>
+<div id="msk-opt-brush" hidden>
+<p class="note">Paint directly on the canvas to build or refine this mask.</p>
+<div class="bar"><label style="margin:0"><input type="checkbox" id="msk-b-erase"> Erase from mask</label><button type="button" id="msk-b-clear">Clear strokes</button></div>
+<label>Brush size <input type="range" id="msk-b-size" min="6" max="220" value="48"><output>48</output></label>
+<label>Brush feather <input type="range" id="msk-b-feath" min="5" max="100" value="55"><output>55%</output></label>
+<label>Brush flow <input type="range" id="msk-b-flow" min="10" max="100" value="85"><output>85%</output></label>
+</div>
+<div id="msk-opt-radial" hidden>
+<p class="note">Drag center on canvas to move, or drag edge dots / Shift+drag to resize.</p>
 <label>Center X <input type="range" id="msk-cx" min="0" max="100" value="50"><output>50%</output></label>
 <label>Center Y <input type="range" id="msk-cy" min="0" max="100" value="50"><output>50%</output></label>
-<label>Radius X <input type="range" id="msk-rx" min="5" max="100" value="38"><output>38%</output></label>
-<label>Radius Y <input type="range" id="msk-ry" min="5" max="100" value="38"><output>38%</output></label>
+<label>Radius X <input type="range" id="msk-rx" min="4" max="100" value="36"><output>36%</output></label>
+<label>Radius Y <input type="range" id="msk-ry" min="4" max="100" value="36"><output>36%</output></label>
 </div>
 <div id="msk-opt-linear" hidden>
+<p class="note">Drag start to end on the canvas to set gradient angle, position, and feather.</p>
 <label>Angle <input type="range" id="msk-ang" min="0" max="360" value="0"><output>0°</output></label>
 <label>Position <input type="range" id="msk-pos" min="0" max="100" value="50"><output>50%</output></label>
 </div>
 <div id="msk-opt-luma" hidden>
+<div class="el-chips" id="msk-luma-presets" style="margin:4px 0"><button type="button" data-lp="sh">Shadows</button><button type="button" data-lp="mid">Midtones</button><button type="button" data-lp="hi">Highlights</button></div>
 <label>Shadow floor <input type="range" id="msk-llo" min="0" max="255" value="0"><output>0</output></label>
 <label>Highlight ceiling <input type="range" id="msk-lhi" min="0" max="255" value="128"><output>128</output></label>
 </div>
 <div id="msk-opt-color" hidden>
-<label>Target color <input type="color" id="msk-col" value="#3b82f6"></label>
+<div class="bar" style="align-items:center"><label style="margin:0;flex:1">Target color <input type="color" id="msk-col" value="#3b82f6"></label><button type="button" id="msk-col-pick">Eyedropper</button></div>
 <label>Tolerance <input type="range" id="msk-tol" min="5" max="160" value="42"><output>42</output></label>
 </div>
-<label>Feather <input type="range" id="msk-feath" min="1" max="100" value="48"><output>48%</output></label>
-<div class="bar"><button type="button" id="msk-to-layer" class="pri" style="flex:1">Apply as Layer Mask</button><button type="button" id="msk-lift-layer">Cut Out Layer</button><button type="button" id="msk-ai-sub">AI Subject</button></div>
-<h3>Local Masked Grading</h3>
+<label>Feather <input type="range" id="msk-feath" min="1" max="100" value="40"><output>40%</output></label>
+
+<h3>Local Grade (Selected Mask)</h3>
 <label>Exposure <input type="range" id="msk-exp" min="-3" max="3" step="0.1" value="0"><output>0</output></label>
 <label>Contrast <input type="range" id="msk-con" min="-100" max="100" value="0"><output>0</output></label>
+<label>Highlights <input type="range" id="msk-hi" min="-100" max="100" value="0"><output>0</output></label>
+<label>Shadows <input type="range" id="msk-sh" min="-100" max="100" value="0"><output>0</output></label>
 <label>Warmth <input type="range" id="msk-warm" min="-100" max="100" value="0"><output>0</output></label>
 <label>Saturation <input type="range" id="msk-sat" min="-100" max="100" value="0"><output>0</output></label>
 <label>Masked Blur <input type="range" id="msk-blur" min="0" max="30" value="0"><output>0 px</output></label>
 <label>Tint <input type="color" id="msk-tint-col" value="#3b82f6"><input type="range" id="msk-tint-amt" min="0" max="100" value="0"><output>0%</output></label>
-<div class="bar"><button type="button" id="msk-commit" class="pri" style="flex:1">Commit Masked Grade</button><button type="button" id="msk-reset-grade">Reset</button></div>
+<div class="bar"><button type="button" id="msk-commit" class="pri" style="flex:1">Commit All Masks</button><button type="button" id="msk-reset-grade">Reset Grade</button></div>
+<div class="bar"><button type="button" id="msk-to-layer" style="flex:1">Apply as Layer Mask</button><button type="button" id="msk-lift-layer" style="flex:1">Cut Out to Layer</button></div>
+</div>
 </div>
 <div class="pn" id="p-borders">
 <h3>Borders &amp; Custom Frames</h3>
@@ -1839,7 +1882,14 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v9.4.0
+<pre id="patch-notes-text" class="patch-notes-pre">v9.5.0
+- Completely rebuilt Edit / Masking into a Lightroom-style Multi-Mask Studio:
+  - Unlimited stackable masks with live grayscale thumbnails, visibility toggles, Invert, Duplicate &amp; Invert (1-click Subject to Background), and Add / Subtract / Intersect boolean sub-masks
+  - 9 real mask types directly inside Masking (no more redirecting to AI Remove BG): AI Subject (RMBG-1.4), Background, Sky (horizon-aware), 60 FPS Brush (Paint/Erase), Radial Gradient (draggable center + 4 edge handles), Linear Gradient, Luminance Range (Shadows/Midtones/Highlights), Color Range (with on-canvas Eyedropper), and Focus / Edge Sharpness
+  - 5 mask overlay view modes (Ruby Red, Green Screen, Blue Tint, B&amp;W Alpha Matte, Off - press O to toggle)
+  - Independent per-mask local grading (Exposure, Contrast, Highlights, Shadows, Warmth, Saturation, Blur, Color Tint) composited live across all enabled masks
+
+v9.4.0
 - Full codebase bug and duplicate-code audit:
   - Fixed duplicate HTML ID collisions: cl-mix (Copy Look vs CLAHE) and sh-rad (Shapes vs Screenshot Beautifier)
   - Consolidated duplicate Quick Export Preset handlers into one clean handler in studio-printsize.js
@@ -2812,7 +2862,7 @@ v1.0.0
 <script defer src="js/studio-stickers.js"></script>
 <script defer src="js/studio-creative.js"></script>
 <script defer src="js/studio-fontmaker.js"></script>
-<script defer src="js/studio-masking.js"></script>
+<script defer src="js/studio-masking.js?v=95"></script>
 <script defer src="js/studio-hf-open.js?v=932"></script>
 <script defer src="js/studio-toolkit.js?v=932"></script>
 <script defer src="js/studio-moodboard.js?v=89"></script>

@@ -2533,3 +2533,98 @@ body.ui-pro .hdr-proj-name{margin-left:4px}
  background:#2563eb!important;
  color:#ffffff!important;
 }
+
+
+/* ============================================================
+   v9.5.0 Multi-Mask Studio (Lightroom-Style Mask Stack)
+   ============================================================ */
+.msk-create-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:5px;
+ margin:6px 0;
+}
+.msk-create-grid button{
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ gap:1px;
+ padding:7px 8px!important;
+ border-radius:7px!important;
+ background:var(--bg)!important;
+ border:1px solid var(--pro-line)!important;
+ text-align:left;
+ cursor:pointer;
+}
+.msk-create-grid button:hover{
+ background:var(--pro-surface)!important;
+ border-color:var(--pro-edge)!important;
+}
+.msk-create-grid button strong{font-size:11.5px;color:var(--ink);font-weight:600}
+.msk-create-grid button small{font-size:9.5px;color:var(--mute)}
+.msk-op-banner{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ padding:7px 9px;
+ margin:6px 0;
+ border-radius:7px;
+ background:rgba(37,99,235,.18);
+ border:1px solid rgba(59,130,246,.45);
+ font-size:11.5px;
+ color:#e0ecff;
+}
+.msk-op-banner button{min-height:24px!important;padding:2px 8px!important;font-size:11px!important}
+.msk-list{
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+ margin:6px 0;
+}
+.msk-row{
+ display:flex;
+ gap:8px;
+ align-items:center;
+ padding:6px 7px;
+ border-radius:8px;
+ background:var(--bg);
+ border:1px solid var(--pro-line);
+ cursor:pointer;
+}
+.msk-row.on{border-color:#3b82f6;background:var(--pro-surface)}
+.msk-row.off{opacity:.52}
+.msk-thumb{
+ width:44px;
+ height:32px;
+ border-radius:4px;
+ border:1px solid rgba(255,255,255,.16);
+ background:#0b0c0f;
+ object-fit:cover;
+ flex:none;
+}
+.msk-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.msk-head{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.msk-head strong{font-size:11.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msk-acts{display:flex;gap:3px;flex:none}
+.msk-acts button{
+ min-height:20px!important;
+ padding:1px 5px!important;
+ font-size:10px!important;
+ border-radius:4px!important;
+}
+.msk-ctags{display:flex;flex-wrap:wrap;gap:3px}
+.msk-ctag{
+ min-height:20px!important;
+ padding:1px 6px!important;
+ font-size:10px!important;
+ border-radius:4px!important;
+ background:rgba(255,255,255,.06)!important;
+ border:1px solid rgba(255,255,255,.1)!important;
+ color:var(--pro-ink-2)!important;
+}
+.msk-ctag.on{
+ background:#2563eb!important;
+ border-color:#3b82f6!important;
+ color:#ffffff!important;
+}
