@@ -29,7 +29,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/core.css?v=4">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=31">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=32">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
@@ -155,7 +155,7 @@
 </div>
 <small class="empty-tip">Drop an image anywhere, paste with Ctrl+V, or press Ctrl+K to jump to any tool.</small>
 <nav class="empty-seo-links" aria-label="Quick tools"><a href="bulk-remove-bg/">Bulk Remove BG</a><a href="video-frame-extractor/">Video Frame Sheet</a><a href="discord-image-compressor/">Discord 10MB Compressor</a><a href="fix-concert-lighting/">Fix Concert Lighting</a><a href="open-psd-online/">Open PSD</a><a href="ai-background-remover/">AI Remove BG</a><a href="strip-exif-data/">Strip EXIF</a></nav>
-</div><canvas id="c" aria-label="Image preview"></canvas><canvas id="stage-guides" aria-hidden="true"></canvas><div id="hist-hud" hidden aria-label="Live RGB Histogram"><div class="hud-head"><span>RGB Histogram</span><button type="button" id="hist-hud-close" title="Hide histogram">✕</button></div><canvas id="hist-hud-canvas" width="210" height="78"></canvas></div><div id="nav-minimap" hidden aria-label="Zoom Navigator"><canvas id="nav-mini-cv" width="144" height="108"></canvas><div id="nav-mini-box"></div></div><div id="split-handle" hidden title="Drag left/right to compare before &amp; after"><span>Split</span></div><div id="ring"></div><div id="eyedrop-loupe" aria-hidden="true"><i></i><span>#ffffff</span></div><div id="layer-float-bar" role="toolbar" aria-label="Quick layer actions" hidden><button type="button" data-fl="warp" title="Warp this shape" hidden>Warp</button><button type="button" data-fl="dup" title="Duplicate layer (Ctrl+J)">Duplicate</button><button type="button" data-fl="flip" title="Flip horizontally">Flip</button><button type="button" data-fl="center" title="Centre on canvas">⊕</button><button type="button" data-fl="up" title="Bring forward">Up</button><button type="button" data-fl="down" title="Send backward">Down</button><span class="fl-sep"></span><input id="fl-op" type="range" min="0" max="100" value="100" title="Layer opacity" aria-label="Quick layer opacity"><span class="fl-sep"></span><button type="button" data-fl="rmbg" title="Remove background from layer">Remove BG</button><button type="button" data-fl="frame" title="Mask layer into a Canva frame">Frame</button><button type="button" data-fl="lock" title="Lock or unlock layer">Lock</button><button type="button" data-fl="del" title="Delete layer">✕</button></div><div id="drop-hint" aria-hidden="true">Drop image, layer, or .totone project</div><div id="ai-busy-overlay" hidden role="status" aria-live="polite"><div class="ai-busy-card"><div class="ai-spinner" aria-hidden="true"></div><strong id="ai-busy-title">Removing Background Locally…</strong><p id="ai-busy-msg">Running on-device AI in your browser.</p><div class="mini-prog"><div id="ai-busy-bar"></div></div></div></div><div id="brush-exit-bar" hidden role="status"><span id="brush-exit-lbl">Smooth edges brush</span><button type="button" id="brush-exit-btn" class="pri">Done (Esc)</button></div><button type="button" id="all-layers-btn" aria-expanded="false" aria-controls="all-layers-drawer" title="Show all layers in full">All Layers <b id="all-layers-count">0</b></button><div id="all-layers-drawer" hidden aria-label="All Layers"><div class="al-head"><strong>All Layers</strong><button type="button" id="all-layers-close" aria-label="Close">✕</button></div><div id="all-layers-list"></div></div><div id="stage-hud" role="toolbar" aria-label="Canvas quick controls" hidden><button type="button" id="hud-zout" title="Zoom out (−)">−</button><button type="button" id="hud-zoom-val" title="Fit to screen (Ctrl+0)">Fit</button><button type="button" id="hud-zin" title="Zoom in (+)">+</button><span class="hud-sep"></span><button type="button" id="hud-cmp" title="Hold to compare original (\)">Compare</button><button type="button" id="hud-split" title="Toggle before / after split">Split</button></div></section>
+</div><canvas id="c" aria-label="Image preview"></canvas><canvas id="stage-guides" aria-hidden="true"></canvas><div id="hist-hud" hidden aria-label="Live RGB Histogram"><div class="hud-head"><span>RGB Histogram</span><button type="button" id="hist-hud-close" title="Hide histogram">✕</button></div><canvas id="hist-hud-canvas" width="210" height="78"></canvas></div><div id="nav-minimap" hidden aria-label="Zoom Navigator"><canvas id="nav-mini-cv" width="144" height="108"></canvas><div id="nav-mini-box"></div></div><div id="split-handle" hidden title="Drag left/right to compare before &amp; after"><span>Split</span></div><div id="ring"></div><div id="eyedrop-loupe" aria-hidden="true"><i></i><span>#ffffff</span></div><div id="layer-float-bar" role="toolbar" aria-label="Quick layer actions" hidden><button type="button" data-fl="warp" title="Warp this shape" hidden>Warp</button><button type="button" data-fl="dup" title="Duplicate layer (Ctrl+J)">Duplicate</button><button type="button" data-fl="flip" title="Flip horizontally">Flip</button><button type="button" data-fl="center" title="Centre on canvas">⊕</button><button type="button" data-fl="up" title="Bring forward">Up</button><button type="button" data-fl="down" title="Send backward">Down</button><span class="fl-sep"></span><input id="fl-op" type="range" min="0" max="100" value="100" title="Layer opacity" aria-label="Quick layer opacity"><span class="fl-sep"></span><button type="button" data-fl="rmbg" title="Remove background from layer">Remove BG</button><button type="button" data-fl="frame" title="Mask layer into a Canva frame">Frame</button><button type="button" data-fl="lock" title="Lock or unlock layer">Lock</button><button type="button" data-fl="del" title="Delete layer">✕</button></div><div id="drop-hint" aria-hidden="true">Drop image, layer, or .totone project</div><div id="ai-busy-overlay" hidden role="status" aria-live="polite"><div class="ai-busy-card"><div class="ai-spinner" aria-hidden="true"></div><strong id="ai-busy-title">Removing Background Locally…</strong><p id="ai-busy-msg">Running on-device AI in your browser.</p><div class="mini-prog"><div id="ai-busy-bar"></div></div></div></div><div id="brush-exit-bar" hidden role="status"><span id="brush-exit-lbl">Smooth edges brush</span><button type="button" id="brush-exit-btn" class="pri">Done (Esc)</button></div><button type="button" id="all-layers-btn" aria-expanded="false" aria-controls="all-layers-drawer" title="Show all layers in full">All Layers <b id="all-layers-count">0</b></button><div id="all-layers-drawer" hidden aria-label="All Layers"><div class="al-head"><strong>All Layers</strong><button type="button" id="all-layers-close" aria-label="Close">✕</button></div><div id="all-layers-list"></div></div><div id="stage-hud" role="toolbar" aria-label="Canvas quick controls" hidden><button type="button" id="hud-zout" title="Zoom out (−)">−</button><button type="button" id="hud-zoom-val" title="Fit to screen (Ctrl+0)">Fit</button><button type="button" id="hud-zin" title="Zoom in (+)">+</button><button type="button" id="hud-actual" title="View at 1:1 physical paper size on your screen">1:1 Size</button><button type="button" id="hud-zlock" aria-pressed="false" title="Lock scroll wheel zoom">Lock Zoom</button><span class="hud-sep"></span><button type="button" id="hud-cmp" title="Hold to compare original (\)">Compare</button><button type="button" id="hud-split" title="Toggle before / after split">Split</button></div></section>
 <aside>
 <button id="panel-height" aria-label="Change editing panel height">Panel height</button>
 <div id="mob-quick" hidden>
@@ -814,7 +814,7 @@
 <div class="ovg" id="ovg"></div><p class="note" id="ov-empty" hidden>No matching overlays.</p>
 </div>
 <div class="bar"><button type="button" onclick="document.querySelector('.tabs [data-t=glints]')?.click()" style="flex:1">Open Overlays &amp; Old Paper</button><button type="button" onclick="document.querySelector('.tabs [data-t=borders]')?.click()" style="flex:1">Open Borders</button></div>
-<div id="lctl" hidden><div class="bar"><button id="lup">Forward</button><button id="ldn">Backward</button></div><h3>Transform</h3><label>Size <input type="range" id="bs" min="3" max="400" value="100"></label><label>Rotate <input type="range" id="lr" min="-180" max="180" value="0"></label><div class="bar"><button id="lflip">Flip</button><button id="lr90">Rotate 90°</button><button id="lcrop">Crop</button><button id="lrc">Reset crop</button><button id="lfit">Fill canvas</button><button id="lcen">Centre</button></div><div class="bar"><button data-al="l">Left</button><button data-al="c">Centre</button><button data-al="r">Right</button><button data-al="t">Top</button><button data-al="m">Middle</button><button data-al="b">Bottom</button></div><h3>Effects</h3>
+<div id="lctl" hidden><div class="bar"><button id="lup">Forward</button><button id="ldn">Backward</button></div><h3>Transform</h3><div class="bar"><button type="button" id="ps-open-btn" class="pri" style="flex:1">Exact Size (cm / in)</button><button type="button" id="ps-set-layer-bg">Set as BG</button></div><label>Size <input type="range" id="bs" min="3" max="400" value="100"></label><label>Rotate <input type="range" id="lr" min="-180" max="180" value="0"></label><div class="bar"><button id="lflip">Flip</button><button id="lr90">Rotate 90°</button><button id="lcrop">Crop</button><button id="lrc">Reset crop</button><button id="lfit">Fill canvas</button><button id="lcen">Centre</button></div><div class="bar"><button data-al="l">Left</button><button data-al="c">Centre</button><button data-al="r">Right</button><button data-al="t">Top</button><button data-al="m">Middle</button><button data-al="b">Bottom</button></div><h3>Effects</h3>
 <div class="el-chips" id="layer-fx-presets" style="margin:4px 0 8px" aria-label="Quick layer style presets">
 <button type="button" data-lfx="float">Floating Card</button>
 <button type="button" data-lfx="sticker">Die-Cut Sticker</button>
@@ -1228,6 +1228,26 @@
 <button type="button" data-lim="150KB">Tiny 150 KB</button>
 </div>
 </div>
+<details id="ex-print-doc-box" style="margin:8px 0">
+<summary style="cursor:pointer;font-weight:600;font-size:12.5px">Export on Word Doc (.DOCX) or Print PDF at Exact Size</summary>
+<p class="note" style="margin:6px 0">Place your design onto a blank or black A4/Letter page at exact cm or inch dimensions (e.g. a 12 x 12 cm album cover).</p>
+<div class="up-grid" style="margin:6px 0">
+<label>Page <select id="exd-paper"><option value="a4" selected>A4 (21 x 29.7 cm)</option><option value="letter">US Letter (8.5 x 11 in)</option><option value="a5">A5 (14.8 x 21 cm)</option><option value="a3">A3 (29.7 x 42 cm)</option></select></label>
+<label>Orientation <select id="exd-orient"><option value="portrait" selected>Portrait</option><option value="landscape">Landscape</option></select></label>
+<label>Page Color <select id="exd-bg"><option value="#ffffff" selected>White Page</option><option value="#000000">Black Page</option><option value="#f5f3ee">Warm Paper</option></select></label>
+<label>Placement <select id="exd-pos"><option value="center" selected>Centered</option><option value="left">Top-Left</option><option value="tile">Tile Copies to Fill Page</option></select></label>
+</div>
+<div class="bar" style="align-items:center;margin:6px 0">
+<label style="margin:0;flex:1">W <input type="number" id="exd-w" min="0.5" max="40" step="0.1" value="12" style="width:66px"></label>
+<label style="margin:0;flex:1">H <input type="number" id="exd-h" min="0.5" max="40" step="0.1" value="12" style="width:66px"></label>
+<select id="exd-unit" aria-label="Print unit"><option value="cm" selected>cm</option><option value="in">in</option><option value="mm">mm</option></select>
+<label style="margin:0;white-space:nowrap"><input type="checkbox" id="exd-lock" checked> Lock</label>
+</div>
+<div class="bar">
+<button type="button" id="exd-docx-btn" class="pri" style="flex:1">Download Word (.DOCX)</button>
+<button type="button" id="exd-pdf-btn" style="flex:1">Download Print (.PDF)</button>
+</div>
+</details>
 <label>File name <input type="text" id="exn" value="totone" aria-label="File name"></label>
 <div class="exp-est-bar"><span id="exinfo"></span><span id="ex-est-size" class="exp-est-pill">Estimating…</span></div>
 <div class="bar"><button class="pri" id="exgo">Save file</button><button id="excp">Copy PNG</button><button id="ex-upscale">AI Upscale…</button><button id="film-share" hidden>Share</button><button id="exx">Close</button></div>
@@ -1330,7 +1350,7 @@
 <label>Width (px) <input type="number" id="nc-w" min="64" max="4096" value="1080"></label>
 <label>Height (px) <input type="number" id="nc-h" min="64" max="4096" value="1080"></label>
 <label>Background <select id="nc-bg"><option value="solid">Solid colour</option><option value="gradient">Gradient</option><option value="transparent">Transparent</option></select></label>
-<label>Colours <span><input type="color" id="nc-c1" value="#0a1228"> <input type="color" id="nc-c2" value="#2a1144"></span></label>
+<label>Colours <span><input type="color" id="nc-c1" value="#ffffff"> <input type="color" id="nc-c2" value="#f3f1ec"></span></label>
 </div>
 <div class="bar">
 <button id="nc-create" class="pri">Create blank design</button>
@@ -1801,7 +1821,13 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v9.0.0
+<pre id="patch-notes-text" class="patch-notes-pre">v9.1.0
+- Added Physical Print Size Studio (cm, mm, inches at 300/150 DPI): resize any selected layer to exact physical dimensions on an A4/Letter/custom document, or create/resize whole documents
+- New blank documents now start crisp white by default, with 1-click document background swatches and Canva-style "Set as Background" on any layer (in Layers and Right-Click Canvas Menu)
+- Added True 1:1 Real-World Screen Scale (calibrate with monitor diagonal inches or a credit card) plus a 1-click Zoom Lock button on the bottom canvas HUD to prevent accidental scroll-wheel zooming
+- Added Exact-Size Word Document (.DOCX) and Print .PDF export inside Export Studio (place any design onto a white or black A4/Letter/A5/A3 page at exact cm or inch dimensions, centered, top-left, or tiled)
+
+v9.0.0
 - Added DaVinci-style Side-by-Side Reference Color Grading View (Shift+V or Color / Grade): pin any movie still or photo next to your live canvas with resizable width and opacity while grading
 - Added 1-Click Layer Style Presets in Layers / Effects (Floating Card, Die-Cut Sticker, Hard Retro, Neon Rim, Soft Ambient, Clear FX)
 - Added Pro Tone Curve Quick Recipes in Color / Grade (Film S-Curve, Matte Blacks, Roll-Off, Punchy Cinema, High-Key Airy, Cross-Process, Negative)
@@ -2627,6 +2653,60 @@ v1.0.0
 <button type="button" id="bg-close">Close</button>
 </div>
 </dialog>
+<dialog id="printsize-dialog" class="studio-dialog" aria-label="Physical Print Size &amp; 1:1 Screen Scale">
+<h2>Physical Size (cm / in), Document BG &amp; 1:1 Scale</h2>
+<h3>1. Resize Selected Layer on Document</h3>
+<p class="note" id="ps-l-cur">No layer selected.</p>
+<div class="bar" style="align-items:center">
+<label style="margin:0;flex:1">Width <input type="number" id="ps-l-w" min="0.2" max="100" step="0.1" value="10" style="width:74px"></label>
+<label style="margin:0;flex:1">Height <input type="number" id="ps-l-h" min="0.2" max="100" step="0.1" value="10" style="width:74px"></label>
+<select id="ps-l-unit"><option value="cm" selected>cm</option><option value="in">in</option><option value="mm">mm</option></select>
+<label style="margin:0"><input type="checkbox" id="ps-l-lock" checked> Lock</label>
+</div>
+<div class="bar"><button type="button" id="ps-l-apply" class="pri" style="flex:1">Resize Layer to Exact Size</button></div>
+
+<h3>2. Document Size &amp; Background</h3>
+<div class="el-chips" id="ps-paper-chips" style="margin:4px 0 8px">
+<button type="button" data-pp="a4">A4 (21x29.7 cm)</button>
+<button type="button" data-pp="letter">US Letter</button>
+<button type="button" data-pp="a5">A5</button>
+<button type="button" data-pp="a3">A3</button>
+<button type="button" data-pp="p4x6">4x6 in</button>
+<button type="button" data-pp="p5x7">5x7 in</button>
+<button type="button" data-pp="cd">12x12 cm CD</button>
+</div>
+<div class="bar" style="align-items:center">
+<label style="margin:0;flex:1">W <input type="number" id="ps-d-w" min="1" max="120" step="0.1" value="21" style="width:68px"></label>
+<label style="margin:0;flex:1">H <input type="number" id="ps-d-h" min="1" max="120" step="0.1" value="29.7" style="width:68px"></label>
+<select id="ps-d-unit"><option value="cm" selected>cm</option><option value="in">in</option><option value="mm">mm</option></select>
+<select id="ps-d-dpi"><option value="300" selected>300 DPI</option><option value="150">150 DPI</option></select>
+</div>
+<div class="bar">
+<button type="button" id="ps-d-new" class="pri" style="flex:1">New White Document</button>
+<button type="button" id="ps-d-resize" style="flex:1">Resize Current Canvas</button>
+</div>
+<div class="mb-swatches" id="ps-bg-swatches" style="margin-top:8px">
+<button type="button" data-docbg="#ffffff" style="background:#ffffff" title="White"></button>
+<button type="button" data-docbg="#f5f3ee" style="background:#f5f3ee" title="Warm Paper"></button>
+<button type="button" data-docbg="#141518" style="background:#141518" title="Black"></button>
+<button type="button" data-docbg="transparent" style="background:repeating-conic-gradient(#444 0 25%,#222 0 50%) 0 0/8px 8px" title="Transparent"></button>
+<input type="color" id="ps-bg-custom" value="#ffffff" title="Custom document background color">
+</div>
+
+<h3>3. True 1:1 Real-World Screen Scale</h3>
+<p class="note">Calibrate once so holding an A4 sheet up to your screen matches 1:1. Enter your monitor diagonal or match a credit card (8.56 cm) to the blue bar below.</p>
+<div class="bar" style="align-items:center">
+<label style="margin:0;flex:1">Screen size (inches) <input type="number" id="ps-diag-in" min="6" max="65" step="0.1" value="15.6" style="width:68px"></label>
+<button type="button" id="ps-diag-apply">Auto-Calibrate</button>
+</div>
+<div style="margin:6px 0"><div id="ps-cal-card" class="ps-cal-card">Credit Card Width (8.56 cm)</div></div>
+<label>Fine-tune <input type="range" id="ps-cal-slider" min="20" max="90" step="0.2" value="37.8"><output id="ps-cal-val">96 PPI</output></label>
+<div class="bar">
+<button type="button" id="ps-actual-btn" class="pri" style="flex:1">View at 1:1 Actual Size</button>
+<button type="button" id="ps-zlock-btn">Zoom Lock: OFF</button>
+<button type="button" id="ps-close">Close</button>
+</div>
+</dialog>
 <dialog id="cmd-dialog" class="studio-dialog" aria-label="Command Palette">
 <input type="search" id="cmd-input" placeholder="Type any tool, filter, theme, safe-zone, export, or action…" autocomplete="off">
 <div id="cmd-list" role="listbox"></div>
@@ -2667,6 +2747,7 @@ v1.0.0
 <script defer src="js/studio-contextmenu.js?v=87"></script>
 <script defer src="js/studio-media-batch.js?v=89"></script>
 <script defer src="js/studio-v9.js?v=91"></script>
+<script defer src="js/studio-printsize.js?v=91"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

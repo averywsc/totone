@@ -2512,3 +2512,24 @@ body.ui-pro .hdr-proj-name{margin-left:4px}
  margin:0;
 }
 #ref-compare-pane .rcp-foot input{flex:1}
+
+
+/* v9.1.0 Credit Card Calibration Bar & HUD Zoom Lock */
+.ps-cal-card{
+ height:46px;
+ max-width:100%;
+ border-radius:7px;
+ background:#2563eb;
+ color:#ffffff;
+ font-size:11px;
+ font-weight:600;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border:1px solid rgba(255,255,255,.22);
+ user-select:none;
+}
+#hud-zlock.on{
+ background:#2563eb!important;
+ color:#ffffff!important;
+}

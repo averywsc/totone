@@ -14,6 +14,8 @@
   <button type="button" data-ca="dup"><span>Duplicate Layer</span><small>Ctrl+J</small></button>
   <button type="button" data-ca="flip"><span>Flip Horizontal</span></button>
   <button type="button" data-ca="center"><span>Center on Canvas</span></button>
+  <button type="button" data-ca="setbg"><span>Set as Document Background</span></button>
+  <button type="button" data-ca="phys"><span>Exact Print Size (cm / in)</span></button>
   <button type="button" data-ca="front"><span>Bring to Front</span></button>
   <button type="button" data-ca="back"><span>Send to Back</span></button>
   <button type="button" data-ca="lock"><span id="ctx-lock-lbl">Lock Layer</span></button>
@@ -48,6 +50,8 @@
   if(act==='dup')document.querySelector('#layer-float-bar [data-fl="dup"]')?.click();
   else if(act==='flip')$('lflip')?.click();
   else if(act==='center')$('lcen')?.click();
+  else if(act==='setbg')window._totoneSetLayerAsBg?.();
+  else if(act==='phys')window._totoneOpenPrintStudio?.();
   else if(act==='lock')document.querySelector('#layer-float-bar [data-fl="lock"]')?.click();
   else if(act==='del')document.querySelector('#layer-float-bar [data-fl="del"]')?.click();
   else if(act==='front'&&Array.isArray(layers)){
