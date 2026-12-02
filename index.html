@@ -1039,9 +1039,10 @@
 
 <div id="mos-wall-opts">
 <div class="el-chips" id="mos-wall-chips" aria-label="Wall grid presets">
+<button type="button" class="on" data-wg="auto" title="Automatically fits grid to exact number of uploaded photos">Auto</button>
 <button type="button" data-wg="4">4x4</button>
 <button type="button" data-wg="6">6x6</button>
-<button type="button" class="on" data-wg="10">10x10</button>
+<button type="button" data-wg="10">10x10</button>
 <button type="button" data-wg="20">20x20</button>
 <button type="button" data-wg="50">50x50</button>
 <button type="button" data-wg="100">100x100</button>
@@ -1049,13 +1050,14 @@
 <button type="button" data-wg="500">500x500</button>
 <button type="button" data-wg="1000">1000x1000</button>
 </div>
-<label>Columns <input type="range" id="mos-cols" min="2" max="1000" value="10"><output>10</output></label>
-<label>Rows <input type="range" id="mos-rows" min="2" max="1000" value="10"><output>10</output></label>
+<label><span><input type="checkbox" id="mos-auto" checked> Auto-fit grid to uploaded photo count</span></label>
+<label>Columns <input type="range" id="mos-cols" min="1" max="1000" value="10"><output>10</output></label>
+<label>Rows <input type="range" id="mos-rows" min="1" max="1000" value="10"><output>10</output></label>
 <label><span><input type="checkbox" id="mos-square"> Auto-match square tiles to page</span></label>
 </div>
 
 <div id="mos-text-opts" hidden>
-<label>Letters / Numbers / Word <input type="text" id="mos-text" value="LOVE" maxlength="24" placeholder="A, 2026, LOVE, 18…"></label>
+<label>Text (use | for lines) <input type="text" id="mos-text" value="LOVE" maxlength="36" placeholder="A, 2026, LOVE, HAPPY|21…"></label>
 <div class="el-chips" id="mos-text-chips" aria-label="Quick text examples">
 <button type="button" data-mt="A">A</button>
 <button type="button" data-mt="L">L</button>
@@ -1063,11 +1065,11 @@
 <button type="button" data-mt="LOVE">LOVE</button>
 <button type="button" data-mt="2026">2026</button>
 <button type="button" data-mt="18">18</button>
-<button type="button" data-mt="21">21</button>
-<button type="button" data-mt="HI">HI</button>
+<button type="button" data-mt="HAPPY|BDAY">2 Lines</button>
 </div>
-<label>Letter Style <select id="mos-tstyle"><option value="blocks" selected>Tile Blocks (Square Photos)</option><option value="angled">Angled Scrapbook Tiles</option><option value="clipped">Smooth Clipped Photo Text</option></select></label>
-<label>Font <select id="mos-font"><option value="Archivo Black, Impact, sans-serif" selected>Bold Block</option><option value="Anton, sans-serif">Tall Poster (Anton)</option><option value="Inter, system-ui, sans-serif">Clean Sans</option><option value="Playfair Display, Georgia, serif">Editorial Serif</option><option value="Fredoka, sans-serif">Rounded</option></select></label>
+<label>Text Style <select id="mos-tstyle"><option value="blocks" selected>Tile Blocks (Square Photos)</option><option value="pixel">Pixel / 8-Bit Arcade Text</option><option value="clipped">Normal Text (Photo-Filled)</option><option value="outline">Outline / Hollow Letters</option><option value="angled">Angled Scrapbook Tiles</option><option value="brick">Staggered Brick Photo Text</option></select></label>
+<label>Font <select id="mos-font"><option value="Archivo Black, Impact, sans-serif" selected>Bold Block (Archivo Black)</option><option value="Inter, system-ui, sans-serif">Normal Clean (Inter)</option><option value="'Press Start 2P', monospace">Pixel 8-Bit (Press Start 2P)</option><option value="VT323, monospace">Retro Terminal (VT323)</option><option value="Anton, sans-serif">Tall Poster (Anton)</option><option value="'Bebas Neue', sans-serif">Condensed (Bebas Neue)</option><option value="'Playfair Display', Georgia, serif">Editorial Serif (Playfair)</option><option value="Fredoka, sans-serif">Rounded (Fredoka)</option><option value="Pacifico, cursive">Script (Pacifico)</option><option value="'Space Mono', monospace">Monospace (Space Mono)</option></select></label>
+<label>Weight <select id="mos-fweight"><option value="900" selected>Extra Bold</option><option value="700">Bold</option><option value="500">Medium / Normal</option><option value="400">Regular</option></select></label>
 </div>
 
 <div id="mos-shape-opts" hidden>
@@ -2145,7 +2147,11 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v10.1.0
+<pre id="patch-notes-text" class="patch-notes-pre">v10.2.0
+- Added Auto-Fit Grid Mode to Photo Mosaic Studio (Design / Mosaic): drop in any number of photos and Totone automatically detects the count and picks the optimal Cols x Rows grid to fit your page cleanly
+- Expanded Mosaic Text &amp; Letters with 6 styles (Tile Blocks, Pixel / 8-Bit Arcade Text, Normal Photo-Filled Text, Outline / Hollow Letters, Angled Scrapbook Tiles, Staggered Brick Text), 10 fonts (including Pixel 8-Bit, Retro Terminal, Normal Clean, Script, Monospace), Weight selector, and multi-line text support (use | for new lines)
+
+v10.1.0
 - Upgraded Photo Mosaic Studio (Design / Mosaic) with 250x250, 500x500, and 1000x1000 (1,000,000 tiles!) rendered in milliseconds via a direct ImageData micro-tile pixel buffer + 4K HD PNG download
 - Expanded Color Sort &amp; Arrangement to 18 modes: added Rainbow Spiral Vortex, Rainbow 360° Pinwheel, Rainbow Ribbon Wave, Horizontal Color Stripes, Vertical Color Columns, Center Spotlight (Bright Center), Dark Core to Bright Rim, and Checkerboard Contrast
 - Added Overlay &amp; Backdrop controls directly on top of the photo mosaic: Dark Backdrop (Dim), Light Frost, Bottom Poster Title Fade, Center Vignette, Top-to-Bottom / Left-to-Right / Diagonal Gradients, and Rainbow Prism Wash with Blend Mode, Opacity, custom Color A/B, and 1-click preset pills
@@ -3174,7 +3180,7 @@ v1.0.0
 <script defer src="js/studio-media-batch.js?v=97"></script>
 <script defer src="js/studio-v9.js?v=97"></script>
 <script defer src="js/studio-printsize.js?v=98"></script>
-<script defer src="js/studio-mosaic.js?v=101"></script>
+<script defer src="js/studio-mosaic.js?v=102"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

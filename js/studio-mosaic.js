@@ -13,11 +13,39 @@ const $=id=>document.getElementById(id);
 const clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
 const notify=(m,ms=1600)=>{if(typeof showToast==='function')showToast(m,ms)};
 
-let photos=[]; // {id, name, thumbCv, img, r, g, b, h, s, l, warm, url}
+let photos=[]; // {id, name, thumbCv, micro4, img, r, g, b, h, s, l, warm, url}
 let nextPid=1;
 let mode='wall'; // 'wall' | 'text' | 'shape'
+let autoCountMode=true; // Auto-detect uploaded photo count and fit optimal Cols x Rows to page!
 let seed=42;
 let renderRaf=0;
+
+function computeAutoGrid(n,aspect){
+ if(n<=1)return {cols:1,rows:1};
+ const a=Math.max(0.35,Math.min(2.8,aspect||1));
+ // Find (cols, rows) whose ratio cols/rows best matches canvas aspect while covering all n photos cleanly
+ let bestC=Math.max(1,Math.round(Math.sqrt(n*a)));
+ let bestR=Math.max(1,Math.ceil(n/bestC));
+ let bestScore=1e9;
+ const maxTry=Math.min(n,Math.max(2,Math.ceil(Math.sqrt(n*a)*2.2)));
+ for(let c=1;c<=maxTry;c++){
+  const r=Math.ceil(n/c);
+  const waste=c*r-n;
+  const ratioErr=Math.abs(Math.log((c/r)/a));
+  const score=ratioErr*2.4+(waste/Math.max(1,n))*1.8;
+  if(score<bestScore){bestScore=score;bestC=c;bestR=r}
+ }
+ return {cols:clamp(bestC,1,1000),rows:clamp(bestR,1,1000)};
+}
+
+function applyAutoGridIfEnabled(){
+ if(!autoCountMode||!photos.length)return;
+ const aspect=(typeof W!=='undefined'&&W&&H)?W/H:1;
+ const {cols,rows}=computeAutoGrid(photos.length,aspect);
+ if($('mos-cols'))$('mos-cols').value=cols;
+ if($('mos-rows'))$('mos-rows').value=rows;
+ if(typeof syncAutoOutputs==='function')syncAutoOutputs();
+}
 
 function seededRand(i){
  const x=Math.sin((i+1)*12.9898+seed*78.233)*43758.5453;
@@ -77,7 +105,7 @@ function addPhotoFiles(fileList){
   img.onload=()=>{
    photos.push(analyzeAndCachePhoto(img,f.name,url));
    done++;
-   if(done===files.length){updatePhotoTray();scheduleMosaicPreview();notify(`Loaded ${files.length} photo(s) (${photos.length} total)`)}
+   if(done===files.length){applyAutoGridIfEnabled();updatePhotoTray();scheduleMosaicPreview();notify(`Loaded ${files.length} photo(s) (${photos.length} total)`)}
   };
   img.onerror=()=>{URL.revokeObjectURL(url);done++;if(done===files.length)updatePhotoTray()};
   img.src=url;
@@ -100,6 +128,7 @@ function addDemoRainbowTiles(){
   g.beginPath();g.arc(46,42,52,0,Math.PI*2);g.fill();
   photos.push(analyzeAndCachePhoto(cv,`Color ${i+1}`,''));
  }
+ applyAutoGridIfEnabled();
  updatePhotoTray();
  scheduleMosaicPreview();
  notify('Added 24 color gradient demo tiles');
@@ -111,6 +140,7 @@ function addCurrentCanvasPhoto(){
  const cv=document.createElement('canvas');cv.width=src.width;cv.height=src.height;
  cv.getContext('2d').drawImage(src,0,0);
  photos.push(analyzeAndCachePhoto(cv,'Canvas Photo',''));
+ applyAutoGridIfEnabled();
  updatePhotoTray();
  scheduleMosaicPreview();
  notify(`Added current canvas (${photos.length} total)`);
@@ -174,28 +204,33 @@ function buildMaskGrid(cols,rows,opts){
 
  if(opts.mode==='text'){
   const raw=(opts.text||'LOVE').trim()||'A';
-  const lines=raw.split(/\r?\n/).filter(Boolean);
-  const fontFam=opts.font||'Archivo Black, Impact, sans-serif';
-  // Render at 4x supersampled resolution then downsample for clean glyph coverage!
+  const lines=raw.split(/\r?\n|\|/).map(s=>s.trim()).filter(Boolean);
+  const isPixel=opts.textStyle==='pixel';
+  const isOutline=opts.textStyle==='outline';
+  const fontFam=isPixel?'"Press Start 2P", "VT323", monospace':(opts.font||'Archivo Black, Impact, sans-serif');
+  const weight=opts.fontWeight||'900';
   const hiW=Math.max(256,cols*10),hiH=Math.max(256,rows*10);
   const hcv=document.createElement('canvas');hcv.width=hiW;hcv.height=hiH;
   const hg=hcv.getContext('2d');
   hg.fillStyle='#ffffff';
+  hg.strokeStyle='#ffffff';
   hg.textAlign='center';hg.textBaseline='middle';
   const padX=hiW*0.07,padY=hiH*0.08,availW=hiW-padX*2,availH=hiH-padY*2;
   const lineH=availH/lines.length;
-  // Auto-fit font size so every word/letter fills the grid cleanly
-  let fsz=Math.round(lineH*0.92);
-  hg.font=`900 ${fsz}px ${fontFam}`;
+  let fsz=Math.round(lineH*(isPixel?0.78:0.90));
+  hg.font=`${weight} ${fsz}px ${fontFam}`;
   let maxTW=1;
   lines.forEach(ln=>{maxTW=Math.max(maxTW,hg.measureText(ln).width)});
   if(maxTW>availW)fsz=Math.max(12,Math.floor(fsz*(availW/maxTW)));
-  hg.font=`900 ${fsz}px ${fontFam}`;
+  hg.font=`${weight} ${fsz}px ${fontFam}`;
+  hg.lineJoin='round';
+  hg.lineWidth=Math.max(6,Math.round(fsz*0.14));
   lines.forEach((ln,idx)=>{
    const cy=padY+lineH*(idx+0.5);
-   hg.fillText(ln,hiW/2,cy);
+   if(isOutline)hg.strokeText(ln,hiW/2,cy);
+   else hg.fillText(ln,hiW/2,cy);
   });
-  g.imageSmoothingEnabled=true;
+  g.imageSmoothingEnabled=!isPixel;
   g.drawImage(hcv,0,0,cols,rows);
  }else if(opts.mode==='shape'){
   const hiW=Math.max(256,cols*10),hiH=Math.max(256,rows*10);
@@ -316,12 +351,14 @@ function drawRoundedTile(g,img,x,y,w,h,rad,polaroid){
 function readMosaicOpts(){
  return {
   mode,
-  cols:clamp(parseInt($('mos-cols')?.value,10)||10,2,1000),
-  rows:clamp(parseInt($('mos-rows')?.value,10)||10,2,1000),
+  autoCount:autoCountMode,
+  cols:clamp(parseInt($('mos-cols')?.value,10)||10,1,1000),
+  rows:clamp(parseInt($('mos-rows')?.value,10)||10,1,1000),
   squareTiles:!!$('mos-square')?.checked,
   text:$('mos-text')?.value||'LOVE',
-  textStyle:$('mos-tstyle')?.value||'blocks', // blocks | clipped | angled
+  textStyle:$('mos-tstyle')?.value||'blocks', // blocks | pixel | clipped | outline | angled | brick
   font:$('mos-font')?.value||'Archivo Black, Impact, sans-serif',
+  fontWeight:$('mos-fweight')?.value||'900',
   letterGrid:clamp(parseInt($('mos-lgrid')?.value,10)||14,8,50),
   shape:$('mos-shape')?.value||'heart',
   sort:$('mos-sort')?.value||'rainbow-x',
@@ -429,8 +466,11 @@ function renderMosaicToCanvas(outCv,outW,outH,opts){
 
  const sorted=getSortedPhotos(opts.sort);
  let cols=opts.cols,rows=opts.rows;
- if(opts.mode==='wall'&&opts.squareTiles){
-  rows=Math.max(2,Math.min(1000,Math.round(cols*(outH/Math.max(1,outW)))));
+ if(opts.mode==='wall'&&opts.autoCount&&photos.length){
+  const ag=computeAutoGrid(photos.length,outW/Math.max(1,outH));
+  cols=ag.cols;rows=ag.rows;
+ }else if(opts.mode==='wall'&&opts.squareTiles){
+  rows=Math.max(1,Math.min(1000,Math.round(cols*(outH/Math.max(1,outW)))));
  }else if(opts.mode==='text'||opts.mode==='shape'){
   const baseN=opts.letterGrid;
   if(outW>=outH){cols=baseN;rows=Math.max(6,Math.round(baseN*(outH/Math.max(1,outW))))}
@@ -459,24 +499,29 @@ function renderMosaicToCanvas(outCv,outW,outH,opts){
  const cellH=(outH-gapPx*(rows+1))/rows;
  const radPx=(opts.radius/100)*Math.min(cellW,cellH);
 
- // Clipped Smooth Photo Wall Text / Shape mode
- if((opts.mode==='text'&&opts.textStyle==='clipped')||(opts.mode==='shape'&&opts.textStyle==='clipped')){
+ // Clipped Smooth Normal Text / Brick Mosaic Text / Shape mode
+ if((opts.mode==='text'&&(opts.textStyle==='clipped'||opts.textStyle==='brick'))||(opts.mode==='shape'&&opts.textStyle==='clipped')){
   const wallCv=document.createElement('canvas');wallCv.width=outW;wallCv.height=outH;
   const wg=wallCv.getContext('2d');
+  const isBrick=opts.textStyle==='brick';
   let seq=0;
   for(let r=0;r<rows;r++){
-   for(let col=0;col<cols;col++){
-    const p=pickPhotoForCell(sorted,col,r,cols,rows,opts.sort,seq++,refData);
-    const x=gapPx+col*(cellW+gapPx),y=gapPx+r*(cellH+gapPx);
+   const xShift=isBrick&&(r&1)?cellW*0.5:0;
+   for(let col=-1;col<cols+1;col++){
+    if(!isBrick&&(col<0||col>=cols))continue;
+    const cc=clamp(col,0,cols-1);
+    const p=pickPhotoForCell(sorted,cc,r,cols,rows,opts.sort,seq++,refData);
+    const x=gapPx+col*(cellW+gapPx)+xShift,y=gapPx+r*(cellH+gapPx);
     drawRoundedTile(wg,p.thumbCv,x,y,cellW,cellH,radPx,opts.polaroid);
    }
   }
   drawTopOverlayOnMosaic(wg,outW,outH,opts);
   const maskCv=document.createElement('canvas');maskCv.width=outW;maskCv.height=outH;
   const mg=maskCv.getContext('2d');
-  const rawMask=buildMaskGrid(Math.min(outW,600),Math.min(outH,600),opts);
-  const tmp=document.createElement('canvas');tmp.width=Math.min(outW,600);tmp.height=Math.min(outH,600);
-  tmp.getContext('2d').putImageData(new ImageData(rawMask,tmp.width,tmp.height),0,0);
+  const mw=Math.min(outW,720),mh=Math.min(outH,720);
+  const rawMask=buildMaskGrid(mw,mh,opts);
+  const tmp=document.createElement('canvas');tmp.width=mw;tmp.height=mh;
+  tmp.getContext('2d').putImageData(new ImageData(rawMask,mw,mh),0,0);
   mg.drawImage(tmp,0,0,outW,outH);
   wg.globalCompositeOperation='destination-in';
   wg.drawImage(maskCv,0,0);
@@ -484,16 +529,17 @@ function renderMosaicToCanvas(outCv,outW,outH,opts){
   return;
  }
 
- // Tile-Blocks Mode (Full Wall OR Block Letters/Numbers OR Shape Blocks)
+ // Tile-Blocks Mode (Full Wall OR Block / Pixel / Outline / Angled Letters & Numbers OR Shape Blocks)
  const maskData=(opts.mode==='text'||opts.mode==='shape')?buildMaskGrid(cols,rows,opts):null;
  const useAngled=opts.mode==='text'&&opts.textStyle==='angled';
+ const isPixelText=opts.mode==='text'&&opts.textStyle==='pixel';
  let seq=0;
 
  for(let r=0;r<rows;r++){
   for(let col=0;col<cols;col++){
    if(maskData){
     const alpha=maskData[(r*cols+col)*4+3];
-    if(alpha<95)continue;
+    if(alpha<(isPixelText?75:95))continue;
    }
    const p=pickPhotoForCell(sorted,col,r,cols,rows,opts.sort,seq++,refData);
    const x=gapPx+col*(cellW+gapPx),y=gapPx+r*(cellH+gapPx);
@@ -534,8 +580,13 @@ function renderMosaicPreview(){
  const stats=$('mos-grid-stats');
  if(stats){
   if(opts.mode==='wall'){
-   const rows=opts.squareTiles?Math.max(2,Math.min(1000,Math.round(opts.cols*(ph/pw)))):opts.rows;
-   stats.textContent=`${opts.cols} x ${rows} grid (${(opts.cols*rows).toLocaleString()} photo tiles)`;
+   if(opts.autoCount&&photos.length){
+    const ag=computeAutoGrid(photos.length,pw/Math.max(1,ph));
+    stats.textContent=`Auto-Fit: ${ag.cols} x ${ag.rows} grid for ${photos.length} photo${photos.length===1?'':'s'}`;
+   }else{
+    const rows=opts.squareTiles?Math.max(1,Math.min(1000,Math.round(opts.cols*(ph/pw)))):opts.rows;
+    stats.textContent=`${opts.cols} x ${rows} grid (${(opts.cols*rows).toLocaleString()} photo tiles)`;
+   }
   }else if(opts.mode==='text'){
    stats.textContent=`"${(opts.text||'LOVE').slice(0,18)}" at ${opts.letterGrid}x${opts.letterGrid} tile density`;
   }else{
@@ -637,16 +688,38 @@ $('mos-modes')?.addEventListener('click',e=>{
  syncModeUI();
 });
 
-// Quick Wall Grid Size Chips (4x4, 6x6, 10x10, 20x20, 50x50, 100x100)
+// Quick Wall Grid Size Chips (Auto, 4x4, 6x6, 10x10, 20x20, 50x50, 100x100, 250x250, 500x500, 1000x1000)
 $('mos-wall-chips')?.addEventListener('click',e=>{
  const b=e.target.closest('[data-wg]');if(!b)return;
- const n=+b.dataset.wg||10;
- if($('mos-cols'))$('mos-cols').value=n;
- if($('mos-rows'))$('mos-rows').value=n;
- if($('mos-square'))$('mos-square').checked=false;
+ const v=b.dataset.wg;
+ if(v==='auto'){
+  autoCountMode=true;
+  if($('mos-auto'))$('mos-auto').checked=true;
+  applyAutoGridIfEnabled();
+ }else{
+  autoCountMode=false;
+  if($('mos-auto'))$('mos-auto').checked=false;
+  const n=+v||10;
+  if($('mos-cols'))$('mos-cols').value=n;
+  if($('mos-rows'))$('mos-rows').value=n;
+  if($('mos-square'))$('mos-square').checked=false;
+ }
  document.querySelectorAll('#mos-wall-chips button').forEach(x=>x.classList.toggle('on',x===b));
  if(typeof syncAutoOutputs==='function')syncAutoOutputs();
  scheduleMosaicPreview();
+});
+$('mos-auto')?.addEventListener('change',e=>{
+ autoCountMode=!!e.target.checked;
+ document.querySelectorAll('#mos-wall-chips button').forEach(x=>x.classList.toggle('on',autoCountMode&&x.dataset.wg==='auto'));
+ if(autoCountMode)applyAutoGridIfEnabled();
+ scheduleMosaicPreview();
+});
+['mos-cols','mos-rows'].forEach(id=>{
+ $(id)?.addEventListener('input',()=>{
+  autoCountMode=false;
+  if($('mos-auto'))$('mos-auto').checked=false;
+  document.querySelectorAll('#mos-wall-chips button').forEach(x=>x.classList.remove('on'));
+ });
 });
 
 // Quick Letter / Shape Grid Density Chips (8x8, 12x12, 20x20, 32x32, 50x50)
@@ -698,7 +771,7 @@ $('mos-ov-presets')?.addEventListener('click',e=>{
 });
 
 [
- 'mos-cols','mos-rows','mos-square','mos-text','mos-tstyle','mos-font','mos-lgrid',
+ 'mos-cols','mos-rows','mos-square','mos-text','mos-tstyle','mos-font','mos-fweight','mos-lgrid',
  'mos-shape','mos-sort','mos-gap','mos-rad','mos-tilt','mos-polaroid','mos-tint','mos-bg','mos-bg-mode',
  'mos-ov-type','mos-ov-blend','mos-ov-op','mos-ov-c1','mos-ov-c2'
 ].forEach(id=>{
