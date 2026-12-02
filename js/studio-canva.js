@@ -1,16 +1,62 @@
 /* Totone Canva Design Studio - New Design, Magic Resize, Templates, 16 Editable Warped Shapes + Freeform 8-Point Mesh, 12 Photo Frames, Font Pairings, Brand Kit */
 (function(){
 const SIZE_PRESETS=[
- {name:'Instagram Post',w:1080,h:1080,tag:'1:1'},
- {name:'Story / TikTok',w:1080,h:1920,tag:'9:16'},
- {name:'YouTube Thumb',w:1280,h:720,tag:'16:9'},
- {name:'Poster / Portrait',w:1080,h:1350,tag:'4:5'},
- {name:'Album Cover',w:1400,h:1400,tag:'1:1'},
- {name:'X / Web Banner',w:1500,h:500,tag:'3:1'},
- {name:'Presentation',w:1920,h:1080,tag:'16:9'},
- {name:'A4 Flyer',w:1240,h:1754,tag:'A4'},
- {name:'Square Avatar',w:800,h:800,tag:'1:1'}
+ {name:'6 x 4 in Photo',h:6,w:4,unit:'in',tag:'6(H) x 4(W) in'},
+ {name:'A4 Document',h:29.7,w:21,unit:'cm',tag:'29.7(H) x 21(W) cm'},
+ {name:'A5 Document',h:21,w:14.8,unit:'cm',tag:'21(H) x 14.8(W) cm'},
+ {name:'US Letter',h:11,w:8.5,unit:'in',tag:'11(H) x 8.5(W) in'},
+ {name:'Instagram Post',h:1080,w:1080,unit:'px',tag:'1:1'},
+ {name:'Story / TikTok',h:1920,w:1080,unit:'px',tag:'9:16'},
+ {name:'Poster / Portrait',h:1350,w:1080,unit:'px',tag:'4:5'},
+ {name:'YouTube Thumb',h:720,w:1280,unit:'px',tag:'16:9'},
+ {name:'Presentation',h:1080,w:1920,unit:'px',tag:'16:9'},
+ {name:'Album Cover',h:1400,w:1400,unit:'px',tag:'1:1'}
 ];
+
+let ncPrevUnit='px';
+function ncUnitToPx(val,unit){
+ const v=parseFloat(val)||0;
+ if(unit==='in')return v*300;
+ if(unit==='cm')return (v/2.54)*300;
+ if(unit==='mm')return (v/25.4)*300;
+ return v;
+}
+function ncPxToUnit(px,unit){
+ if(unit==='in')return +(px/300).toFixed(2);
+ if(unit==='cm')return +((px/300)*2.54).toFixed(2);
+ if(unit==='mm')return +((px/300)*25.4).toFixed(1);
+ return Math.round(px);
+}
+function ncUnitToCm(val,unit){
+ const v=parseFloat(val)||0;
+ if(unit==='in')return v*2.54;
+ if(unit==='mm')return v/10;
+ if(unit==='cm')return v;
+ return 0;
+}
+function readNcDimensions(){
+ const unit=$('nc-unit')?.value||'px';
+ const rawH=parseFloat($('nc-h')?.value)||0;
+ const rawW=parseFloat($('nc-w')?.value)||0;
+ let ph=ncUnitToPx(rawH||1080,unit),pw=ncUnitToPx(rawW||1080,unit);
+ const cap=Math.min(1,2480/Math.max(1,pw,ph));
+ if(unit!=='px'&&Math.max(pw,ph)>2480){pw*=cap;ph*=cap}
+ pw=Math.max(64,Math.min(4096,Math.round(pw)));
+ ph=Math.max(64,Math.min(4096,Math.round(ph)));
+ const wCm=ncUnitToCm(rawW,unit),hCm=ncUnitToCm(rawH,unit);
+ return {unit,rawH,rawW,pw,ph,wCm,hCm};
+}
+function updateNcDimReadout(){
+ const unit=$('nc-unit')?.value||'px';
+ if($('nc-h-lbl'))$('nc-h-lbl').textContent=`Height (H) (${unit})`;
+ if($('nc-w-lbl'))$('nc-w-lbl').textContent=`Width (W) (${unit})`;
+ const d=readNcDimensions();
+ const info=$('nc-dim-info');
+ if(info){
+  if(unit==='px')info.textContent=`${d.ph} (H) x ${d.pw} (W) px`;
+  else info.textContent=`${d.rawH} (H) x ${d.rawW} (W) ${unit} = ${d.ph} x ${d.pw} px (300 DPI)`;
+ }
+}
 
 function paintBgCanvas(w,h,mode,c1,c2){
  const cv=bc(w,h),g=cv.getContext('2d');
@@ -62,18 +108,40 @@ function openNewCanvasDialog(){
  if(!grid.children.length){
   for(const p of SIZE_PRESETS){
    const b=document.createElement('button');b.type='button';
-   b.innerHTML=`<strong>${esc(p.name)}</strong><small>${p.w} × ${p.h} · ${p.tag}</small>`;
+   const sub=p.unit==='px'?`${p.h} (H) x ${p.w} (W) px`:p.tag;
+   b.innerHTML=`<strong>${esc(p.name)}</strong><small>${sub}</small>`;
    b.onclick=()=>{
-    $('nc-w').value=p.w;$('nc-h').value=p.h;
+    const u=p.unit||'px';
+    if($('nc-unit')){$('nc-unit').value=u;ncPrevUnit=u}
+    $('nc-h').value=p.h;$('nc-w').value=p.w;
+    updateNcDimReadout();
     grid.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
    };
    grid.append(b);
   }
  }
+ updateNcDimReadout();
  $('nc-resize').disabled=!base;
  if(!$('new-canvas-dialog').open)$('new-canvas-dialog').showModal();
 }
 window.openNewCanvasDialog=openNewCanvasDialog;
+$('nc-unit')?.addEventListener('change',e=>{
+ const next=e.target.value||'px';
+ const curHpx=ncUnitToPx($('nc-h')?.value||1080,ncPrevUnit);
+ const curWpx=ncUnitToPx($('nc-w')?.value||1080,ncPrevUnit);
+ $('nc-h').value=ncPxToUnit(curHpx,next);
+ $('nc-w').value=ncPxToUnit(curWpx,next);
+ ncPrevUnit=next;
+ updateNcDimReadout();
+});
+$('nc-swap')?.addEventListener('click',()=>{
+ const hEl=$('nc-h'),wEl=$('nc-w');
+ if(!hEl||!wEl)return;
+ const tmp=hEl.value;hEl.value=wEl.value;wEl.value=tmp;
+ updateNcDimReadout();
+});
+$('nc-h')?.addEventListener('input',updateNcDimReadout);
+$('nc-w')?.addEventListener('input',updateNcDimReadout);
 $('new-canvas-open').onclick=openNewCanvasDialog;
 $('empty-new').onclick=openNewCanvasDialog;
 $('design-new-btn').onclick=openNewCanvasDialog;
@@ -81,15 +149,25 @@ $('design-elements-btn').onclick=()=>{if(typeof openElements==='function')openEl
 $('nc-close').onclick=()=>$('new-canvas-dialog').close();
 $('new-canvas-dialog').addEventListener('keydown',e=>e.stopPropagation());
 $('nc-create').onclick=async()=>{
- const w=+$('nc-w').value||1080,h=+$('nc-h').value||1080;
+ const d=readNcDimensions();
+ if(d.unit!=='px'&&$('mx')&&+$('mx').value<2000)$('mx').value='2000';
  $('new-canvas-dialog').close();
- await createDesignCanvas(w,h,$('nc-bg').value,$('nc-c1').value,$('nc-c2').value,'Design');
+ const title=d.unit==='px'?'Design':`${d.rawH}x${d.rawW}${d.unit}`;
+ await createDesignCanvas(d.pw,d.ph,$('nc-bg').value,$('nc-c1').value,$('nc-c2').value,title);
+ if(d.unit!=='px'&&d.wCm>0&&d.hCm>0){
+  window._totoneDocMeta={id:'custom',name:`${d.rawH} (H) x ${d.rawW} (W) ${d.unit}`,wCm:d.wCm,hCm:d.hCm};
+  if($('top-proj-name'))$('top-proj-name').value=`${d.rawH}x${d.rawW} ${d.unit}`;
+  showToast(`Created ${d.rawH} (H) x ${d.rawW} (W) ${d.unit} canvas`,1800);
+ }
  document.querySelector('.tabs [data-t="design"]')?.click();
 };
 $('nc-resize').onclick=()=>{
- const w=+$('nc-w').value||1080,h=+$('nc-h').value||1080;
+ const d=readNcDimensions();
  $('new-canvas-dialog').close();
- magicResizeCanvas(w,h,$('nc-bg').value,$('nc-c1').value,$('nc-c2').value);
+ magicResizeCanvas(d.pw,d.ph,$('nc-bg').value,$('nc-c1').value,$('nc-c2').value);
+ if(d.unit!=='px'&&d.wCm>0&&d.hCm>0){
+  window._totoneDocMeta={id:'custom',name:`${d.rawH} (H) x ${d.rawW} (W) ${d.unit}`,wCm:d.wCm,hCm:d.hCm};
+ }
 };
 
 $('bg-apply').onclick=()=>{

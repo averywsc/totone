@@ -2929,3 +2929,34 @@ body.ui-pro #pal.sw button .sw-hx{
  gap:6px;
 }
 .fe-studio-box{margin-top:8px!important}
+.lsz-inline{
+ display:flex;
+ align-items:center;
+ gap:4px!important;
+ flex-wrap:nowrap!important;
+}
+.lsz-inline .lsz-tag{
+ font-size:11px;
+ font-weight:650;
+ color:var(--mute);
+}
+.lsz-inline input[type=number]{
+ width:52px!important;
+ min-width:0!important;
+ padding:3px 5px!important;
+ font-size:11.5px!important;
+}
+.lsz-inline select{
+ width:50px!important;
+ min-width:0!important;
+ padding:3px 4px!important;
+ font-size:11px!important;
+}
+.lsz-inline button{
+ padding:4px 9px!important;
+ font-size:11.5px!important;
+}
+#hud-cmgrid.on{
+ background:#2563eb!important;
+ color:#ffffff!important;
+}

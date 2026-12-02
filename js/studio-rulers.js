@@ -9,6 +9,7 @@
  if(!stage)return;
 
  let enabled=false;
+ let rulerUnit='cm'; // 'cm' | 'in' | 'px'
  const guides=[]; // {id, axis:'h'|'v', pos: number (in canvas px)}
  let nextId=1;
 
@@ -17,14 +18,21 @@
  wrap.id='ruler-overlay';
  wrap.hidden=true;
  wrap.innerHTML=`
-  <button type="button" id="ruler-corner" title="Click to clear all guides">×</button>
+  <button type="button" id="ruler-corner" title="Click to switch ruler units (cm / in / px), right-click to clear guides">cm</button>
   <canvas id="ruler-top" height="20" title="Drag down to pull out a horizontal guide"></canvas>
   <canvas id="ruler-left" width="20" title="Drag right to pull out a vertical guide"></canvas>
   <div id="guide-layer"></div>
  `;
  stage.appendChild(wrap);
 
- const topCv=$('ruler-top'),leftCv=$('ruler-left'),guideLayer=$('guide-layer');
+ const topCv=$('ruler-top'),leftCv=$('ruler-left'),guideLayer=$('guide-layer'),cornerBtn=$('ruler-corner');
+ cornerBtn?.addEventListener('click',e=>{
+  e.stopImmediatePropagation();
+  rulerUnit=rulerUnit==='cm'?'in':rulerUnit==='in'?'px':'cm';
+  cornerBtn.textContent=rulerUnit;
+  drawRulers();
+ });
+ cornerBtn?.addEventListener('contextmenu',e=>{e.preventDefault();guides.length=0;drawRulers()});
 
  function getCanvasRect(){
   const cv=$('c');
@@ -46,29 +54,58 @@
 
   const tg=topCv.getContext('2d');
   tg.fillStyle='#16181d';tg.fillRect(0,0,sw,20);
-  tg.strokeStyle='rgba(255,255,255,.22)';tg.fillStyle='#9aa3b2';tg.font='9px ui-monospace,monospace';
+  tg.strokeStyle='rgba(255,255,255,.26)';tg.fillStyle='#cbd5e1';tg.font='9px ui-monospace,monospace';
+  const dm=typeof window._totoneGetDocMeta==='function'?window._totoneGetDocMeta():null;
   if(r){
-   const pxPerCv=r.width/r.cw;
-   const step=pxPerCv<0.25?200:pxPerCv<0.6?100:pxPerCv<1.5?50:20;
-   for(let v=0;v<=r.cw;v+=step){
-    const x=Math.round(r.left+v*pxPerCv)+0.5;
-    if(x<20||x>sw)continue;
-    tg.beginPath();tg.moveTo(x,10);tg.lineTo(x,20);tg.stroke();
-    tg.fillText(String(v),x+3,9);
+   if(rulerUnit==='cm'||rulerUnit==='in'){
+    const totalW=dm?(rulerUnit==='in'?dm.wCm/2.54:dm.wCm):21;
+    const pxPerUnit=r.width/Math.max(0.1,totalW);
+    const step=pxPerUnit<18?2:1;
+    for(let u=0;u<=Math.ceil(totalW);u+=step){
+     const x=Math.round(r.left+u*pxPerUnit)+0.5;
+     if(x<20||x>sw)continue;
+     tg.beginPath();tg.moveTo(x,9);tg.lineTo(x,20);tg.stroke();
+     tg.fillText(String(u),x+3,9);
+     const hx=Math.round(r.left+(u+step*0.5)*pxPerUnit)+0.5;
+     if(hx>=20&&hx<=sw&&pxPerUnit>=18){tg.beginPath();tg.moveTo(hx,14);tg.lineTo(hx,20);tg.stroke()}
+    }
+   }else{
+    const pxPerCv=r.width/r.cw;
+    const step=pxPerCv<0.25?200:pxPerCv<0.6?100:pxPerCv<1.5?50:20;
+    for(let v=0;v<=r.cw;v+=step){
+     const x=Math.round(r.left+v*pxPerCv)+0.5;
+     if(x<20||x>sw)continue;
+     tg.beginPath();tg.moveTo(x,10);tg.lineTo(x,20);tg.stroke();
+     tg.fillText(String(v),x+3,9);
+    }
    }
   }
 
   const lg=leftCv.getContext('2d');
   lg.fillStyle='#16181d';lg.fillRect(0,0,20,sh);
-  lg.strokeStyle='rgba(255,255,255,.22)';lg.fillStyle='#9aa3b2';lg.font='9px ui-monospace,monospace';
+  lg.strokeStyle='rgba(255,255,255,.26)';lg.fillStyle='#cbd5e1';lg.font='9px ui-monospace,monospace';
   if(r){
-   const pxPerCv=r.height/r.ch;
-   const step=pxPerCv<0.25?200:pxPerCv<0.6?100:pxPerCv<1.5?50:20;
-   for(let v=0;v<=r.ch;v+=step){
-    const y=Math.round(r.top+v*pxPerCv)+0.5;
-    if(y<20||y>sh)continue;
-    lg.beginPath();lg.moveTo(10,y);lg.lineTo(20,y);lg.stroke();
-    lg.save();lg.translate(9,y+3);lg.rotate(-Math.PI/2);lg.fillText(String(v),0,0);lg.restore();
+   if(rulerUnit==='cm'||rulerUnit==='in'){
+    const totalH=dm?(rulerUnit==='in'?dm.hCm/2.54:dm.hCm):29.7;
+    const pxPerUnit=r.height/Math.max(0.1,totalH);
+    const step=pxPerUnit<18?2:1;
+    for(let u=0;u<=Math.ceil(totalH);u+=step){
+     const y=Math.round(r.top+u*pxPerUnit)+0.5;
+     if(y<20||y>sh)continue;
+     lg.beginPath();lg.moveTo(9,y);lg.lineTo(20,y);lg.stroke();
+     lg.save();lg.translate(9,y+3);lg.rotate(-Math.PI/2);lg.fillText(String(u),0,0);lg.restore();
+     const hy=Math.round(r.top+(u+step*0.5)*pxPerUnit)+0.5;
+     if(hy>=20&&hy<=sh&&pxPerUnit>=18){lg.beginPath();lg.moveTo(14,hy);lg.lineTo(20,hy);lg.stroke()}
+    }
+   }else{
+    const pxPerCv=r.height/r.ch;
+    const step=pxPerCv<0.25?200:pxPerCv<0.6?100:pxPerCv<1.5?50:20;
+    for(let v=0;v<=r.ch;v+=step){
+     const y=Math.round(r.top+v*pxPerCv)+0.5;
+     if(y<20||y>sh)continue;
+     lg.beginPath();lg.moveTo(10,y);lg.lineTo(20,y);lg.stroke();
+     lg.save();lg.translate(9,y+3);lg.rotate(-Math.PI/2);lg.fillText(String(v),0,0);lg.restore();
+    }
    }
   }
   renderGuides(r);

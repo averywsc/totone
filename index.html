@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/core.css?v=4">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=34">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=35">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
@@ -142,7 +142,7 @@
 <button id="empty-sample" hidden>Sample photo</button>
 </div>
 <div class="empty-custom-dim" id="empty-custom-dim" aria-label="Custom canvas dimensions" hidden>
-<input type="number" id="ec-w" min="1" max="8192" step="any" value="1080" aria-label="Custom width"><span class="ec-x">×</span><input type="number" id="ec-h" min="1" max="8192" step="any" value="1350" aria-label="Custom height"><select id="ec-unit" aria-label="Dimension unit"><option value="px">px</option><option value="in">in (300dpi)</option><option value="cm">cm (300dpi)</option><option value="ratio">ratio</option></select><button type="button" id="ec-create" class="pri">Create</button>
+<span class="ec-x" style="font-size:11px">H</span><input type="number" id="ec-h" min="0.1" max="8192" step="any" value="6" aria-label="Custom height (H)"><span class="ec-x">×</span><span class="ec-x" style="font-size:11px">W</span><input type="number" id="ec-w" min="0.1" max="8192" step="any" value="4" aria-label="Custom width (W)"><select id="ec-unit" aria-label="Dimension unit"><option value="in" selected>in (300dpi)</option><option value="cm">cm (300dpi)</option><option value="px">px</option><option value="ratio">ratio</option></select><button type="button" id="ec-create" class="pri">Create</button>
 </div>
 <button id="recover-empty" hidden>Recover last session</button>
 <div id="home-recent-sec" class="home-shelf-sec">
@@ -153,11 +153,11 @@
 </div>
 <div id="home-sizes-sec" class="home-shelf-sec">
 <div class="home-shelf-head"><h2>Quick Start Canvas Sizes</h2></div>
-<div class="empty-presets" aria-label="Quick start canvas sizes"><button type="button" data-qphys="a4"><strong>A4</strong><small>21 x 29.7 cm</small></button><button type="button" data-qphys="a5"><strong>A5</strong><small>14.8 x 21 cm</small></button><button type="button" data-qphys="a3"><strong>A3</strong><small>29.7 x 42 cm</small></button><button type="button" data-qphys="letter"><strong>US Letter</strong><small>8.5 x 11 in</small></button><button type="button" data-qphys="slide16x9"><strong>16:9 Slide</strong><small>Presentation</small></button><button type="button" data-qsize="1080x1080"><strong>1:1</strong><small>Square</small></button><button type="button" data-qsize="1080x1350"><strong>4:5</strong><small>Portrait</small></button><button type="button" data-qsize="1080x1920"><strong>9:16</strong><small>Story</small></button></div>
+<div class="empty-presets" aria-label="Quick start canvas sizes"><button type="button" data-qphys="p10x15"><strong>6x4 in</strong><small>6 (H) x 4 (W) in</small></button><button type="button" data-qphys="a4"><strong>A4</strong><small>29.7 (H) x 21 (W) cm</small></button><button type="button" data-qphys="a5"><strong>A5</strong><small>21 (H) x 14.8 (W) cm</small></button><button type="button" data-qphys="a3"><strong>A3</strong><small>42 (H) x 29.7 (W) cm</small></button><button type="button" data-qphys="letter"><strong>US Letter</strong><small>11 (H) x 8.5 (W) in</small></button><button type="button" data-qphys="slide16x9"><strong>16:9 Slide</strong><small>Presentation</small></button><button type="button" data-qsize="1080x1080"><strong>1:1</strong><small>Square</small></button><button type="button" data-qsize="1080x1350"><strong>4:5</strong><small>Portrait</small></button><button type="button" data-qsize="1080x1920"><strong>9:16</strong><small>Story</small></button></div>
 </div>
 <small class="empty-tip">Drop an image anywhere, paste with Ctrl+V, or press Ctrl+K to jump to any tool.</small>
 <nav class="empty-seo-links" aria-label="Quick tools"><a href="bulk-remove-bg/">Bulk Remove BG</a><a href="video-frame-extractor/">Video Frame Sheet</a><a href="discord-image-compressor/">Discord 10MB Compressor</a><a href="fix-concert-lighting/">Fix Concert Lighting</a><a href="open-psd-online/">Open PSD</a><a href="ai-background-remover/">AI Remove BG</a><a href="strip-exif-data/">Strip EXIF</a></nav>
-</div><canvas id="c" aria-label="Image preview"></canvas><canvas id="stage-guides" aria-hidden="true"></canvas><div id="hist-hud" hidden aria-label="Live RGB Histogram"><div class="hud-head"><span>RGB Histogram</span><button type="button" id="hist-hud-close" title="Hide histogram">✕</button></div><canvas id="hist-hud-canvas" width="210" height="78"></canvas></div><div id="nav-minimap" hidden aria-label="Zoom Navigator"><canvas id="nav-mini-cv" width="144" height="108"></canvas><div id="nav-mini-box"></div></div><div id="split-handle" hidden title="Drag left/right to compare before &amp; after"><span>Split</span></div><div id="ring"></div><div id="eyedrop-loupe" aria-hidden="true"><i></i><span>#ffffff</span></div><div id="layer-float-bar" role="toolbar" aria-label="Quick layer actions" hidden><button type="button" data-fl="warp" title="Warp this shape" hidden>Warp</button><button type="button" data-fl="dup" title="Duplicate layer (Ctrl+J)">Duplicate</button><button type="button" data-fl="flip" title="Flip horizontally">Flip</button><button type="button" data-fl="center" title="Centre on canvas">⊕</button><button type="button" data-fl="up" title="Bring forward">Up</button><button type="button" data-fl="down" title="Send backward">Down</button><span class="fl-sep"></span><input id="fl-op" type="range" min="0" max="100" value="100" title="Layer opacity" aria-label="Quick layer opacity"><span class="fl-sep"></span><button type="button" data-fl="rmbg" title="Remove background from layer">Remove BG</button><button type="button" data-fl="frame" title="Mask layer into a Canva frame">Frame</button><button type="button" data-fl="lock" title="Lock or unlock layer">Lock</button><button type="button" data-fl="del" title="Delete layer">✕</button></div><div id="drop-hint" aria-hidden="true">Drop image, layer, or .totone project</div><div id="ai-busy-overlay" hidden role="status" aria-live="polite"><div class="ai-busy-card"><div class="ai-spinner" aria-hidden="true"></div><strong id="ai-busy-title">Removing Background Locally…</strong><p id="ai-busy-msg">Running on-device AI in your browser.</p><div class="mini-prog"><div id="ai-busy-bar"></div></div></div></div><div id="brush-exit-bar" hidden role="status"><span id="brush-exit-lbl">Smooth edges brush</span><button type="button" id="brush-exit-btn" class="pri">Done (Esc)</button></div><button type="button" id="all-layers-btn" aria-expanded="false" aria-controls="all-layers-drawer" title="Show all layers in full">All Layers <b id="all-layers-count">0</b></button><div id="all-layers-drawer" hidden aria-label="All Layers"><div class="al-head"><strong>All Layers</strong><button type="button" id="all-layers-close" aria-label="Close">✕</button></div><div id="all-layers-list"></div></div><button type="button" id="all-masks-btn" aria-expanded="false" aria-controls="all-masks-drawer" title="View all masks as a stack (Lightroom Mask Layers)" hidden>Masks <b id="all-masks-count">0</b></button><div id="all-masks-drawer" hidden aria-label="All Masks Stack"><div class="al-head"><strong>Mask Stack</strong><div style="display:flex;gap:4px"><button type="button" id="all-masks-new" title="Open Masking tab">+ New</button><button type="button" id="all-masks-close" aria-label="Close">✕</button></div></div><div id="all-masks-list"></div></div><div id="stage-hud" role="toolbar" aria-label="Canvas quick controls" hidden><button type="button" id="hud-zout" title="Zoom out (−)">−</button><button type="button" id="hud-zoom-val" title="Fit to screen (Ctrl+0)">Fit</button><button type="button" id="hud-zin" title="Zoom in (+)">+</button><button type="button" id="hud-actual" title="View at 1:1 physical paper size on your screen">1:1 Size</button><button type="button" id="hud-zlock" aria-pressed="false" title="Lock scroll wheel zoom">Lock Zoom</button><span class="hud-sep"></span><button type="button" id="hud-cmp" title="Hold to compare original (\)">Compare</button><button type="button" id="hud-split" title="Toggle before / after split">Split</button></div></section>
+</div><canvas id="c" aria-label="Image preview"></canvas><canvas id="stage-guides" aria-hidden="true"></canvas><div id="hist-hud" hidden aria-label="Live RGB Histogram"><div class="hud-head"><span>RGB Histogram</span><button type="button" id="hist-hud-close" title="Hide histogram">✕</button></div><canvas id="hist-hud-canvas" width="210" height="78"></canvas></div><div id="nav-minimap" hidden aria-label="Zoom Navigator"><canvas id="nav-mini-cv" width="144" height="108"></canvas><div id="nav-mini-box"></div></div><div id="split-handle" hidden title="Drag left/right to compare before &amp; after"><span>Split</span></div><div id="ring"></div><div id="eyedrop-loupe" aria-hidden="true"><i></i><span>#ffffff</span></div><div id="layer-float-bar" role="toolbar" aria-label="Quick layer actions" hidden><button type="button" data-fl="warp" title="Warp this shape" hidden>Warp</button><button type="button" data-fl="dup" title="Duplicate layer (Ctrl+J)">Duplicate</button><button type="button" data-fl="flip" title="Flip horizontally">Flip</button><button type="button" data-fl="center" title="Centre on canvas">⊕</button><button type="button" data-fl="up" title="Bring forward">Up</button><button type="button" data-fl="down" title="Send backward">Down</button><span class="fl-sep"></span><input id="fl-op" type="range" min="0" max="100" value="100" title="Layer opacity" aria-label="Quick layer opacity"><span class="fl-sep"></span><button type="button" data-fl="rmbg" title="Remove background from layer">Remove BG</button><button type="button" data-fl="frame" title="Mask layer into a Canva frame">Frame</button><button type="button" data-fl="lock" title="Lock or unlock layer">Lock</button><button type="button" data-fl="del" title="Delete layer">✕</button></div><div id="drop-hint" aria-hidden="true">Drop image, layer, or .totone project</div><div id="ai-busy-overlay" hidden role="status" aria-live="polite"><div class="ai-busy-card"><div class="ai-spinner" aria-hidden="true"></div><strong id="ai-busy-title">Removing Background Locally…</strong><p id="ai-busy-msg">Running on-device AI in your browser.</p><div class="mini-prog"><div id="ai-busy-bar"></div></div></div></div><div id="brush-exit-bar" hidden role="status"><span id="brush-exit-lbl">Smooth edges brush</span><button type="button" id="brush-exit-btn" class="pri">Done (Esc)</button></div><button type="button" id="all-layers-btn" aria-expanded="false" aria-controls="all-layers-drawer" title="Show all layers in full">All Layers <b id="all-layers-count">0</b></button><div id="all-layers-drawer" hidden aria-label="All Layers"><div class="al-head"><strong>All Layers</strong><button type="button" id="all-layers-close" aria-label="Close">✕</button></div><div id="all-layers-list"></div></div><button type="button" id="all-masks-btn" aria-expanded="false" aria-controls="all-masks-drawer" title="View all masks as a stack (Lightroom Mask Layers)" hidden>Masks <b id="all-masks-count">0</b></button><div id="all-masks-drawer" hidden aria-label="All Masks Stack"><div class="al-head"><strong>Mask Stack</strong><div style="display:flex;gap:4px"><button type="button" id="all-masks-new" title="Open Masking tab">+ New</button><button type="button" id="all-masks-close" aria-label="Close">✕</button></div></div><div id="all-masks-list"></div></div><div id="stage-hud" role="toolbar" aria-label="Canvas quick controls" hidden><button type="button" id="hud-zout" title="Zoom out (−)">−</button><button type="button" id="hud-zoom-val" title="Fit to screen (Ctrl+0)">Fit</button><button type="button" id="hud-zin" title="Zoom in (+)">+</button><button type="button" id="hud-actual" title="View at 1:1 physical paper size on your screen">1:1 Size</button><button type="button" id="hud-cmgrid" aria-pressed="false" title="Toggle cm / inch measuring ruler grid on canvas">cm Grid</button><button type="button" id="hud-zlock" aria-pressed="false" title="Lock scroll wheel zoom">Lock Zoom</button><span class="hud-sep"></span><button type="button" id="hud-cmp" title="Hold to compare original (\)">Compare</button><button type="button" id="hud-split" title="Toggle before / after split">Split</button></div></section>
 <aside>
 <button id="panel-height" aria-label="Change editing panel height">Panel height</button>
 <div id="mob-quick" hidden>
@@ -828,7 +828,7 @@
 <div class="ovg" id="ovg"></div><p class="note" id="ov-empty" hidden>No matching overlays.</p>
 </div>
 <div class="bar"><button type="button" onclick="document.querySelector('.tabs [data-t=glints]')?.click()" style="flex:1">Open Overlays &amp; Old Paper</button><button type="button" onclick="document.querySelector('.tabs [data-t=borders]')?.click()" style="flex:1">Open Borders</button></div>
-<div id="lctl" hidden><div class="bar"><button id="lup">Forward</button><button id="ldn">Backward</button></div><h3>Transform</h3><div class="bar"><button type="button" id="ps-open-btn" class="pri" style="flex:1">Exact Size (cm / in)</button><button type="button" id="ps-set-layer-bg">Set as BG</button></div><label>Size <input type="range" id="bs" min="3" max="400" value="100"></label><label>Rotate <input type="range" id="lr" min="-180" max="180" value="0"></label><div class="bar"><button id="lflip">Flip</button><button id="lr90">Rotate 90°</button><button id="lcrop">Crop</button><button id="lrc">Reset crop</button><button id="lfit">Fill canvas</button><button id="lcen">Centre</button></div><div class="el-chips" id="lcrop-ratios" style="margin:4px 0 6px" aria-label="Crop layer to ratio"><button type="button" data-lcr="1:1">1:1</button><button type="button" data-lcr="4:5">4:5</button><button type="button" data-lcr="3:2">3:2</button><button type="button" data-lcr="16:9">16:9</button><button type="button" data-lcr="a4">A4</button><button type="button" data-lcr="reset">Uncrop</button></div><div class="bar"><button data-al="l">Left</button><button data-al="c">Centre</button><button data-al="r">Right</button><button data-al="t">Top</button><button data-al="m">Middle</button><button data-al="b">Bottom</button></div><h3>Effects</h3>
+<div id="lctl" hidden><div class="bar"><button id="lup">Forward</button><button id="ldn">Backward</button></div><h3>Transform</h3><div class="bar"><button type="button" id="ps-open-btn" class="pri" style="flex:1">Print &amp; Size Studio</button><button type="button" id="ps-set-layer-bg">Set as BG</button></div><div class="bar lsz-inline" aria-label="Quick exact layer size"><span class="lsz-tag">H</span><input type="number" id="lsz-h" min="0.1" max="200" step="0.1" value="6" aria-label="Layer height"><span class="lsz-tag">W</span><input type="number" id="lsz-w" min="0.1" max="200" step="0.1" value="4" aria-label="Layer width"><select id="lsz-unit" aria-label="Layer size unit"><option value="cm" selected>cm</option><option value="in">in</option><option value="mm">mm</option></select><button type="button" id="lsz-apply" class="pri">Set</button></div><label>Size <input type="range" id="bs" min="3" max="400" value="100"></label><label>Rotate <input type="range" id="lr" min="-180" max="180" value="0"></label><div class="bar"><button id="lflip">Flip</button><button id="lr90">Rotate 90°</button><button id="lcrop">Crop</button><button id="lrc">Reset crop</button><button id="lfit">Fill canvas</button><button id="lcen">Centre</button></div><div class="el-chips" id="lcrop-ratios" style="margin:4px 0 6px" aria-label="Crop layer to ratio"><button type="button" data-lcr="1:1">1:1</button><button type="button" data-lcr="4:5">4:5</button><button type="button" data-lcr="3:2">3:2</button><button type="button" data-lcr="16:9">16:9</button><button type="button" data-lcr="a4">A4</button><button type="button" data-lcr="reset">Uncrop</button></div><div class="bar"><button data-al="l">Left</button><button data-al="c">Centre</button><button data-al="r">Right</button><button data-al="t">Top</button><button data-al="m">Middle</button><button data-al="b">Bottom</button></div><h3>Effects</h3>
 <div class="el-chips" id="layer-fx-presets" style="margin:4px 0 8px" aria-label="Quick layer style presets">
 <button type="button" data-lfx="float">Floating Card</button>
 <button type="button" data-lfx="sticker">Die-Cut Sticker</button>
@@ -1512,14 +1512,17 @@
 </dialog>
 <dialog id="new-canvas-dialog" class="studio-dialog" aria-label="New Design or Magic Resize">
 <h2>New Design &amp; Magic Resize</h2>
-<p class="note">Pick a Canva-ready size or enter custom dimensions.</p>
+<p class="note">Pick a preset or enter custom Height (H) x Width (W) dimensions in px, cm, inches, or mm.</p>
 <div class="size-presets" id="size-presets"></div>
 <div class="up-grid">
-<label>Width (px) <input type="number" id="nc-w" min="64" max="4096" value="1080"></label>
-<label>Height (px) <input type="number" id="nc-h" min="64" max="4096" value="1080"></label>
+<label>Unit <select id="nc-unit"><option value="px">Pixels (px)</option><option value="cm">Centimeters (cm)</option><option value="in">Inches (in)</option><option value="mm">Millimeters (mm)</option></select></label>
+<div class="bar" style="margin:0;align-items:center"><button type="button" id="nc-swap" style="flex:1" title="Swap Height (H) and Width (W)">Swap H / W</button></div>
+<label><span id="nc-h-lbl">Height (H) (px)</span> <input type="number" id="nc-h" min="0.1" max="8192" step="any" value="1080"></label>
+<label><span id="nc-w-lbl">Width (W) (px)</span> <input type="number" id="nc-w" min="0.1" max="8192" step="any" value="1080"></label>
 <label>Background <select id="nc-bg"><option value="solid">Solid colour</option><option value="gradient">Gradient</option><option value="transparent">Transparent</option></select></label>
 <label>Colours <span><input type="color" id="nc-c1" value="#ffffff"> <input type="color" id="nc-c2" value="#f3f1ec"></span></label>
 </div>
+<p class="note" id="nc-dim-info" style="margin:4px 0 8px">1080 (H) x 1080 (W) px</p>
 <div class="bar">
 <button id="nc-create" class="pri">Create blank design</button>
 <button id="nc-resize" disabled title="Resize the current canvas &amp; keep all layers">Magic Resize current</button>
@@ -1989,7 +1992,12 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v9.7.0
+<pre id="patch-notes-text" class="patch-notes-pre">v9.8.0
+- Upgraded New Blank Design dialog &amp; Homepage Quick Start with cm, inches, mm, and px units, H x W ordering (e.g. 6 (H) x 4 (W) in), Swap H / W button, and 1-click 6x4 in Photo preset right on the homepage and in New Design
+- Fixed Exact Size (cm / in) layer resizing: auto-fills current layer dimensions, works on 6x4 / A4 / custom docs (auto-detects 6x4 ratio &amp; lifts base photo if no layer selected), forces immediate canvas repaint, and adds an inline H x W quick resize bar directly inside Layers / Transform
+- Added 1-click cm / Inch Measuring Ruler Grid right on the bottom Stage HUD (cm Grid button) &amp; upgraded Canvas Rulers (Shift+R) to cm / in / px ticks so you can visually measure and resize items to exact cm or inches directly on the canvas
+
+v9.7.0
 - Dedicated Video Tab right in the top workspace bar: upload/drop MP4, WebM, or MOV clips inline, play &amp; scrub frame-by-frame (-1/+1 frame), open any frame in Totone Editor, add as a layer, save PNG, or extract a live Contact Sheet &amp; Mood Board
 - Optical Circular Fisheye Lens Studio in FX / Filters: true spherical 8mm Circular Fisheye, 180° Skate Dome, 15mm Full-Frame, Dome Orb, and Defish with bilinear optics, black/white/transparent barrel, radial chromatic aberration, and rim vignette
 - Fixed Color Picker &amp; Palette section (Color / Palette): samples the true visible canvas including layers, shows a live HEX/RGB/HSL Picked Color Inspector + floating hover loupe + labeled HEX swatches + Copy CSS + fixed Gradient Map Palette export
@@ -2871,15 +2879,16 @@ v1.0.0
 </div>
 <p class="note" id="ps-doc-active" style="margin:0 0 8px;font-weight:600;color:var(--ink)">Active Document: A4 (21.0 x 29.7 cm)</p>
 
-<h3>1. Resize Selected Layer to Exact Physical Size</h3>
+<h3>1. Resize Selected Layer to Exact Physical Size (H x W)</h3>
 <p class="note" id="ps-l-cur">No layer selected.</p>
 <div class="bar" style="align-items:center">
-<label style="margin:0;flex:1">Width <input type="number" id="ps-l-w" min="0.2" max="100" step="0.1" value="12" style="width:74px"></label>
-<label style="margin:0;flex:1">Height <input type="number" id="ps-l-h" min="0.2" max="100" step="0.1" value="12" style="width:74px"></label>
+<label style="margin:0;flex:1">Height (H) <input type="number" id="ps-l-h" min="0.1" max="200" step="0.1" value="10" style="width:74px"></label>
+<label style="margin:0;flex:1">Width (W) <input type="number" id="ps-l-w" min="0.1" max="200" step="0.1" value="10" style="width:74px"></label>
 <select id="ps-l-unit"><option value="cm" selected>cm</option><option value="in">in</option><option value="mm">mm</option></select>
 <label style="margin:0"><input type="checkbox" id="ps-l-lock" checked> Lock</label>
 <button type="button" id="ps-l-apply" class="pri">Apply Exact Size</button>
 </div>
+<p class="note" id="ps-status" role="status" style="margin:2px 0 6px;color:#38bdf8"></p>
 <div class="bar" id="ps-place-bar" style="margin-top:4px">
 <button type="button" data-plm="center">Center on Page</button>
 <button type="button" data-plm="margin-tl">Top-Left Margin</button>
@@ -2889,27 +2898,27 @@ v1.0.0
 
 <h3>2. NZ / ISO Metric, US Paper &amp; Presentation Sizes</h3>
 <div class="el-chips" id="ps-paper-chips" style="margin:4px 0 8px">
-<button type="button" data-pp="a4">A4 (21x29.7cm)</button>
-<button type="button" data-pp="a5">A5 (14.8x21cm)</button>
-<button type="button" data-pp="a3">A3 (29.7x42cm)</button>
+<button type="button" data-pp="p10x15">6x4 in (6H x 4W)</button>
+<button type="button" data-pp="a4">A4 (29.7H x 21W cm)</button>
+<button type="button" data-pp="a5">A5 (21H x 14.8W cm)</button>
+<button type="button" data-pp="a3">A3 (42H x 29.7W cm)</button>
 <button type="button" data-pp="a6">A6 Postcard</button>
 <button type="button" data-pp="b5">B5 Book</button>
 <button type="button" data-pp="dl">DL Flyer</button>
 <button type="button" data-pp="nzcard">NZ Card (9x5.5cm)</button>
-<button type="button" data-pp="letter">US Letter (8.5x11in)</button>
+<button type="button" data-pp="letter">US Letter (11H x 8.5W in)</button>
 <button type="button" data-pp="legal">US Legal</button>
 <button type="button" data-pp="tabloid">US Tabloid</button>
 <button type="button" data-pp="slide16x9">16:9 Slide</button>
 <button type="button" data-pp="slide4x3">4:3 Slide</button>
-<button type="button" data-pp="p10x15">10x15cm (4x6in)</button>
-<button type="button" data-pp="p13x18">13x18cm (5x7in)</button>
-<button type="button" data-pp="p20x25">20x25cm (8x10in)</button>
+<button type="button" data-pp="p13x18">7x5 in Photo</button>
+<button type="button" data-pp="p20x25">10x8 in Photo</button>
 <button type="button" data-pp="cd">12x12cm CD</button>
 <button type="button" data-pp="vinyl">12in Vinyl</button>
 </div>
 <div class="bar" style="align-items:center">
-<label style="margin:0;flex:1">W <input type="number" id="ps-d-w" min="1" max="120" step="0.1" value="21.0" style="width:66px"></label>
-<label style="margin:0;flex:1">H <input type="number" id="ps-d-h" min="1" max="120" step="0.1" value="29.7" style="width:66px"></label>
+<label style="margin:0;flex:1">H <input type="number" id="ps-d-h" min="1" max="150" step="0.1" value="29.7" style="width:66px"></label>
+<label style="margin:0;flex:1">W <input type="number" id="ps-d-w" min="1" max="150" step="0.1" value="21.0" style="width:66px"></label>
 <select id="ps-d-unit"><option value="cm" selected>cm</option><option value="in">in</option><option value="mm">mm</option></select>
 <select id="ps-d-orient"><option value="portrait" selected>Portrait</option><option value="landscape">Landscape</option></select>
 <select id="ps-d-dpi"><option value="300" selected>300 DPI</option><option value="150">150 DPI</option></select>
@@ -2920,7 +2929,8 @@ v1.0.0
 <button type="button" id="ps-d-setmeta" title="Tell Totone what physical size your current canvas represents without resampling pixels">Set Scale Only</button>
 </div>
 <div class="bar" style="align-items:center;margin-top:6px">
-<label style="margin:0"><input type="checkbox" id="ps-margins-on"> Show Print Margins</label>
+<label style="margin:0">Ruler Grid <select id="ps-grid-mode"><option value="off" selected>Off</option><option value="cm">cm Grid + Ruler</option><option value="in">Inch Grid + Ruler</option></select></label>
+<label style="margin:0"><input type="checkbox" id="ps-margins-on"> Print Margins</label>
 <label style="margin:0;flex:1">Margin <input type="range" id="ps-margin-cm" min="0.5" max="4" step="0.25" value="1.5"><output>1.5 cm</output></label>
 <div class="mb-swatches" id="ps-bg-swatches" style="margin:0">
 <button type="button" data-docbg="#ffffff" style="background:#ffffff" title="White"></button>
@@ -2960,13 +2970,13 @@ v1.0.0
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script defer src="js/core.js?v=97"></script>
-<script defer src="js/studio-canva.js"></script>
+<script defer src="js/studio-canva.js?v=98"></script>
 <script defer src="js/studio-ps.js?v=97"></script>
 <script defer src="js/studio-ux.js"></script>
 <script defer src="js/studio-lightroom.js"></script>
 <script defer src="js/studio-ai.js?v=932"></script>
 <script defer src="js/studio-pro.js"></script>
-<script defer src="js/studio-settings.js"></script>
+<script defer src="js/studio-settings.js?v=98"></script>
 <script defer src="js/studio-magic.js?v=97"></script>
 <script defer src="js/studio-power.js"></script>
 <script defer src="js/studio-overlays.js"></script>
@@ -2988,12 +2998,12 @@ v1.0.0
 <script defer src="js/studio-hf-open.js?v=932"></script>
 <script defer src="js/studio-toolkit.js?v=932"></script>
 <script defer src="js/studio-moodboard.js?v=89"></script>
-<script defer src="js/studio-rulers.js?v=86"></script>
+<script defer src="js/studio-rulers.js?v=98"></script>
 <script defer src="js/studio-gradmap-pro.js?v=94"></script>
 <script defer src="js/studio-contextmenu.js?v=932"></script>
 <script defer src="js/studio-media-batch.js?v=97"></script>
 <script defer src="js/studio-v9.js?v=97"></script>
-<script defer src="js/studio-printsize.js?v=96"></script>
+<script defer src="js/studio-printsize.js?v=98"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

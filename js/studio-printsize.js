@@ -19,7 +19,7 @@
   uscard:{name:'US Card (3.5 x 2 in)',wCm:8.89,hCm:5.08,twW:5040,twH:2880,pdf:[88.9,50.8]},
   slide16x9:{name:'16:9 Slide (33.9 x 19.1 cm)',wCm:33.87,hCm:19.05,twW:19200,twH:10800,pdf:[338.7,190.5]},
   slide4x3:{name:'4:3 Slide (25.4 x 19.1 cm)',wCm:25.4,hCm:19.05,twW:14400,twH:10800,pdf:[254,190.5]},
-  p10x15:{name:'10 x 15 cm (4 x 6 in)',wCm:10.16,hCm:15.24,twW:5760,twH:8640,pdf:[101.6,152.4]},
+  p10x15:{name:'6 x 4 in Photo (6 H x 4 W)',wCm:10.16,hCm:15.24,twW:5760,twH:8640,pdf:[101.6,152.4]},
   p13x18:{name:'13 x 18 cm (5 x 7 in)',wCm:12.7,hCm:17.78,twW:7200,twH:10080,pdf:[127,177.8]},
   p20x25:{name:'20 x 25 cm (8 x 10 in)',wCm:20.32,hCm:25.4,twW:11520,twH:14400,pdf:[203.2,254]},
   cd:{name:'12 x 12 cm CD / Album',wCm:12.0,hCm:12.0,twW:6803,twH:6803,pdf:[120,120]},
@@ -30,6 +30,7 @@
  window._totoneDocMeta=null;
  let showPrintMargins=false;
  let printMarginCm=1.5;
+ let physGridMode='off'; // 'off' | 'cm' | 'in'
 
  function getActiveDocMeta(){
   if(typeof W==='undefined'||typeof H==='undefined'||!W||!H){
@@ -42,6 +43,8 @@
    if(Math.abs(mr-ratio)<0.03)return window._totoneDocMeta;
   }
   // Smart aspect-ratio auto-detection (works at ANY pixel working size: 990px, 1240px, 1400px, 2480px!)
+  if(Math.abs(ratio-4/6)<0.015)return {id:'p10x15',name:'6 x 4 in Photo (6H x 4W)',wCm:10.16,hCm:15.24};
+  if(Math.abs(ratio-6/4)<0.015)return {id:'p10x15',name:'4 x 6 in Landscape',wCm:15.24,hCm:10.16};
   if(Math.abs(ratio-21/29.7)<0.015)return {id:'a4',name:'A4 Portrait',wCm:21.0,hCm:29.7};
   if(Math.abs(ratio-29.7/21)<0.015)return {id:'a4',name:'A4 Landscape',wCm:29.7,hCm:21.0};
   if(Math.abs(ratio-8.5/11)<0.015)return {id:'letter',name:'US Letter',wCm:21.59,hCm:27.94};
@@ -50,8 +53,9 @@
   if(Math.abs(ratio-1)<0.01)return {id:'cd',name:'Square (12 x 12 cm)',wCm:12.0,hCm:12.0};
   // Fallback: assume 21 cm width for portrait or 29.7 cm width for landscape
   const wCm=ratio>=1?29.7:21.0;
-  return {id:'custom',name:`Custom (${wCm.toFixed(1)} x ${(wCm/ratio).toFixed(1)} cm)`,wCm,hCm:+(wCm/ratio).toFixed(2)};
+  return {id:'custom',name:`Custom (${(wCm/ratio).toFixed(1)} H x ${wCm.toFixed(1)} W cm)`,wCm,hCm:+(wCm/ratio).toFixed(2)};
  }
+ window._totoneGetDocMeta=getActiveDocMeta;
 
  function toCm(val,unit){
   const v=parseFloat(val)||0;
@@ -65,21 +69,106 @@
   return cm;
  }
 
- // Live physical size badge formatter called by core.js drawHandles()!
+ // Live physical size badge formatter called by core.js drawHandles()! (H x W format)
  window._totoneFormatLayerSize=function(l){
   if(!l||!l.cv||typeof W==='undefined'||!W)return '';
   const dm=getActiveDocMeta();
   const pxPerCm=W/Math.max(0.1,dm.wCm);
   const wCm=(l.cv.width*(1-(l.cl||0)-(l.cr||0))*l.s)/pxPerCm;
   const hCm=(l.cv.height*(1-(l.ct||0)-(l.cb||0))*l.s)/pxPerCm;
-  return `${wCm.toFixed(1)} x ${hCm.toFixed(1)} cm (${(wCm/2.54).toFixed(2)} x ${(hCm/2.54).toFixed(2)} in)`;
+  return `${hCm.toFixed(1)} (H) x ${wCm.toFixed(1)} (W) cm (${(hCm/2.54).toFixed(2)} x ${(wCm/2.54).toFixed(2)} in)`;
  };
 
- // Live Print Margin & Safe Zone guide renderer called by core.js!
+ // Live Physical cm/in Measuring Ruler Grid + Print Margin Guides renderer called by core.js!
  window._totoneDrawDocGuides=function(ctx,k){
-  if(!showPrintMargins||typeof W==='undefined'||!W||!H)return;
+  if(typeof W==='undefined'||!W||!H)return;
   const dm=getActiveDocMeta();
   const pxPerCm=W/Math.max(0.1,dm.wCm);
+
+  if(physGridMode==='cm'||physGridMode==='in'){
+   const isIn=physGridMode==='in';
+   const unitLabel=isIn?'in':'cm';
+   const majorStepPx=isIn?pxPerCm*2.54:pxPerCm;
+   const minorDiv=isIn?4:2; // 0.25 in or 0.5 cm subdivisions
+   const minorStepPx=majorStepPx/minorDiv;
+   const totalU_W=isIn?dm.wCm/2.54:dm.wCm;
+   const totalU_H=isIn?dm.hCm/2.54:dm.hCm;
+   const rulerStrip=Math.max(18*k,16*k);
+   // Skip every other number if ruler ticks get crowded
+   const labelEvery=majorStepPx<22*k?2:1;
+
+   ctx.save();
+   // 1. Minor grid lines (0.5 cm / 0.25 in)
+   if(minorStepPx>=8*k){
+    ctx.strokeStyle='rgba(37,99,235,0.13)';
+    ctx.lineWidth=0.75*k;
+    ctx.beginPath();
+    for(let x=minorStepPx;x<W;x+=minorStepPx){ctx.moveTo(x,0);ctx.lineTo(x,H)}
+    for(let y=minorStepPx;y<H;y+=minorStepPx){ctx.moveTo(0,y);ctx.lineTo(W,y)}
+    ctx.stroke();
+   }
+   // 2. Major 1 cm / 1 in grid lines
+   ctx.strokeStyle='rgba(37,99,235,0.34)';
+   ctx.lineWidth=1.1*k;
+   ctx.beginPath();
+   for(let x=majorStepPx;x<W;x+=majorStepPx){ctx.moveTo(x,0);ctx.lineTo(x,H)}
+   for(let y=majorStepPx;y<H;y+=majorStepPx){ctx.moveTo(0,y);ctx.lineTo(W,y)}
+   ctx.stroke();
+
+   // 3. Crisp translucent ruler bars along top & left canvas edges
+   ctx.fillStyle='rgba(15,23,42,0.82)';
+   ctx.fillRect(0,0,W,rulerStrip);
+   ctx.fillRect(0,rulerStrip,rulerStrip,Math.max(0,H-rulerStrip));
+
+   ctx.strokeStyle='rgba(255,255,255,0.45)';
+   ctx.fillStyle='#f1f5f9';
+   ctx.font=`600 ${Math.round(10*k)}px ui-monospace,Consolas,monospace`;
+   ctx.textBaseline='top';
+   ctx.textAlign='left';
+   ctx.fillText(unitLabel,3*k,3*k);
+
+   // Top ruler ticks + numbers (Width)
+   const maxCols=Math.ceil(totalU_W);
+   for(let u=0;u<=maxCols;u++){
+    const x=u*majorStepPx;
+    if(x>W+1)break;
+    ctx.beginPath();ctx.moveTo(x,rulerStrip*0.42);ctx.lineTo(x,rulerStrip);ctx.stroke();
+    if(u>0&&u%labelEvery===0&&x>rulerStrip+4*k&&x<W-12*k){
+     ctx.fillText(String(u),x+3*k,3*k);
+    }
+    // Half tick
+    const hx=x+majorStepPx*0.5;
+    if(hx<W&&majorStepPx>=18*k){ctx.beginPath();ctx.moveTo(hx,rulerStrip*0.68);ctx.lineTo(hx,rulerStrip);ctx.stroke()}
+   }
+
+   // Left ruler ticks + numbers (Height)
+   const maxRows=Math.ceil(totalU_H);
+   for(let u=0;u<=maxRows;u++){
+    const y=u*majorStepPx;
+    if(y>H+1)break;
+    ctx.beginPath();ctx.moveTo(rulerStrip*0.42,y);ctx.lineTo(rulerStrip,y);ctx.stroke();
+    if(u>0&&u%labelEvery===0&&y>rulerStrip+4*k&&y<H-10*k){
+     ctx.save();
+     ctx.translate(2*k,y+3*k);
+     ctx.fillText(String(u),0,0);
+     ctx.restore();
+    }
+    const hy=y+majorStepPx*0.5;
+    if(hy<H&&majorStepPx>=18*k){ctx.beginPath();ctx.moveTo(rulerStrip*0.68,hy);ctx.lineTo(rulerStrip,hy);ctx.stroke()}
+   }
+
+   // Bottom-right physical canvas size badge
+   const badge=`${totalU_H.toFixed(1)} (H) x ${totalU_W.toFixed(1)} (W) ${unitLabel}  [1 ${unitLabel} grid]`;
+   ctx.font=`600 ${Math.round(11*k)}px system-ui,sans-serif`;
+   const bw=ctx.measureText(badge).width+14*k,bh=20*k;
+   ctx.fillStyle='rgba(15,23,42,0.86)';
+   ctx.fillRect(Math.max(rulerStrip+4*k,W-bw-8*k),Math.max(rulerStrip+4*k,H-bh-8*k),bw,bh);
+   ctx.fillStyle='#e2e8f0';ctx.textBaseline='middle';
+   ctx.fillText(badge,Math.max(rulerStrip+4*k,W-bw-8*k)+7*k,Math.max(rulerStrip+4*k,H-bh-8*k)+bh/2);
+   ctx.restore();
+  }
+
+  if(!showPrintMargins)return;
   const mPx=printMarginCm*pxPerCm;
   ctx.save();
   ctx.strokeStyle='rgba(37,99,235,0.55)';
@@ -87,8 +176,7 @@
   ctx.setLineDash([6*k,4*k]);
   ctx.strokeRect(mPx,mPx,Math.max(10,W-mPx*2),Math.max(10,H-mPx*2));
   ctx.setLineDash([]);
-  // Subtle corner label showing exact physical doc size
-  const txt=`${dm.name} (${dm.wCm.toFixed(1)} x ${dm.hCm.toFixed(1)} cm) - ${printMarginCm} cm margin`;
+  const txt=`${dm.name} (${dm.hCm.toFixed(1)} H x ${dm.wCm.toFixed(1)} W cm) - ${printMarginCm} cm margin`;
   ctx.font=`600 ${Math.round(11*k)}px system-ui,sans-serif`;
   const tw=ctx.measureText(txt).width+12*k,th=18*k;
   ctx.fillStyle='rgba(15,23,42,0.82)';ctx.fillRect(mPx,Math.max(2,mPx-th-4*k),tw,th);
@@ -145,52 +233,125 @@
  $('hud-zlock')?.addEventListener('click',()=>setZoomLock(!zoomLocked));
  $('hud-actual')?.addEventListener('click',applyRealWorldScale);
 
+ function setPhysGridMode(mode){
+  physGridMode=mode||'off';
+  const hudBtn=$('hud-cmgrid'),sel=$('ps-grid-mode');
+  if(sel)sel.value=physGridMode;
+  if(hudBtn){
+   const on=physGridMode!=='off';
+   hudBtn.classList.toggle('on',on);
+   hudBtn.setAttribute('aria-pressed',String(on));
+   hudBtn.textContent=physGridMode==='cm'?'cm Grid: ON':physGridMode==='in'?'in Grid: ON':'cm Grid';
+  }
+  if(typeof draw==='function')draw();
+  if(physGridMode==='cm')notify('1 cm measuring grid & ruler ON',1300);
+  else if(physGridMode==='in')notify('1 inch measuring grid & ruler ON',1300);
+  else notify('Physical ruler grid OFF',1100);
+ }
+ window._totoneSetPhysGrid=setPhysGridMode;
+ $('hud-cmgrid')?.addEventListener('click',()=>{
+  const next=physGridMode==='off'?'cm':physGridMode==='cm'?'in':'off';
+  setPhysGridMode(next);
+ });
+ $('ps-grid-mode')?.addEventListener('change',e=>setPhysGridMode(e.target.value));
+
  // ============================================================
  // 2. EXACT PHYSICAL LAYER RESIZE + 1-CLICK RATIO CROP + PLACEMENT
  // ============================================================
- function updateLayerPhysicalReadout(){
+ let lastEditedAxis='h';
+ function setPsStatus(msg){
+  const el=$('ps-status');if(el)el.textContent=msg||'';
+ }
+ function ensureTargetLayer(){
+  if(typeof active!=='undefined'&&active&&active.cv)return active;
+  if(typeof layers!=='undefined'&&layers.length){
+   active=layers[layers.length-1];
+   return active;
+  }
+  if(typeof base!=='undefined'&&base&&W&&H){
+   if(typeof pushU==='function'&&typeof mkSnap==='function')pushU(mkSnap('all'));
+   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+   const d=new ImageData(new Uint8ClampedArray(base.data),W,H);
+   cv.getContext('2d').putImageData(d,0,0);
+   const l={name:'Photo Layer',cv,d,o:null,lk:false,sh:null,ol:null,x:W/2,y:H/2,s:1,r:0,op:1,bm:'source-over',fl:false,vis:true,cl:0,ct:0,cr:0,cb:0};
+   layers.push(l);active=l;
+   // Fill background crisp white when lifting base photo for resizing
+   const bgCv=document.createElement('canvas');bgCv.width=W;bgCv.height=H;
+   const bgG=bgCv.getContext('2d');bgG.fillStyle='#ffffff';bgG.fillRect(0,0,W,H);
+   base=bgG.getImageData(0,0,W,H);
+   return active;
+  }
+  return null;
+ }
+
+ function updateLayerPhysicalReadout(fillInputs=false){
   const dm=getActiveDocMeta();
   const dInfo=$('ps-doc-active');
-  if(dInfo)dInfo.textContent=`Active Document: ${dm.name} (${dm.wCm.toFixed(1)} x ${dm.hCm.toFixed(1)} cm / ${(dm.wCm/2.54).toFixed(2)} x ${(dm.hCm/2.54).toFixed(2)} in)`;
-  const el=$('ps-l-cur');if(!el)return;
-  if(typeof active==='undefined'||!active||!active.cv||!W){el.textContent='No layer selected. Add an image layer to resize it in cm or inches.';return}
+  if(dInfo)dInfo.textContent=`Active Document: ${dm.name} (${dm.hCm.toFixed(1)} H x ${dm.wCm.toFixed(1)} W cm / ${(dm.hCm/2.54).toFixed(2)} H x ${(dm.wCm/2.54).toFixed(2)} W in)`;
+  const el=$('ps-l-cur');
+  const tgt=(typeof active!=='undefined'&&active&&active.cv)?active:(typeof layers!=='undefined'&&layers.length?layers[layers.length-1]:null);
+  if(!tgt||!W){
+   if(el)el.textContent='Open a photo or add an image layer to resize it in cm or inches.';
+   return;
+  }
   const pxPerDocCm=W/Math.max(0.1,dm.wCm);
-  const cw=(active.cv.width*(1-(active.cl||0)-(active.cr||0))*active.s)/pxPerDocCm;
-  const ch=(active.cv.height*(1-(active.ct||0)-(active.cb||0))*active.s)/pxPerDocCm;
-  el.textContent=`Selected layer: ${cw.toFixed(2)} x ${ch.toFixed(2)} cm (${(cw/2.54).toFixed(2)} x ${(ch/2.54).toFixed(2)} in) on ${dm.name}`;
+  const cw=(tgt.cv.width*(1-(tgt.cl||0)-(tgt.cr||0))*tgt.s)/pxPerDocCm;
+  const ch=(tgt.cv.height*(1-(tgt.ct||0)-(tgt.cb||0))*tgt.s)/pxPerDocCm;
+  if(el)el.textContent=`Selected layer: ${ch.toFixed(2)} (H) x ${cw.toFixed(2)} (W) cm (${(ch/2.54).toFixed(2)} H x ${(cw/2.54).toFixed(2)} W in)`;
+  if(fillInputs){
+   const u=$('ps-l-unit')?.value||'cm';
+   if($('ps-l-h'))$('ps-l-h').value=fromCm(ch,u).toFixed(2);
+   if($('ps-l-w'))$('ps-l-w').value=fromCm(cw,u).toFixed(2);
+  }
+  // Keep inline Layers -> Transform exact size bar synced too
+  const iu=$('lsz-unit')?.value||'cm';
+  if($('lsz-h')&&document.activeElement!==$('lsz-h'))$('lsz-h').value=fromCm(ch,iu).toFixed(1);
+  if($('lsz-w')&&document.activeElement!==$('lsz-w'))$('lsz-w').value=fromCm(cw,iu).toFixed(1);
+ }
+
+ function resizeLayerToExact(rawH,rawW,unit,lock,closeDialog=false){
+  const tgt=ensureTargetLayer();
+  if(!tgt||!tgt.cv||!W){setPsStatus('Open or create a document first.');notify('Open or create a document first');return}
+  const dm=getActiveDocMeta();
+  let thCm=toCm(rawH,unit),twCm=toCm(rawW,unit);
+  if(thCm<=0&&twCm<=0){setPsStatus('Enter a valid height or width.');return}
+  const pxPerDocCm=W/Math.max(0.1,dm.wCm);
+  const visW=Math.max(1,tgt.cv.width*(1-(tgt.cl||0)-(tgt.cr||0)));
+  const visH=Math.max(1,tgt.cv.height*(1-(tgt.ct||0)-(tgt.cb||0)));
+  if(lock){
+   if(lastEditedAxis==='h'&&thCm>0){twCm=thCm*(visW/visH)}
+   else if(twCm>0){thCm=twCm*(visH/visW)}
+   else if(thCm>0){twCm=thCm*(visW/visH)}
+  }
+  const targetPxW=Math.max(4,twCm*pxPerDocCm);
+  const targetPxH=Math.max(4,thCm*pxPerDocCm);
+  if(typeof pushU==='function'&&typeof mkSnap==='function')pushU(mkSnap('p'));
+  if(lock){
+   const scH=targetPxH/visH,scW=targetPxW/visW;
+   tgt.s=Math.max(0.01,lastEditedAxis==='h'?scH:scW);
+  }else{
+   const nw=Math.max(4,Math.round(targetPxW)),nh=Math.max(4,Math.round(targetPxH));
+   const sx=Math.round((tgt.cl||0)*tgt.cv.width),sy=Math.round((tgt.ct||0)*tgt.cv.height);
+   const ncv=document.createElement('canvas');ncv.width=nw;ncv.height=nh;
+   ncv.getContext('2d').drawImage(tgt.cv,sx,sy,Math.round(visW),Math.round(visH),0,0,nw,nh);
+   tgt.cv=ncv;tgt.d=ncv.getContext('2d').getImageData(0,0,nw,nh);
+   tgt.cl=0;tgt.cr=0;tgt.ct=0;tgt.cb=0;
+   tgt.o=null;tgt.sil=null;tgt.gc=null;tgt.tnc=null;tgt.s=1;
+  }
+  if($('bs'))$('bs').value=Math.max(3,Math.min(400,Math.round(tgt.s*100)));
+  if(typeof refreshLayers==='function')refreshLayers();
+  if(typeof draw==='function')draw();
+  updateLayerPhysicalReadout(true);
+  const msg=`Resized layer to ${thCm.toFixed(1)} (H) x ${twCm.toFixed(1)} (W) cm (${(thCm/2.54).toFixed(2)} x ${(twCm/2.54).toFixed(2)} in)`;
+  setPsStatus(msg);
+  if(closeDialog&&dlg?.open)dlg.close();
+  notify(msg,1800);
  }
 
  function resizeActiveLayerPhysical(){
-  if(typeof active==='undefined'||!active||!active.cv){notify('Select a layer on your document first');return}
-  const dm=getActiveDocMeta();
   const unit=$('ps-l-unit')?.value||'cm';
-  const twCm=toCm($('ps-l-w')?.value,unit);
-  const thCm=toCm($('ps-l-h')?.value,unit);
   const lock=$('ps-l-lock')?.checked!==false;
-  if(twCm<=0&&thCm<=0){notify('Enter a valid width or height');return}
-  // Exact pixel-per-cm on the current working canvas!
-  const pxPerDocCm=W/Math.max(0.1,dm.wCm);
-  const targetPxW=twCm*pxPerDocCm;
-  const targetPxH=thCm*pxPerDocCm;
-  if(typeof pushU==='function'&&typeof mkSnap==='function')pushU(mkSnap('p'));
-  const visW=active.cv.width*(1-(active.cl||0)-(active.cr||0));
-  const visH=active.cv.height*(1-(active.ct||0)-(active.cb||0));
-  if(lock){
-   active.s=Math.max(0.01,targetPxW/Math.max(1,visW));
-  }else{
-   // Crop-aware exact non-uniform resize
-   const nw=Math.max(4,Math.round(targetPxW)),nh=Math.max(4,Math.round(targetPxH));
-   const sx=Math.round((active.cl||0)*active.cv.width),sy=Math.round((active.ct||0)*active.cv.height);
-   const ncv=document.createElement('canvas');ncv.width=nw;ncv.height=nh;
-   ncv.getContext('2d').drawImage(active.cv,sx,sy,Math.round(visW),Math.round(visH),0,0,nw,nh);
-   active.cv=ncv;active.d=ncv.getContext('2d').getImageData(0,0,nw,nh);
-   active.cl=0;active.cr=0;active.ct=0;active.cb=0;
-   active.o=null;active.sil=null;active.gc=null;active.tnc=null;active.s=1;
-  }
-  if(typeof refreshLayers==='function')refreshLayers();
-  if(typeof draw==='function')draw(true);
-  updateLayerPhysicalReadout();
-  notify(`Layer resized to exact ${twCm.toFixed(1)} x ${thCm.toFixed(1)} cm on ${dm.name}`);
+  resizeLayerToExact($('ps-l-h')?.value,$('ps-l-w')?.value,unit,lock,true);
  }
 
  // 1-Click Layer Aspect-Ratio Crop (1:1, 4:5, 3:2, 16:9, A4, Reset)
@@ -541,7 +702,8 @@
  const dlg=$('printsize-dialog');
  function openPrintStudio(){
   if(!dlg)return;
-  updateLayerPhysicalReadout();
+  setPsStatus('');
+  updateLayerPhysicalReadout(true);
   updateCalUI();
   if(!dlg.open)dlg.showModal();
  }
@@ -550,14 +712,39 @@
  $('ps-close')?.addEventListener('click',()=>dlg?.close());
  $('ps-open-btn')?.addEventListener('click',openPrintStudio);
  $('ps-l-apply')?.addEventListener('click',resizeActiveLayerPhysical);
+ $('ps-l-unit')?.addEventListener('change',()=>updateLayerPhysicalReadout(true));
+
+ // Inline Quick Exact Size (Layers -> Transform sidebar)
+ $('lsz-h')?.addEventListener('input',()=>{
+  lastEditedAxis='h';
+  if(typeof active!=='undefined'&&active?.cv){
+   const visW=active.cv.width*(1-(active.cl||0)-(active.cr||0)),visH=active.cv.height*(1-(active.ct||0)-(active.cb||0));
+   const v=parseFloat($('lsz-h').value)||0;if($('lsz-w'))$('lsz-w').value=(v*(visW/Math.max(1,visH))).toFixed(1);
+  }
+ });
+ $('lsz-w')?.addEventListener('input',()=>{
+  lastEditedAxis='w';
+  if(typeof active!=='undefined'&&active?.cv){
+   const visW=active.cv.width*(1-(active.cl||0)-(active.cr||0)),visH=active.cv.height*(1-(active.ct||0)-(active.cb||0));
+   const v=parseFloat($('lsz-w').value)||0;if($('lsz-h'))$('lsz-h').value=(v*(visH/Math.max(1,visW))).toFixed(1);
+  }
+ });
+ $('lsz-unit')?.addEventListener('change',()=>updateLayerPhysicalReadout(false));
+ $('lsz-apply')?.addEventListener('click',()=>{
+  resizeLayerToExact($('lsz-h')?.value,$('lsz-w')?.value,$('lsz-unit')?.value||'cm',true,false);
+ });
+ $('llist')?.addEventListener('click',()=>setTimeout(()=>updateLayerPhysicalReadout(false),30));
+ $('c')?.addEventListener('pointerup',()=>setTimeout(()=>updateLayerPhysicalReadout(false),40));
 
  $('ps-l-w')?.addEventListener('input',()=>{
+  lastEditedAxis='w';
   if($('ps-l-lock')?.checked&&typeof active!=='undefined'&&active?.cv){
    const visW=active.cv.width*(1-(active.cl||0)-(active.cr||0)),visH=active.cv.height*(1-(active.ct||0)-(active.cb||0));
    const v=parseFloat($('ps-l-w').value)||0;if($('ps-l-h'))$('ps-l-h').value=(v*(visH/Math.max(1,visW))).toFixed(2);
   }
  });
  $('ps-l-h')?.addEventListener('input',()=>{
+  lastEditedAxis='h';
   if($('ps-l-lock')?.checked&&typeof active!=='undefined'&&active?.cv){
    const visW=active.cv.width*(1-(active.cl||0)-(active.cr||0)),visH=active.cv.height*(1-(active.ct||0)-(active.cb||0));
    const v=parseFloat($('ps-l-h').value)||0;if($('ps-l-w'))$('ps-l-w').value=(v*(visW/Math.max(1,visH))).toFixed(2);
