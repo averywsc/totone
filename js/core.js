@@ -774,7 +774,18 @@ function drawHandles(){const l=active,k=KK(),[hw,hh]=EXT(l),hs=7.5*k,pts=cropMod
     ctx.fillStyle='#f8fafc';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lbl,0,by+th/2);
    }
   }
-  ctx.restore();for(const g of guides){ctx.beginPath();if(g.x!==undefined){ctx.moveTo(g.x,0);ctx.lineTo(g.x,H)}else{ctx.moveTo(0,g.y);ctx.lineTo(W,g.y)}ctx.strokeStyle='#2563eb';ctx.lineWidth=1.4*k;ctx.stroke()}
+  ctx.restore();
+  for(const g of guides){
+   ctx.save();
+   ctx.beginPath();
+   if(g.x!==undefined){ctx.moveTo(g.x,0);ctx.lineTo(g.x,H)}
+   else{ctx.moveTo(0,g.y);ctx.lineTo(W,g.y)}
+   ctx.strokeStyle=g.kind==='layer'?'#f43f5e':'#2563eb';
+   ctx.lineWidth=1.5*k;
+   if(g.kind==='layer')ctx.setLineDash([5*k,3*k]);
+   ctx.stroke();
+   ctx.restore();
+  }
 }
 function layerHit(l,p){const k=KK(),[u,v]=LOC(l,p),[hw,hh]=EXT(l),t=cropMode?24*k:18*k,Hs=cropMode?{l:[-hw,0],r:[hw,0],t:[0,-hh],b:[0,hh],ctl:[-hw,-hh],ctr:[hw,-hh],cbl:[-hw,hh],cbr:[hw,hh]}:{tl:[-hw,-hh],tr:[hw,-hh],bl:[-hw,hh],br:[hw,hh],rot:[0,-hh-30*k]};
   for(const n in Hs)if(hyp(u-Hs[n][0],v-Hs[n][1])<t)return n;return Math.abs(u)<=hw&&Math.abs(v)<=hh?'body':null}
@@ -805,6 +816,22 @@ window.addEventListener('keydown',e=>{
   if(cropMode&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();setLayerCropMode(false)}
 });
 $('brush-exit-btn')?.addEventListener('click',()=>{if(cropMode)setLayerCropMode(false)});
+function layerBounds(l){
+  const[hw,hh]=EXT(l),co=Math.abs(Math.cos(l.r)),si=Math.abs(Math.sin(l.r));
+  const ex=hw*co+hh*si,ey=hw*si+hh*co;
+  return{l:l.x-ex,cx:l.x,r:l.x+ex,t:l.y-ey,cy:l.y,b:l.y+ey,ex,ey};
+}
+function collectSnapTargets(skipLayer){
+  const tx=[{v:0,k:'canvas'},{v:W/2,k:'canvas'},{v:W,k:'canvas'}];
+  const ty=[{v:0,k:'canvas'},{v:H/2,k:'canvas'},{v:H,k:'canvas'}];
+  for(const o of layers){
+    if(o===skipLayer||!o.vis)continue;
+    const b=layerBounds(o);
+    tx.push({v:b.l,k:'layer'},{v:b.cx,k:'layer'},{v:b.r,k:'layer'});
+    ty.push({v:b.t,k:'layer'},{v:b.cy,k:'layer'},{v:b.b,k:'layer'});
+  }
+  return{tx,ty};
+}
 function layerDown(e,p){
   if(pickKey&&active){const q=layerPix(active,p);if(q)$('tk').value=hex(q[0],q[1],q[2]);pickKey=false;$('tkp').classList.remove('on');return}
   let h=active&&active.vis?layerHit(active,p):null;
@@ -814,17 +841,77 @@ function layerDown(e,p){
   }
   if(!h){active=null;refreshLayers();draw();return}
   if(active.lk){refreshLayers();draw();return}
-  ls={h,started:false};down=true;last=p;c.setPointerCapture(e.pointerId);refreshLayers();draw()}
+  const l=active,c0=Math.cos(l.r),s0=Math.sin(l.r),[hw,hh]=EXT(l);
+  let anchorX=l.x,anchorY=l.y,sx=1,sy=1;
+  if(h.length===2){
+    sx=h[1]==='r'?1:-1;sy=h[0]==='b'?1:-1;
+    // Pin the opposite corner in world coordinates so corner-resizing never shifts aligned edges!
+    const axLocal=-sx*hw,ayLocal=-sy*hh;
+    anchorX=l.x+c0*axLocal-s0*ayLocal;
+    anchorY=l.y+s0*axLocal+c0*ayLocal;
+  }
+  ls={h,started:false,ox:l.x,oy:l.y,os:l.s,px0:p[0],py0:p[1],anchorX,anchorY,sx,sy};
+  down=true;last=p;c.setPointerCapture(e.pointerId);refreshLayers();draw()}
 function layerMove(e,p){const l=active;if(!l||!ls)return;if(!ls.started){
     if(hyp(p[0]-last[0],p[1]-last[1])<KK()*2)return;
     pushU(mkSnap('p'));ls.started=true;
   }
   const h=ls.h,iw=l.cv.width,ih=l.cv.height;
-  if(h==='body'){l.x+=p[0]-last[0];l.y+=p[1]-last[1];guides=[];
-    if(!e.altKey){const k=KK()*3,[hw,hh]=EXT(l),ax=Math.abs(Math.sin(l.r))<.01,sx=(v,g)=>{if(Math.abs(v-g)<k){guides.push({x:g});return g-v}return 0},sy=(v,g)=>{if(Math.abs(v-g)<k){guides.push({y:g});return g-v}return 0};
-      let dx=sx(l.x,W/2);if(!dx&&ax)dx=sx(l.x-hw,0)||sx(l.x+hw,W);let dy=sy(l.y,H/2);if(!dy&&ax)dy=sy(l.y-hh,0)||sy(l.y+hh,H);l.x+=dx;l.y+=dy}}
+  guides=[];
+  if(h==='body'){
+    let nx=ls.ox+(p[0]-ls.px0),ny=ls.oy+(p[1]-ls.py0);
+    if(!e.altKey){
+      const tol=KK()*9,b=layerBounds(l),{tx,ty}=collectSnapTargets(l);
+      let bestDx=0,bestXd=tol+1,bestXg=null;
+      for(const pt of [nx-b.ex,nx,nx+b.ex]){
+        for(const t of tx){const d=Math.abs(pt-t.v);if(d<bestXd){bestXd=d;bestDx=t.v-pt;bestXg={x:t.v,kind:t.k}}}
+      }
+      if(bestXg){nx+=bestDx;guides.push(bestXg)}
+      let bestDy=0,bestYd=tol+1,bestYg=null;
+      for(const pt of [ny-b.ey,ny,ny+b.ey]){
+        for(const t of ty){const d=Math.abs(pt-t.v);if(d<bestYd){bestYd=d;bestDy=t.v-pt;bestYg={y:t.v,kind:t.k}}}
+      }
+      if(bestYg){ny+=bestDy;guides.push(bestYg)}
+    }
+    l.x=nx;l.y=ny;
+  }
   else if(h==='rot'){let r=Math.atan2(p[1]-l.y,p[0]-l.x)+Math.PI/2;if(e.shiftKey)r=Math.round(r/(Math.PI/12))*Math.PI/12;l.r=r}
-  else if(h.length===2){const hd=hyp(iw*(1-l.cl-l.cr),ih*(1-l.ct-l.cb))/2;l.s=Math.max(.02,hyp(p[0]-l.x,p[1]-l.y)/hd)}
+  else if(h.length===2){
+    const visW=Math.max(1,iw*(1-l.cl-l.cr)),visH=Math.max(1,ih*(1-l.ct-l.cb));
+    if(e.altKey){
+      // Hold Alt to scale symmetrically from center (Photoshop/Figma behavior)
+      const hd=hyp(visW,visH)/2;
+      l.x=ls.ox;l.y=ls.oy;
+      l.s=Math.max(.02,hyp(p[0]-ls.ox,p[1]-ls.oy)/hd);
+    }else{
+      // Default: anchor the opposite corner so dragging any corner scales cleanly into/out of that corner!
+      const c0=Math.cos(l.r),s0=Math.sin(l.r),{anchorX,anchorY,sx,sy}=ls;
+      const dx=p[0]-anchorX,dy=p[1]-anchorY;
+      const locX=dx*c0+dy*s0,locY=-dx*s0+dy*c0;
+      const diagLen2=visW*visW+visH*visH;
+      let newS=Math.max(.02,(locX*(sx*visW)+locY*(sy*visH))/Math.max(1,diagLen2));
+      // Magnetic corner-resize snapping to canvas & other layer edges when unrotated!
+      if(Math.abs(Math.sin(l.r))<.01){
+        const tol=KK()*8,{tx,ty}=collectSnapTargets(l);
+        const dragX=anchorX+sx*visW*newS,dragY=anchorY+sy*visH*newS;
+        let bestD=tol+1,snapS=null,snapG=null;
+        for(const t of tx){
+          const d=Math.abs(dragX-t.v);
+          if(d<bestD&&sx*(t.v-anchorX)>4){bestD=d;snapS=Math.abs(t.v-anchorX)/visW;snapG={x:t.v,kind:t.k}}
+        }
+        for(const t of ty){
+          const d=Math.abs(dragY-t.v);
+          if(d<bestD&&sy*(t.v-anchorY)>4){bestD=d;snapS=Math.abs(t.v-anchorY)/visH;snapG={y:t.v,kind:t.k}}
+        }
+        if(snapS!==null&&snapS>=.02){newS=snapS;guides.push(snapG)}
+      }
+      l.s=newS;
+      const nhw=visW*l.s/2,nhh=visH*l.s/2;
+      l.x=anchorX+c0*(sx*nhw)-s0*(sy*nhh);
+      l.y=anchorY+s0*(sx*nhw)+c0*(sy*nhh);
+    }
+    if($('bs'))$('bs').value=Math.max(3,Math.min(400,Math.round(l.s*100)));
+  }
   else if(h.length===3&&h[0]==='c'){
     // Corner crop handles (ctl, ctr, cbl, cbr) crop both horizontal and vertical edges together
     const[u,v]=LOC(l,p),[hw,hh]=EXT(l),c0=Math.cos(l.r),s0=Math.sin(l.r);

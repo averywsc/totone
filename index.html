@@ -1992,7 +1992,11 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v9.8.0
+<pre id="patch-notes-text" class="patch-notes-pre">v9.9.0
+- Opposite-Corner Anchored Layer Resizing: dragging any corner handle now pins the opposite corner in place (scaling cleanly into/out of that corner without shifting aligned edges; hold Alt to scale from center)
+- Upgraded Magnetic Layer-to-Layer Snapping: dragging or corner-resizing layers now snaps edges (left/right/top/bottom) and centers cleanly to other layers (magenta guide lines) and canvas edges/center (blue guide lines) with zero drift; hold Alt anytime to bypass snap
+
+v9.8.0
 - Upgraded New Blank Design dialog &amp; Homepage Quick Start with cm, inches, mm, and px units, H x W ordering (e.g. 6 (H) x 4 (W) in), Swap H / W button, and 1-click 6x4 in Photo preset right on the homepage and in New Design
 - Fixed Exact Size (cm / in) layer resizing: auto-fills current layer dimensions, works on 6x4 / A4 / custom docs (auto-detects 6x4 ratio &amp; lifts base photo if no layer selected), forces immediate canvas repaint, and adds an inline H x W quick resize bar directly inside Layers / Transform
 - Added 1-click cm / Inch Measuring Ruler Grid right on the bottom Stage HUD (cm Grid button) &amp; upgraded Canvas Rulers (Shift+R) to cm / in / px ticks so you can visually measure and resize items to exact cm or inches directly on the canvas
@@ -2969,7 +2973,7 @@ v1.0.0
 <p class="note" style="margin:6px 0 0">Up/Down to navigate, Enter to run, Esc to close</p>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script defer src="js/core.js?v=97"></script>
+<script defer src="js/core.js?v=99"></script>
 <script defer src="js/studio-canva.js?v=98"></script>
 <script defer src="js/studio-ps.js?v=97"></script>
 <script defer src="js/studio-ux.js"></script>
@@ -2985,7 +2989,7 @@ v1.0.0
 <script defer src="js/studio-cutout-pro.js"></script>
 <script defer src="js/studio-sessions.js?v=85"></script>
 <script defer src="js/studio-pages.js?v=87"></script>
-<script defer src="js/studio-ultimate.js?v=94"></script>
+<script defer src="js/studio-ultimate.js?v=99"></script>
 <script defer src="js/studio-nextgen.js?v=941"></script>
 <script defer src="js/studio-wave6.js"></script>
 <script defer src="js/studio-wave7.js"></script>

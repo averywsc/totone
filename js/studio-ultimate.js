@@ -200,49 +200,8 @@ openFontDB().then(db=>{
  req.onsuccess=()=>{(req.result||[]).forEach(r=>registerCustomFont(r.name,r.buf,false).catch(()=>{}))};
 }).catch(()=>{});
 
-/* ========== 4. Figma-Style Live Smart Alignment Snap Guides ========== */
-let smartSnapX=null,smartSnapY=null,snapDragging=false;
-const guideCv=$('stage-guides');
-
-function drawSmartSnapLines(){
- if(!snapDragging||(smartSnapX===null&&smartSnapY===null)||!guideCv||!base)return;
- const cr=c.getBoundingClientRect();if(!cr.width)return;
- const dpr=Math.min(2,devicePixelRatio||1);
- guideCv.style.display='block';
- guideCv.style.left=cr.left+'px';guideCv.style.top=cr.top+'px';
- guideCv.style.width=cr.width+'px';guideCv.style.height=cr.height+'px';
- const pw=Math.max(1,Math.round(cr.width*dpr)),ph=Math.max(1,Math.round(cr.height*dpr));
- if(guideCv.width!==pw)guideCv.width=pw;if(guideCv.height!==ph)guideCv.height=ph;
- const g=guideCv.getContext('2d');
- g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,cr.width,cr.height);
- g.strokeStyle='#f43f5e';g.lineWidth=1.5;g.setLineDash([4,3]);
- if(smartSnapX!==null){
-  const vx=smartSnapX*(cr.width/W);
-  g.beginPath();g.moveTo(vx,0);g.lineTo(vx,cr.height);g.stroke();
- }
- if(smartSnapY!==null){
-  const vy=smartSnapY*(cr.height/H);
-  g.beginPath();g.moveTo(0,vy);g.lineTo(cr.width,vy);g.stroke();
- }
- g.setLineDash([]);
-}
-
-c.addEventListener('pointerdown',()=>{if(active&&!active.lk&&['layers','design','text'].includes(tab))snapDragging=true});
-c.addEventListener('pointermove',e=>{
- if(!snapDragging||!active||e.altKey||!base)return;
- const tol=Math.max(2.5,Math.min(5,Math.round(Math.min(W,H)*0.0035)));
- smartSnapX=null;smartSnapY=null;
- const targetsX=[W/2],targetsY=[H/2];
- layers.forEach(l=>{if(l!==active&&l.vis){targetsX.push(l.x);targetsY.push(l.y)}});
- for(const tx of targetsX)if(Math.abs(active.x-tx)<tol){active.x=tx;smartSnapX=tx;break}
- for(const ty of targetsY)if(Math.abs(active.y-ty)<tol){active.y=ty;smartSnapY=ty;break}
- if(smartSnapX!==null||smartSnapY!==null)requestAnimationFrame(drawSmartSnapLines);
-});
-window.addEventListener('pointerup',()=>{
- if(!snapDragging)return;
- snapDragging=false;smartSnapX=null;smartSnapY=null;
- if(guideCv&&$('grid-toggle')?.getAttribute('aria-pressed')!=='true'&&window.totoneSettings?.safezone==='off')guideCv.style.display='none';
-});
+/* ========== 4. Smart Alignment Snap Guides (Unified natively in core.js v9.9.0) ========== */
+// Native edge-to-edge + center + corner-resize snapping is now handled directly inside core.js layerMove().
 
 /* ========== 5. Multi-Page Slideshow / Reels Video Exporter (.webm / .mp4) ========== */
 let lastVideoUrl='';
