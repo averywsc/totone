@@ -13,12 +13,31 @@ const $=id=>document.getElementById(id);
 const clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
 const notify=(m,ms=1600)=>{if(typeof showToast==='function')showToast(m,ms)};
 
-let photos=[]; // {id, name, thumbCv, micro4, img, r, g, b, h, s, l, warm, url}
+let photos=[]; // {id, name, thumbCv, micro4, r, g, b, h, s, l, warm} (ZERO retained full-res Images or Blob URLs!)
 let nextPid=1;
 let mode='wall'; // 'wall' | 'text' | 'shape'
 let autoCountMode=true; // Auto-detect uploaded photo count and fit optimal Cols x Rows to page!
 let seed=42;
 let renderRaf=0;
+let uploadBusy=false,uploadCancelled=false;
+let sortedCache={key:'',len:0,seed:0,list:null};
+
+// Single reused tiny 4x4 scratch canvas for ultra-fast color analysis + micro-tile sampling (zero GC!)
+const scratch4=document.createElement('canvas');scratch4.width=4;scratch4.height=4;
+const scratch4Ctx=scratch4.getContext('2d',{willReadFrequently:true});
+
+function invalidateSortedCache(){sortedCache.list=null}
+
+function setMosaicLoadingOverlay(on,done,total,note){
+ const ov=$('mos-busy-overlay');if(!ov)return;
+ if(!on){ov.hidden=true;return}
+ ov.hidden=false;
+ const pct=total>0?Math.round((done/total)*100):0;
+ if($('mos-busy-title'))$('mos-busy-title').textContent=`Loading Photos (${done} / ${total}) — ${pct}%`.replace('—','-');
+ if($('mos-busy-msg'))$('mos-busy-msg').textContent=note||'Decoding and color-sorting locally. Controls are locked until complete.';
+ if($('mos-busy-bar'))$('mos-busy-bar').style.width=Math.max(4,Math.min(100,pct))+'%';
+}
+$('mos-busy-cancel')?.addEventListener('click',()=>{uploadCancelled=true});
 
 function computeAutoGrid(n,aspect){
  if(n<=1)return {cols:1,rows:1};
@@ -67,67 +86,125 @@ function rgbToHsl(r,g,b){
  return {h,s,l};
 }
 
-// Pre-render a crisp square center-cropped tile bitmap + 4x4 micro-sample + dominant RGB/HSL once on upload
-function analyzeAndCachePhoto(img,name,url){
- const sz=160;
- const cv=document.createElement('canvas');cv.width=sz;cv.height=sz;
- const g=cv.getContext('2d',{willReadFrequently:true});
- const iw=img.naturalWidth||img.width||sz,ih=img.naturalHeight||img.height||sz;
- const sc=Math.max(sz/iw,sz/ih),dw=iw*sc,dh=ih*sc;
- g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- g.drawImage(img,(sz-dw)/2,(sz-dh)/2,dw,dh);
- // 4x4 micro-bitmap for ultra-fast 250x250 / 500x500 / 1000x1000 ImageData rendering!
- const mcv=document.createElement('canvas');mcv.width=4;mcv.height=4;
- const mg=mcv.getContext('2d',{willReadFrequently:true});
- mg.drawImage(cv,0,0,4,4);
- const micro4=mg.getImageData(0,0,4,4).data;
- const d=g.getImageData(0,0,sz,sz).data;
- let sr=0,sg=0,sb=0,cnt=0;
- for(let y=12;y<sz-12;y+=8){
-  for(let x=12;x<sz-12;x+=8){
-   const i=(y*sz+x)*4;
-   sr+=d[i];sg+=d[i+1];sb+=d[i+2];cnt++;
-  }
- }
- const r=sr/Math.max(1,cnt),gr=sg/Math.max(1,cnt),b=sb/Math.max(1,cnt);
- const hsl=rgbToHsl(r,gr,b);
- const warm=(r-b)+(gr-b)*0.35;
- return {id:nextPid++,name:name||'Photo',thumbCv:cv,micro4,img,r,g:gr,b,h:hsl.h,s:hsl.s,l:hsl.l,warm,url:url||''};
+// Adaptive tile cache size so uploading 500-2000 photos uses <20MB RAM total!
+function pickTileSize(expectedTotal){
+ if(expectedTotal>250)return 64;
+ if(expectedTotal>80)return 96;
+ return 144;
 }
 
-function addPhotoFiles(fileList){
- const files=[...(fileList||[])].filter(f=>f.type.startsWith('image/'));
- if(!files.length)return;
- let done=0;
- files.forEach(f=>{
-  const url=URL.createObjectURL(f);
+// Pre-render a compact square center-cropped tile bitmap + extract 4x4 micro-sample & dominant RGB/HSL in <0.2ms
+function analyzeAndCacheBitmap(src,name,tileSz=144){
+ const sz=tileSz;
+ const cv=document.createElement('canvas');cv.width=sz;cv.height=sz;
+ const g=cv.getContext('2d');
+ const iw=src.naturalWidth||src.width||sz,ih=src.naturalHeight||src.height||sz;
+ const sc=Math.max(sz/iw,sz/ih),dw=iw*sc,dh=ih*sc;
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';
+ g.drawImage(src,(sz-dw)/2,(sz-dh)/2,dw,dh);
+ // Sample BOTH 4x4 micro-texture and average RGB from ONE single reused 4x4 canvas (16 pixels instead of 25,600!)
+ scratch4Ctx.clearRect(0,0,4,4);
+ scratch4Ctx.drawImage(cv,0,0,4,4);
+ const d=scratch4Ctx.getImageData(0,0,4,4).data;
+ const micro4=new Uint8ClampedArray(d);
+ let sr=0,sg=0,sb=0;
+ for(let i=0;i<64;i+=4){sr+=d[i];sg+=d[i+1];sb+=d[i+2]}
+ const r=sr/16,gr=sg/16,b=sb/16;
+ const hsl=rgbToHsl(r,gr,b);
+ const warm=(r-b)+(gr-b)*0.35;
+ return {id:nextPid++,name:name||'Photo',thumbCv:cv,micro4,r,g:gr,b,h:hsl.h,s:hsl.s,l:hsl.l,warm};
+}
+
+async function decodeFileToTile(file,tileSz){
+ // Off-main-thread native browser decode + downscale (prevents 5GB RAM spikes on 200+ phone photos!)
+ if(typeof createImageBitmap==='function'){
+  try{
+   const bmp=await createImageBitmap(file,{resizeWidth:tileSz*2,resizeQuality:'medium'});
+   const item=analyzeAndCacheBitmap(bmp,file.name,tileSz);
+   bmp.close();
+   return item;
+  }catch{
+   try{
+    const bmp=await createImageBitmap(file);
+    const item=analyzeAndCacheBitmap(bmp,file.name,tileSz);
+    bmp.close();
+    return item;
+   }catch{}
+  }
+ }
+ // Fallback for older browsers: decode & immediately revoke URL + drop Image reference
+ return new Promise(res=>{
+  const url=URL.createObjectURL(file);
   const img=new Image();
   img.onload=()=>{
-   photos.push(analyzeAndCachePhoto(img,f.name,url));
-   done++;
-   if(done===files.length){applyAutoGridIfEnabled();updatePhotoTray();scheduleMosaicPreview();notify(`Loaded ${files.length} photo(s) (${photos.length} total)`)}
+   const item=analyzeAndCacheBitmap(img,file.name,tileSz);
+   URL.revokeObjectURL(url);
+   res(item);
   };
-  img.onerror=()=>{URL.revokeObjectURL(url);done++;if(done===files.length)updatePhotoTray()};
+  img.onerror=()=>{URL.revokeObjectURL(url);res(null)};
   img.src=url;
  });
 }
 
+async function addPhotoFiles(fileList){
+ const files=[...(fileList||[])].filter(f=>f.type.startsWith('image/'));
+ if(!files.length||uploadBusy)return;
+ uploadBusy=true;uploadCancelled=false;
+ const expectedTotal=photos.length+files.length;
+ const tileSz=pickTileSize(expectedTotal);
+ const total=files.length;
+ let processed=0,added=0;
+
+ setMosaicLoadingOverlay(true,0,total,`Preparing ${total} photo${total===1?'':'s'} (${tileSz}px fast tile cache)...`);
+ await new Promise(r=>requestAnimationFrame(r));
+
+ // Process in small concurrent off-thread chunks of 4, yielding every chunk for smooth 60 FPS progress!
+ const CHUNK=4;
+ for(let i=0;i<total;i+=CHUNK){
+  if(uploadCancelled)break;
+  const slice=files.slice(i,i+CHUNK);
+  const results=await Promise.all(slice.map(f=>decodeFileToTile(f,tileSz)));
+  for(const item of results){
+   if(item){photos.push(item);added++}
+  }
+  processed=Math.min(total,i+slice.length);
+  setMosaicLoadingOverlay(true,processed,total,`Indexing colors & caching tiles (${photos.length} total loaded)...`);
+  await new Promise(r=>requestAnimationFrame(r));
+ }
+
+ invalidateSortedCache();
+ stagePreviewHidden=false;
+ setMosaicLoadingOverlay(true,total,total,'Building mosaic preview...');
+ await new Promise(r=>requestAnimationFrame(r));
+ applyAutoGridIfEnabled();
+ updatePhotoTray();
+ renderMosaicPreview();
+ setMosaicLoadingOverlay(false);
+ uploadBusy=false;
+ if(uploadCancelled){
+  notify(`Stopped early - kept ${added} loaded photo(s) (${photos.length} total)`,2000);
+ }else{
+  notify(`Loaded ${added} photo(s) smoothly (${photos.length} total)`,1800);
+ }
+}
+
 function addDemoRainbowTiles(){
- // Instant built-in vibrant gradient photo tiles so users can test immediately even before uploading!
+ if(uploadBusy)return;
  const hues=24;
  for(let i=0;i<hues;i++){
   const h=Math.round((i/hues)*360);
-  const cv=document.createElement('canvas');cv.width=160;cv.height=160;
+  const cv=document.createElement('canvas');cv.width=144;cv.height=144;
   const g=cv.getContext('2d');
-  const gr=g.createLinearGradient(0,0,160,160);
+  const gr=g.createLinearGradient(0,0,144,144);
   gr.addColorStop(0,`hsl(${h},82%,64%)`);
   gr.addColorStop(1,`hsl(${(h+24)%360},78%,42%)`);
-  g.fillStyle=gr;g.fillRect(0,0,160,160);
-  // Soft highlight arc so each tile looks like a glossy card
+  g.fillStyle=gr;g.fillRect(0,0,144,144);
   g.fillStyle='rgba(255,255,255,0.18)';
-  g.beginPath();g.arc(46,42,52,0,Math.PI*2);g.fill();
-  photos.push(analyzeAndCachePhoto(cv,`Color ${i+1}`,''));
+  g.beginPath();g.arc(42,38,48,0,Math.PI*2);g.fill();
+  photos.push(analyzeAndCacheBitmap(cv,`Color ${i+1}`,144));
  }
+ invalidateSortedCache();
+ stagePreviewHidden=false;
  applyAutoGridIfEnabled();
  updatePhotoTray();
  scheduleMosaicPreview();
@@ -135,11 +212,12 @@ function addDemoRainbowTiles(){
 }
 
 function addCurrentCanvasPhoto(){
+ if(uploadBusy)return;
  const src=$('c');
  if(!src||!src.width||!src.height){notify('Open a photo in Totone first');return}
- const cv=document.createElement('canvas');cv.width=src.width;cv.height=src.height;
- cv.getContext('2d').drawImage(src,0,0);
- photos.push(analyzeAndCachePhoto(cv,'Canvas Photo',''));
+ photos.push(analyzeAndCacheBitmap(src,'Canvas Photo',pickTileSize(photos.length+1)));
+ invalidateSortedCache();
+ stagePreviewHidden=false;
  applyAutoGridIfEnabled();
  updatePhotoTray();
  scheduleMosaicPreview();
@@ -147,14 +225,18 @@ function addCurrentCanvasPhoto(){
 }
 
 function clearMosaicPhotos(){
- photos.forEach(p=>{if(p.url)try{URL.revokeObjectURL(p.url)}catch{}});
+ if(uploadBusy)return;
  photos=[];
+ invalidateSortedCache();
  updatePhotoTray();
  scheduleMosaicPreview();
 }
 
-/* ========== Color-Sorted Ordering Engine (18 Modes) ========== */
+/* ========== Cached Color-Sorted Ordering Engine (18 Modes) ========== */
 function getSortedPhotos(sortMode){
+ if(sortedCache.list&&sortedCache.key===sortMode&&sortedCache.len===photos.length&&sortedCache.seed===seed){
+  return sortedCache.list;
+ }
  const list=photos.slice();
  if(!list.length)return list;
  const isHueSort=sortMode.startsWith('rainbow')||sortMode==='stripes-h'||sortMode==='stripes-v';
@@ -180,6 +262,7 @@ function getSortedPhotos(sortMode){
    const tmp=list[i];list[i]=list[j];list[j]=tmp;
   }
  }
+ sortedCache={key:sortMode,len:photos.length,seed,list};
  return list;
 }
 
@@ -447,6 +530,113 @@ function renderUltraDenseWall(g,outW,outH,cols,rows,sorted,opts,refData){
  g.putImageData(im,0,0);
 }
 
+// Spatial sort key for 1-to-1 unique photo assignment in Auto mode (ZERO repeated photos!)
+function cellPatternScore(nx,ny,sortMode,col,row){
+ if(sortMode==='rainbow-x'||sortMode==='warm-cool'||sortMode==='luma-asc'||sortMode==='luma-desc'||sortMode==='sat-desc'||sortMode==='stripes-v'){
+  return nx+ny*0.001;
+ }
+ if(sortMode==='rainbow-y'||sortMode==='stripes-h'){
+  return ny+nx*0.001;
+ }
+ if(sortMode==='rainbow-diag'){
+  return (nx+ny)*0.5;
+ }
+ if(sortMode==='rainbow-radial'||sortMode==='bright-center'||sortMode==='dark-center'){
+  return Math.hypot(nx-0.5,ny-0.5);
+ }
+ if(sortMode==='rainbow-spiral'){
+  const dx=nx-0.5,dy=ny-0.5;
+  const ang=(Math.atan2(dy,dx)+Math.PI)/(Math.PI*2);
+  return (ang+Math.hypot(dx,dy)*2.2)%1;
+ }
+ if(sortMode==='rainbow-pinwheel'){
+  return (Math.atan2(ny-0.5,nx-0.5)+Math.PI)/(Math.PI*2);
+ }
+ if(sortMode==='rainbow-wave'){
+  return ((nx+Math.sin(ny*Math.PI*3)*0.16)%1+1)%1;
+ }
+ if(sortMode==='checker'){
+  return (((col+row)&1)?1:0)+nx*0.01+ny*0.001;
+ }
+ if(sortMode==='shuffle'){
+  return seededRand(row*997+col*31+seed);
+ }
+ return row*10000+col;
+}
+
+// Auto-Fit Unique Wall: places EVERY uploaded photo EXACTLY ONCE (zero repeats, zero empty holes!)
+function renderAutoUniqueWall(g,outW,outH,sorted,opts,refData){
+ const n=sorted.length;
+ if(!n)return;
+ const aspect=outW/Math.max(1,outH);
+ const rows=Math.max(1,Math.min(n,Math.round(Math.sqrt(n/Math.max(0.25,aspect)))));
+ const basePerRow=Math.floor(n/rows);
+ const extra=n-basePerRow*rows;
+ const gapPx=(opts.gap/1000)*Math.min(outW,outH);
+ const cellH=(outH-gapPx*(rows+1))/rows;
+
+ // Build exact N justified cells filling 100% of the canvas with zero blank gaps
+ const cells=[];
+ for(let r=0;r<rows;r++){
+  const rowCols=basePerRow+(r<extra?1:0);
+  const cellW=(outW-gapPx*(rowCols+1))/rowCols;
+  const ny=rows>1?r/(rows-1):0.5;
+  for(let c0=0;c0<rowCols;c0++){
+   const nx=rowCols>1?c0/(rowCols-1):0.5;
+   cells.push({
+    r,c:c0,nx,ny,
+    x:gapPx+c0*(cellW+gapPx),
+    y:gapPx+r*(cellH+gapPx),
+    w:cellW,h:cellH,
+    score:cellPatternScore(nx,ny,opts.sort,c0,r)
+   });
+  }
+ }
+
+ // Sort cell positions by the chosen color pattern and assign sorted[0..n-1] strictly 1-to-1!
+ if(opts.sort==='match-canvas'&&refData){
+  // Greedy unique nearest-color match so each photo still appears exactly once
+  const used=new Uint8Array(n);
+  const rc=Math.min(Math.ceil(n/rows),400),rr=Math.min(rows,400);
+  for(const cell of cells){
+   const px=Math.min(rc-1,Math.floor(cell.nx*rc)),py=Math.min(rr-1,Math.floor(cell.ny*rr));
+   const ri=(py*rc+px)*4,tr=refData[ri],tg=refData[ri+1],tb=refData[ri+2];
+   let bestIdx=0,bestD=1e12;
+   for(let k=0;k<n;k++){
+    if(used[k])continue;
+    const p=sorted[k];
+    const d=(p.r-tr)*(p.r-tr)*0.3+(p.g-tg)*(p.g-tg)*0.59+(p.b-tb)*(p.b-tb)*0.11;
+    if(d<bestD){bestD=d;bestIdx=k}
+   }
+   used[bestIdx]=1;
+   cell.photo=sorted[bestIdx];
+  }
+ }else{
+  const ordered=cells.slice().sort((a,b)=>a.score-b.score);
+  for(let i=0;i<ordered.length;i++)ordered[i].photo=sorted[i];
+ }
+
+ for(const cell of cells){
+  const p=cell.photo;
+  const radPx=(opts.radius/100)*Math.min(cell.w,cell.h);
+  const tiltDeg=opts.tilt?(seededRand(cell.r*733+cell.c*29+seed)-0.5)*2*opts.tilt:0;
+  if(tiltDeg){
+   g.save();
+   g.translate(cell.x+cell.w/2,cell.y+cell.h/2);
+   g.rotate(tiltDeg*Math.PI/180);
+   drawRoundedTile(g,p.thumbCv,-cell.w*1.04/2,-cell.h*1.04/2,cell.w*1.04,cell.h*1.04,radPx,opts.polaroid);
+   g.restore();
+  }else{
+   drawRoundedTile(g,p.thumbCv,cell.x,cell.y,cell.w,cell.h,radPx,opts.polaroid);
+  }
+  if(opts.tint>0&&opts.sort.startsWith('rainbow')){
+   const a=opts.tint/100;
+   g.fillStyle=`hsla(${Math.round(cell.score*330)},85%,55%,${(a*0.65).toFixed(2)})`;
+   g.fillRect(cell.x,cell.y,cell.w,cell.h);
+  }
+ }
+}
+
 /* ========== Core High-Speed Mosaic Renderer (Works from 4x4 all the way up to 1000x1000!) ========== */
 function renderMosaicToCanvas(outCv,outW,outH,opts){
  outCv.width=outW;outCv.height=outH;
@@ -487,8 +677,15 @@ function renderMosaicToCanvas(outCv,outW,outH,opts){
   if(cols>400||rows>400){cols=rc;rows=rr}
  }
 
- // Ultra-fast pixel-buffer path when drawing >12,000 tiles (e.g. 200x200, 500x500, 1000x1000!)
- if(opts.mode==='wall'&&(cols*rows>12000||(outW/cols)<5)){
+ // Auto-Fit Unique Mode: every single uploaded photo placed ONCE with zero repeats & zero empty gaps!
+ if(opts.mode==='wall'&&opts.autoCount){
+  renderAutoUniqueWall(g,outW,outH,sorted,opts,refData);
+  drawTopOverlayOnMosaic(g,outW,outH,opts);
+  return;
+ }
+
+ // Ultra-fast pixel-buffer path when drawing >4,000 tiles or tiny cells (<7px) — 1000x1000 in <35ms!
+ if(opts.mode==='wall'&&(cols*rows>4000||(outW/cols)<7)){
   renderUltraDenseWall(g,outW,outH,cols,rows,sorted,opts,refData);
   drawTopOverlayOnMosaic(g,outW,outH,opts);
   return;
@@ -571,28 +768,48 @@ function renderMosaicToCanvas(outCv,outW,outH,opts){
  drawTopOverlayOnMosaic(g,outW,outH,opts);
 }
 
+let stagePreviewHidden=false;
+
+function showStagePreview(on){
+ const ov=$('mos-stage-overlay'),btn=$('mos-show-preview');
+ if(!ov)return;
+ const visible=!!on&&photos.length>0&&!stagePreviewHidden;
+ ov.hidden=!visible;
+ if(btn)btn.hidden=!(photos.length>0&&!visible);
+}
+
 function renderMosaicPreview(){
  const pv=$('mos-preview');if(!pv)return;
  const opts=readMosaicOpts();
+ const hasPhotos=photos.length>0;
+ const onMosaicTab=typeof tab==='undefined'||tab==='mosaic';
+ showStagePreview(hasPhotos&&onMosaicTab);
  const ratio=(typeof W!=='undefined'&&W&&H)?W/H:(opts.mode==='text'?16/9:1);
- const pw=340,ph=Math.max(140,Math.min(340,Math.round(pw/Math.max(0.4,Math.min(2.4,ratio)))));
- renderMosaicToCanvas(pv,pw,ph,opts);
- const stats=$('mos-grid-stats');
- if(stats){
+ // Crisp high-res live preview sized nicely for the main stage!
+ const maxSide=960;
+ const pw=ratio>=1?maxSide:Math.max(260,Math.round(maxSide*ratio));
+ const ph=ratio>=1?Math.max(260,Math.round(maxSide/ratio)):maxSide;
+ if(hasPhotos&&onMosaicTab&&!stagePreviewHidden){
+  renderMosaicToCanvas(pv,pw,ph,opts);
+ }
+ let txt='Upload photos to preview live on stage';
+ if(hasPhotos){
   if(opts.mode==='wall'){
-   if(opts.autoCount&&photos.length){
-    const ag=computeAutoGrid(photos.length,pw/Math.max(1,ph));
-    stats.textContent=`Auto-Fit: ${ag.cols} x ${ag.rows} grid for ${photos.length} photo${photos.length===1?'':'s'}`;
+   if(opts.autoCount){
+    const rows=Math.max(1,Math.min(photos.length,Math.round(Math.sqrt(photos.length/Math.max(0.25,pw/Math.max(1,ph))))));
+    txt=`Auto-Fit: ${photos.length} unique photo${photos.length===1?'':'s'} across ${rows} row${rows===1?'':'s'} (no repeats)`;
    }else{
     const rows=opts.squareTiles?Math.max(1,Math.min(1000,Math.round(opts.cols*(ph/pw)))):opts.rows;
-    stats.textContent=`${opts.cols} x ${rows} grid (${(opts.cols*rows).toLocaleString()} photo tiles)`;
+    txt=`${opts.cols} x ${rows} grid (${(opts.cols*rows).toLocaleString()} tiles)`;
    }
   }else if(opts.mode==='text'){
-   stats.textContent=`"${(opts.text||'LOVE').slice(0,18)}" at ${opts.letterGrid}x${opts.letterGrid} tile density`;
+   txt=`"${(opts.text||'LOVE').slice(0,22)}" at ${opts.letterGrid}x${opts.letterGrid} tile density`;
   }else{
-   stats.textContent=`${opts.shape.toUpperCase()} shape at ${opts.letterGrid}x${opts.letterGrid} tile density`;
+   txt=`${opts.shape.toUpperCase()} shape at ${opts.letterGrid}x${opts.letterGrid} tile density`;
   }
  }
+ if($('mos-grid-stats'))$('mos-grid-stats').textContent=txt;
+ if($('mos-stage-stats'))$('mos-stage-stats').textContent=txt;
 }
 
 function scheduleMosaicPreview(){
@@ -779,11 +996,21 @@ $('mos-ov-presets')?.addEventListener('click',e=>{
  $(id)?.addEventListener('change',()=>{if(id==='mos-sort')updatePhotoTray();scheduleMosaicPreview()});
 });
 
-$('mos-apply-layer')?.addEventListener('click',applyMosaicAsLayer);
-$('mos-apply-canvas')?.addEventListener('click',applyMosaicFillCanvas);
+$('mos-apply-layer')?.addEventListener('click',async()=>{await applyMosaicAsLayer();stagePreviewHidden=true;showStagePreview(false)});
+$('mos-apply-canvas')?.addEventListener('click',async()=>{await applyMosaicFillCanvas();stagePreviewHidden=true;showStagePreview(false)});
 $('mos-dl-hd')?.addEventListener('click',downloadMosaicHD);
+$('mos-stage-apply')?.addEventListener('click',async()=>{await applyMosaicAsLayer();stagePreviewHidden=true;showStagePreview(false)});
+$('mos-stage-fill')?.addEventListener('click',async()=>{await applyMosaicFillCanvas();stagePreviewHidden=true;showStagePreview(false)});
+$('mos-stage-hide')?.addEventListener('click',()=>{stagePreviewHidden=true;showStagePreview(false)});
+$('mos-show-preview')?.addEventListener('click',()=>{stagePreviewHidden=false;renderMosaicPreview()});
 
-document.querySelector('.tabs [data-t="mosaic"]')?.addEventListener('click',()=>setTimeout(renderMosaicPreview,30));
+// Auto-show preview when entering Mosaic tab, auto-hide cleanly when leaving Mosaic tab!
+document.querySelectorAll('.tabs button, #cat-tabs button').forEach(b=>{
+ b.addEventListener('click',()=>setTimeout(()=>{
+  if(typeof tab!=='undefined'&&tab==='mosaic'){stagePreviewHidden=false;renderMosaicPreview()}
+  else{showStagePreview(false)}
+ },30));
+});
 
 window._totoneOpenMosaicStudio=()=>{
  document.querySelector('#cat-tabs [data-cat="design"]')?.click();

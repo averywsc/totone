@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/core.css?v=4">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=36">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=37">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
@@ -157,7 +157,7 @@
 </div>
 <small class="empty-tip">Drop an image anywhere, paste with Ctrl+V, or press Ctrl+K to jump to any tool.</small>
 <nav class="empty-seo-links" aria-label="Quick tools"><a href="bulk-remove-bg/">Bulk Remove BG</a><a href="video-frame-extractor/">Video Frame Sheet</a><a href="discord-image-compressor/">Discord 10MB Compressor</a><a href="fix-concert-lighting/">Fix Concert Lighting</a><a href="open-psd-online/">Open PSD</a><a href="ai-background-remover/">AI Remove BG</a><a href="strip-exif-data/">Strip EXIF</a></nav>
-</div><canvas id="c" aria-label="Image preview"></canvas><canvas id="stage-guides" aria-hidden="true"></canvas><div id="hist-hud" hidden aria-label="Live RGB Histogram"><div class="hud-head"><span>RGB Histogram</span><button type="button" id="hist-hud-close" title="Hide histogram">✕</button></div><canvas id="hist-hud-canvas" width="210" height="78"></canvas></div><div id="nav-minimap" hidden aria-label="Zoom Navigator"><canvas id="nav-mini-cv" width="144" height="108"></canvas><div id="nav-mini-box"></div></div><div id="split-handle" hidden title="Drag left/right to compare before &amp; after"><span>Split</span></div><div id="ring"></div><div id="eyedrop-loupe" aria-hidden="true"><i></i><span>#ffffff</span></div><div id="layer-float-bar" role="toolbar" aria-label="Quick layer actions" hidden><button type="button" data-fl="warp" title="Warp this shape" hidden>Warp</button><button type="button" data-fl="dup" title="Duplicate layer (Ctrl+J)">Duplicate</button><button type="button" data-fl="flip" title="Flip horizontally">Flip</button><button type="button" data-fl="center" title="Centre on canvas">⊕</button><button type="button" data-fl="up" title="Bring forward">Up</button><button type="button" data-fl="down" title="Send backward">Down</button><span class="fl-sep"></span><input id="fl-op" type="range" min="0" max="100" value="100" title="Layer opacity" aria-label="Quick layer opacity"><span class="fl-sep"></span><button type="button" data-fl="rmbg" title="Remove background from layer">Remove BG</button><button type="button" data-fl="frame" title="Mask layer into a Canva frame">Frame</button><button type="button" data-fl="lock" title="Lock or unlock layer">Lock</button><button type="button" data-fl="del" title="Delete layer">✕</button></div><div id="drop-hint" aria-hidden="true">Drop image, layer, or .totone project</div><div id="ai-busy-overlay" hidden role="status" aria-live="polite"><div class="ai-busy-card"><div class="ai-spinner" aria-hidden="true"></div><strong id="ai-busy-title">Removing Background Locally…</strong><p id="ai-busy-msg">Running on-device AI in your browser.</p><div class="mini-prog"><div id="ai-busy-bar"></div></div></div></div><div id="brush-exit-bar" hidden role="status"><span id="brush-exit-lbl">Smooth edges brush</span><button type="button" id="brush-exit-btn" class="pri">Done (Esc)</button></div><button type="button" id="all-layers-btn" aria-expanded="false" aria-controls="all-layers-drawer" title="Show all layers in full">All Layers <b id="all-layers-count">0</b></button><div id="all-layers-drawer" hidden aria-label="All Layers"><div class="al-head"><strong>All Layers</strong><button type="button" id="all-layers-close" aria-label="Close">✕</button></div><div id="all-layers-list"></div></div><button type="button" id="all-masks-btn" aria-expanded="false" aria-controls="all-masks-drawer" title="View all masks as a stack (Lightroom Mask Layers)" hidden>Masks <b id="all-masks-count">0</b></button><div id="all-masks-drawer" hidden aria-label="All Masks Stack"><div class="al-head"><strong>Mask Stack</strong><div style="display:flex;gap:4px"><button type="button" id="all-masks-new" title="Open Masking tab">+ New</button><button type="button" id="all-masks-close" aria-label="Close">✕</button></div></div><div id="all-masks-list"></div></div><div id="stage-hud" role="toolbar" aria-label="Canvas quick controls" hidden><button type="button" id="hud-zout" title="Zoom out (−)">−</button><button type="button" id="hud-zoom-val" title="Fit to screen (Ctrl+0)">Fit</button><button type="button" id="hud-zin" title="Zoom in (+)">+</button><button type="button" id="hud-actual" title="View at 1:1 physical paper size on your screen">1:1 Size</button><button type="button" id="hud-cmgrid" aria-pressed="false" title="Toggle cm / inch measuring ruler grid on canvas">cm Grid</button><button type="button" id="hud-zlock" aria-pressed="false" title="Lock scroll wheel zoom">Lock Zoom</button><span class="hud-sep"></span><button type="button" id="hud-cmp" title="Hold to compare original (\)">Compare</button><button type="button" id="hud-split" title="Toggle before / after split">Split</button></div></section>
+</div><canvas id="c" aria-label="Image preview"></canvas><canvas id="stage-guides" aria-hidden="true"></canvas><div id="hist-hud" hidden aria-label="Live RGB Histogram"><div class="hud-head"><span>RGB Histogram</span><button type="button" id="hist-hud-close" title="Hide histogram">✕</button></div><canvas id="hist-hud-canvas" width="210" height="78"></canvas></div><div id="nav-minimap" hidden aria-label="Zoom Navigator"><canvas id="nav-mini-cv" width="144" height="108"></canvas><div id="nav-mini-box"></div></div><div id="split-handle" hidden title="Drag left/right to compare before &amp; after"><span>Split</span></div><div id="ring"></div><div id="eyedrop-loupe" aria-hidden="true"><i></i><span>#ffffff</span></div><div id="layer-float-bar" role="toolbar" aria-label="Quick layer actions" hidden><button type="button" data-fl="warp" title="Warp this shape" hidden>Warp</button><button type="button" data-fl="dup" title="Duplicate layer (Ctrl+J)">Duplicate</button><button type="button" data-fl="flip" title="Flip horizontally">Flip</button><button type="button" data-fl="center" title="Centre on canvas">⊕</button><button type="button" data-fl="up" title="Bring forward">Up</button><button type="button" data-fl="down" title="Send backward">Down</button><span class="fl-sep"></span><input id="fl-op" type="range" min="0" max="100" value="100" title="Layer opacity" aria-label="Quick layer opacity"><span class="fl-sep"></span><button type="button" data-fl="rmbg" title="Remove background from layer">Remove BG</button><button type="button" data-fl="frame" title="Mask layer into a Canva frame">Frame</button><button type="button" data-fl="lock" title="Lock or unlock layer">Lock</button><button type="button" data-fl="del" title="Delete layer">✕</button></div><div id="drop-hint" aria-hidden="true">Drop image, layer, or .totone project</div><div id="ai-busy-overlay" hidden role="status" aria-live="polite"><div class="ai-busy-card"><div class="ai-spinner" aria-hidden="true"></div><strong id="ai-busy-title">Removing Background Locally…</strong><p id="ai-busy-msg">Running on-device AI in your browser.</p><div class="mini-prog"><div id="ai-busy-bar"></div></div></div></div><div id="brush-exit-bar" hidden role="status"><span id="brush-exit-lbl">Smooth edges brush</span><button type="button" id="brush-exit-btn" class="pri">Done (Esc)</button></div><button type="button" id="all-layers-btn" aria-expanded="false" aria-controls="all-layers-drawer" title="Show all layers in full">All Layers <b id="all-layers-count">0</b></button><div id="all-layers-drawer" hidden aria-label="All Layers"><div class="al-head"><strong>All Layers</strong><button type="button" id="all-layers-close" aria-label="Close">✕</button></div><div id="all-layers-list"></div></div><button type="button" id="all-masks-btn" aria-expanded="false" aria-controls="all-masks-drawer" title="View all masks as a stack (Lightroom Mask Layers)" hidden>Masks <b id="all-masks-count">0</b></button><div id="all-masks-drawer" hidden aria-label="All Masks Stack"><div class="al-head"><strong>Mask Stack</strong><div style="display:flex;gap:4px"><button type="button" id="all-masks-new" title="Open Masking tab">+ New</button><button type="button" id="all-masks-close" aria-label="Close">✕</button></div></div><div id="all-masks-list"></div></div><div id="mos-stage-overlay" hidden aria-label="Live Mosaic Preview"><div class="mos-stage-bar"><span class="mos-stage-pill">Preview</span><span id="mos-stage-stats" class="mos-stage-stats"></span><span class="sp"></span><button type="button" id="mos-stage-apply" class="pri">Apply</button><button type="button" id="mos-stage-fill">Fill Canvas</button><button type="button" id="mos-stage-hide" title="Hide preview">✕</button></div><div class="mos-stage-body"><canvas id="mos-preview"></canvas></div></div><div id="stage-hud" role="toolbar" aria-label="Canvas quick controls" hidden><button type="button" id="hud-zout" title="Zoom out (−)">−</button><button type="button" id="hud-zoom-val" title="Fit to screen (Ctrl+0)">Fit</button><button type="button" id="hud-zin" title="Zoom in (+)">+</button><button type="button" id="hud-actual" title="View at 1:1 physical paper size on your screen">1:1 Size</button><button type="button" id="hud-cmgrid" aria-pressed="false" title="Toggle cm / inch measuring ruler grid on canvas">cm Grid</button><button type="button" id="hud-zlock" aria-pressed="false" title="Lock scroll wheel zoom">Lock Zoom</button><span class="hud-sep"></span><button type="button" id="hud-cmp" title="Hold to compare original (\)">Compare</button><button type="button" id="hud-split" title="Toggle before / after split">Split</button></div></section>
 <aside>
 <button id="panel-height" aria-label="Change editing panel height">Panel height</button>
 <div id="mob-quick" hidden>
@@ -1025,10 +1025,9 @@
 <button type="button" id="mos-clear">Clear</button>
 </div>
 <div id="mos-swatch-strip" class="mos-swatch-strip" hidden aria-label="Uploaded photo color spectrum"></div>
-
-<div class="mos-preview-wrap">
-<canvas id="mos-preview" width="340" height="220"></canvas>
-<small id="mos-grid-stats" class="note" style="margin:4px 0 0;text-align:center;display:block">10 x 10 grid (100 photo tiles)</small>
+<div class="bar" style="align-items:center">
+<small id="mos-grid-stats" class="note" style="margin:0;flex:1">Upload photos to preview live on stage</small>
+<button type="button" id="mos-show-preview" hidden>Show Preview</button>
 </div>
 
 <div class="el-chips" id="mos-modes" role="tablist" aria-label="Mosaic mode">
@@ -2147,7 +2146,13 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v10.2.0
+<pre id="patch-notes-text" class="patch-notes-pre">v10.3.0
+- Major Photo Mosaic upgrade (Design / Mosaic):
+  - Zero-lag unlimited batch uploads: off-main-thread chunked createImageBitmap resize-on-decode with immediate bitmap release (<20MB RAM even for 500-1,000+ photos) plus a full-screen blocking Loading Progress Overlay (count, %, bar &amp; Cancel)
+  - Zero repeats in Auto mode: justified full-bleed rows place every single uploaded photo exactly ONCE while preserving Rainbow / Diagonal / Radial / Spiral / Dark-to-Light / Warm-to-Cool sorting
+  - Full-Stage Live Preview overlay right over the main workspace with a top "Preview" header bar, "Apply" button (adds directly to your main design), "Fill Canvas", and quick Hide/Show toggle
+
+v10.2.0
 - Added Auto-Fit Grid Mode to Photo Mosaic Studio (Design / Mosaic): drop in any number of photos and Totone automatically detects the count and picks the optimal Cols x Rows grid to fit your page cleanly
 - Expanded Mosaic Text &amp; Letters with 6 styles (Tile Blocks, Pixel / 8-Bit Arcade Text, Normal Photo-Filled Text, Outline / Hollow Letters, Angled Scrapbook Tiles, Staggered Brick Text), 10 fonts (including Pixel 8-Bit, Retro Terminal, Normal Clean, Script, Monospace), Weight selector, and multi-line text support (use | for new lines)
 
@@ -3145,6 +3150,15 @@ v1.0.0
 <p class="note" style="margin:6px 0 0">Up/Down to navigate, Enter to run, Esc to close</p>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="mos-busy-overlay" hidden role="status" aria-live="polite" aria-modal="true">
+<div class="mos-busy-card">
+<div class="ai-spinner" aria-hidden="true"></div>
+<strong id="mos-busy-title">Loading Photos (0 / 0)</strong>
+<p id="mos-busy-msg">Decoding and color-sorting locally. Controls are locked until complete.</p>
+<div class="mini-prog"><div id="mos-busy-bar"></div></div>
+<button type="button" id="mos-busy-cancel" style="margin-top:8px">Cancel Upload</button>
+</div>
+</div>
 <script defer src="js/core.js?v=99"></script>
 <script defer src="js/studio-canva.js?v=98"></script>
 <script defer src="js/studio-ps.js?v=97"></script>
@@ -3180,7 +3194,7 @@ v1.0.0
 <script defer src="js/studio-media-batch.js?v=97"></script>
 <script defer src="js/studio-v9.js?v=97"></script>
 <script defer src="js/studio-printsize.js?v=98"></script>
-<script defer src="js/studio-mosaic.js?v=102"></script>
+<script defer src="js/studio-mosaic.js?v=103"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>
