@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/core.css?v=4">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=35">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=36">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
@@ -220,6 +220,7 @@
 <button role="tab" data-t="borders" data-cat="edit" hidden title="Gallery, museum, deckle, 35mm &amp; custom uploaded image borders">Borders</button>
 <button role="tab" data-t="design" data-cat="design" hidden title="Sticker Mode, templates, shapes, frames &amp; QR">Studio</button>
 <button role="tab" data-t="boards" data-cat="design" hidden title="Custom Mood Boards, Photo Grids, Lookbooks &amp; Frame Formatter">Boards</button>
+<button role="tab" data-t="mosaic" data-cat="design" hidden title="Photo Tile Walls (10x10 to 100x100), Rainbow Color Sorting &amp; Photo-Tile Letters/Numbers">Mosaic</button>
 <button role="tab" data-t="text" data-cat="design" hidden title="Typography, warped text &amp; paths">Type</button>
 <button role="tab" data-t="filters" data-cat="fx" hidden title="38 FX filters, Optical Fisheye &amp; perspective skew">Filters</button>
 <button role="tab" data-t="pixel" data-cat="fx" hidden title="Pixel art, dithering &amp; retro effects">Retro</button>
@@ -1007,6 +1008,127 @@
 <button type="button" data-bcat="social">Grids &amp; Lookbooks</button>
 </div>
 <div id="boards-panel-grid" class="boards-panel-grid"></div>
+</div>
+<div class="pn" id="p-mosaic">
+<h3>Photo Mosaic &amp; Tile Letters</h3>
+<p class="note">Fill the entire page with up to 100x100 photos, sort them into a rainbow gradient, or build any letter, number, or word out of photo tiles.</p>
+
+<div id="mos-dropzone" class="vp-dropzone" role="button" tabindex="0">
+<strong>Upload or Drop Unlimited Photos</strong>
+<small id="mos-count">No photos uploaded yet</small>
+<button type="button" id="mos-upload-btn" class="pri">Add Photos…</button>
+<input type="file" id="mos-file" accept="image/*" multiple hidden>
+</div>
+<div class="bar">
+<button type="button" id="mos-add-canvas" style="flex:1">Use Open Photo</button>
+<button type="button" id="mos-demo-btn">Demo Colors</button>
+<button type="button" id="mos-clear">Clear</button>
+</div>
+<div id="mos-swatch-strip" class="mos-swatch-strip" hidden aria-label="Uploaded photo color spectrum"></div>
+
+<div class="mos-preview-wrap">
+<canvas id="mos-preview" width="340" height="220"></canvas>
+<small id="mos-grid-stats" class="note" style="margin:4px 0 0;text-align:center;display:block">10 x 10 grid (100 photo tiles)</small>
+</div>
+
+<div class="el-chips" id="mos-modes" role="tablist" aria-label="Mosaic mode">
+<button type="button" class="on" data-mm="wall">Full Page Wall</button>
+<button type="button" data-mm="text">Letters / Numbers</button>
+<button type="button" data-mm="shape">Shapes</button>
+</div>
+
+<div id="mos-wall-opts">
+<div class="el-chips" id="mos-wall-chips" aria-label="Wall grid presets">
+<button type="button" data-wg="4">4x4</button>
+<button type="button" data-wg="6">6x6</button>
+<button type="button" class="on" data-wg="10">10x10</button>
+<button type="button" data-wg="20">20x20</button>
+<button type="button" data-wg="50">50x50</button>
+<button type="button" data-wg="100">100x100</button>
+</div>
+<label>Columns <input type="range" id="mos-cols" min="2" max="100" value="10"><output>10</output></label>
+<label>Rows <input type="range" id="mos-rows" min="2" max="100" value="10"><output>10</output></label>
+<label><span><input type="checkbox" id="mos-square"> Auto-match square tiles to page</span></label>
+</div>
+
+<div id="mos-text-opts" hidden>
+<label>Letters / Numbers / Word <input type="text" id="mos-text" value="LOVE" maxlength="24" placeholder="A, 2026, LOVE, 18…"></label>
+<div class="el-chips" id="mos-text-chips" aria-label="Quick text examples">
+<button type="button" data-mt="A">A</button>
+<button type="button" data-mt="L">L</button>
+<button type="button" data-mt="V">V</button>
+<button type="button" data-mt="LOVE">LOVE</button>
+<button type="button" data-mt="2026">2026</button>
+<button type="button" data-mt="18">18</button>
+<button type="button" data-mt="21">21</button>
+<button type="button" data-mt="HI">HI</button>
+</div>
+<label>Letter Style <select id="mos-tstyle"><option value="blocks" selected>Tile Blocks (Square Photos)</option><option value="angled">Angled Scrapbook Tiles</option><option value="clipped">Smooth Clipped Photo Text</option></select></label>
+<label>Font <select id="mos-font"><option value="Archivo Black, Impact, sans-serif" selected>Bold Block</option><option value="Anton, sans-serif">Tall Poster (Anton)</option><option value="Inter, system-ui, sans-serif">Clean Sans</option><option value="Playfair Display, Georgia, serif">Editorial Serif</option><option value="Fredoka, sans-serif">Rounded</option></select></label>
+</div>
+
+<div id="mos-shape-opts" hidden>
+<input type="hidden" id="mos-shape" value="heart">
+<div class="el-chips" id="mos-shape-chips" aria-label="Mosaic shape">
+<button type="button" class="on" data-sh="heart">Heart</button>
+<button type="button" data-sh="star">Star</button>
+<button type="button" data-sh="circle">Circle</button>
+<button type="button" data-sh="diamond">Diamond</button>
+<button type="button" data-sh="crown">Crown</button>
+<button type="button" data-sh="bolt">Bolt</button>
+<button type="button" data-sh="arch">Arch</button>
+</div>
+</div>
+
+<div id="mos-letter-density" hidden>
+<div class="el-chips" id="mos-lgrid-chips" aria-label="Letter tile density">
+<button type="button" data-lg="8">8x8</button>
+<button type="button" class="on" data-lg="14">14x14</button>
+<button type="button" data-lg="22">22x22</button>
+<button type="button" data-lg="34">34x34</button>
+<button type="button" data-lg="50">50x50</button>
+</div>
+<label>Tile Density (8x8 to 50x50) <input type="range" id="mos-lgrid" min="8" max="50" value="14"><output>14</output></label>
+</div>
+
+<h3>Color Sort &amp; Arrangement</h3>
+<div class="bar" style="align-items:center">
+<select id="mos-sort" style="flex:1" aria-label="Sort photos by color">
+<option value="rainbow-x" selected>Rainbow Gradient (Left to Right)</option>
+<option value="rainbow-y">Rainbow Gradient (Top to Bottom)</option>
+<option value="rainbow-diag">Rainbow Diagonal Sweep</option>
+<option value="rainbow-radial">Rainbow Radial Burst</option>
+<option value="luma-asc">Dark to Light Gradient</option>
+<option value="luma-desc">Light to Dark Gradient</option>
+<option value="warm-cool">Warm to Cool Tones</option>
+<option value="sat-desc">Vibrant to Muted</option>
+<option value="match-canvas">Match Open Photo (True Mosaic)</option>
+<option value="shuffle">Random Shuffle</option>
+<option value="order">Upload Order</option>
+</select>
+<button type="button" id="mos-reshuffle">Shuffle</button>
+</div>
+
+<details>
+<summary>Tile Style, Spacing &amp; Background</summary>
+<label>Tile Gap <input type="range" id="mos-gap" min="0" max="16" step="0.5" value="0"><output>0</output></label>
+<label>Corner Radius <input type="range" id="mos-rad" min="0" max="50" value="0"><output>0%</output></label>
+<label>Playful Tilt <input type="range" id="mos-tilt" min="0" max="18" value="0"><output>0°</output></label>
+<label>Color Blend Tint <input type="range" id="mos-tint" min="0" max="65" value="0"><output>0%</output></label>
+<label><span><input type="checkbox" id="mos-polaroid"> Mini Polaroid white borders</span></label>
+<div class="bar" style="align-items:center">
+<label style="margin:0;flex:1">Background <select id="mos-bg-mode"><option value="solid" selected>Solid Color</option><option value="transparent">Transparent PNG</option></select></label>
+<input type="color" id="mos-bg" value="#ffffff" aria-label="Mosaic background color">
+</div>
+</details>
+
+<div class="bar">
+<button type="button" id="mos-apply-layer" class="pri" style="flex:1">Add as Layer</button>
+<button type="button" id="mos-apply-canvas" style="flex:1">Fill Full Canvas</button>
+</div>
+<div class="bar">
+<button type="button" id="mos-dl-hd" style="flex:1">Download High-Res PNG</button>
+</div>
 </div>
 <div class="pn" id="p-design">
 <div class="bar"><button id="design-new-btn" class="pri">New / Magic Resize</button><button id="design-elements-btn">Web elements</button></div>
@@ -1992,7 +2114,15 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v9.9.0
+<pre id="patch-notes-text" class="patch-notes-pre">v10.0.0
+- Added Photo Mosaic &amp; Tile Letters Studio (Design / Mosaic):
+  - Upload unlimited photos (or use Demo Colors / Open Photo) with automatic average-color HSL analysis and live color spectrum preview
+  - Full Page Photo Wall: 4x4, 6x6, 10x10, 20x20, 50x50, up to 100x100 (10,000 crisp tiles!) with optional square-tile page matching
+  - Photo-Tile Letters, Numbers &amp; Words (A-Z, 0-9, any custom text): adjustable 8x8 up to 50x50 tile density in Tile Blocks, Angled Scrapbook Tiles, or Smooth Clipped Photo Text styles, plus 7 Photo-Tile Shapes (Heart, Star, Circle, Diamond, Crown, Bolt, Arch)
+  - 11 Color-Sorting &amp; Arrangement Modes: Rainbow Left-to-Right, Rainbow Top-to-Bottom, Rainbow Diagonal Sweep, Rainbow Radial Burst, Dark-to-Light, Light-to-Dark, Warm-to-Cool, Vibrant-to-Muted, Match Open Photo (True Photo Mosaic), Random Shuffle, and Upload Order
+  - Full style polish (Tile Gap, Corner Radius, Playful Tilt, Mini Polaroid White Borders, Color Blend Tint, Solid/Transparent PNG background) with 1-click Add as Layer, Fill Full Canvas, and HD PNG Download
+
+v9.9.0
 - Opposite-Corner Anchored Layer Resizing: dragging any corner handle now pins the opposite corner in place (scaling cleanly into/out of that corner without shifting aligned edges; hold Alt to scale from center)
 - Upgraded Magnetic Layer-to-Layer Snapping: dragging or corner-resizing layers now snaps edges (left/right/top/bottom) and centers cleanly to other layers (magenta guide lines) and canvas edges/center (blue guide lines) with zero drift; hold Alt anytime to bypass snap
 
@@ -2980,7 +3110,7 @@ v1.0.0
 <script defer src="js/studio-lightroom.js"></script>
 <script defer src="js/studio-ai.js?v=932"></script>
 <script defer src="js/studio-pro.js"></script>
-<script defer src="js/studio-settings.js?v=98"></script>
+<script defer src="js/studio-settings.js?v=100"></script>
 <script defer src="js/studio-magic.js?v=97"></script>
 <script defer src="js/studio-power.js"></script>
 <script defer src="js/studio-overlays.js"></script>
@@ -3008,6 +3138,7 @@ v1.0.0
 <script defer src="js/studio-media-batch.js?v=97"></script>
 <script defer src="js/studio-v9.js?v=97"></script>
 <script defer src="js/studio-printsize.js?v=98"></script>
+<script defer src="js/studio-mosaic.js?v=100"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

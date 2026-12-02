@@ -450,6 +450,7 @@ function buildCommandItems(){
   {label:'Multi-Photo Batch Preset & Look Exporter (ZIP)',cat:'Export',run:()=>window._totoneOpenBatchGrade?.()},
   {label:'Export Shareable .totone-preset.json File',cat:'Color',run:()=>window._totoneExportPreset?.()},
   {label:'Side-by-Side Reference Color Grading View (Shift+V)',cat:'Color',run:()=>window._totoneToggleRefView?.()},
+  {label:'Photo Mosaic Wall (10x10-100x100), Rainbow Sort & Tile Letters/Numbers',cat:'Design',run:()=>window._totoneOpenMosaicStudio?.()},
   {label:'Physical Print Size (cm / in), Document BG & 1:1 Screen Scale',cat:'Edit',run:()=>window._totoneOpenPrintStudio?.()},
   {label:'View Canvas at 1:1 Real-World Actual Size',cat:'View',run:()=>window._totoneRealScale?.()},
   {label:'Toggle Zoom Lock (Prevent Scroll-Wheel Zoom)',cat:'View',run:()=>window._totoneToggleZoomLock?.()},

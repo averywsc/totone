@@ -2960,3 +2960,46 @@ body.ui-pro #pal.sw button .sw-hx{
  background:#2563eb!important;
  color:#ffffff!important;
 }
+
+/* v10.0.0 Photo Mosaic & Tile Letters Studio (#p-mosaic) */
+.mos-swatch-strip{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:2px;
+ padding:5px 6px;
+ margin:6px 0;
+ border-radius:7px;
+ background:var(--bg);
+ border:1px solid var(--pro-line);
+}
+.mos-sw{
+ width:14px;
+ height:14px;
+ border-radius:3px;
+ border:1px solid rgba(255,255,255,.16);
+ display:inline-block;
+}
+.mos-sw-more{
+ font-size:10px;
+ color:var(--mute);
+ padding-left:4px;
+}
+.mos-preview-wrap{
+ margin:8px 0;
+ padding:8px;
+ border-radius:9px;
+ background:repeating-conic-gradient(#1b1d24 0 25%,#13151b 0 50%) 0 0/14px 14px;
+ border:1px solid var(--pro-line);
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+}
+#mos-preview{
+ display:block!important;
+ max-width:100%;
+ height:auto;
+ border-radius:5px;
+ border:1px solid rgba(255,255,255,.14);
+ margin:0 auto;
+}
