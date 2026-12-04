@@ -786,6 +786,8 @@ window.addEventListener('keydown',e=>{
 const _origBuildCmd=typeof buildCommandList==='function'?buildCommandList:null;
 if(_origBuildCmd){
  const extraCmds=[
+  {label:'Pop-Out Presets Browser (All Looks / Adaptive / Portraits / Seasons)',cat:'Color',kw:'presets pop out lightroom adaptive portrait sky subject landscape blur background seasons retro cinema',run:()=>window._totoneOpenPresetsBrowser?.()},
+  {label:'Open Side-by-Side Split Panel (Multi-Panel Workspace)',cat:'Workspace',kw:'panels split multi side by side pop out float dock',run:()=>$('split-panel-btn')?.click()},
   {label:'Polaroid & Disposable Camera Studio',cat:'Film',kw:'polaroid disposable quicksnap funsaver instax aged film date stamp sharpie',run:()=>window.openPolaroidMode?.()},
   {label:'Sticker Mode Studio (Metallic / Foil / Die-Cut)',cat:'Design',kw:'sticker chrome holo gold silver shadow diecut upload',run:()=>{document.querySelector('.tabs [data-t="design"]')?.click();setTimeout(()=>$('sticker-studio')?.scrollIntoView({behavior:'smooth'}),40)}},
   {label:'Per-Letter Image, Font & Color Studio',cat:'Type',kw:'letter per-letter fill image font color ransom',run:()=>{document.querySelector('.tabs [data-t="text"]')?.click();setTimeout(()=>{$('per-letter-studio')&&($('per-letter-studio').open=true);$('per-letter-studio')?.scrollIntoView({behavior:'smooth'})},40)}},

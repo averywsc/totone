@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/core.css?v=4">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=37">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=38">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
@@ -46,6 +46,10 @@
 <button id="cmd-open" title="Command Palette - search any tool (Ctrl+K)"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><span class="cmd-lbl">Search tools, filters, AI…</span><span class="cmd-classic">Search</span> <kbd>Ctrl+K</kbd></button>
 <span class="sp pro-sp"></span>
 <div class="hdr-right">
+<div class="split-panel-wrap">
+<button type="button" id="split-panel-btn" title="Open multiple panels side-by-side or pop out Presets" aria-label="Open side-by-side panels"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span>Panels</span><b id="split-panel-count" hidden></b></button>
+<div id="split-panel-menu" hidden></div>
+</div>
 <a id="donate-btn" href="https://buymeacoffee.com/averyuwubaka" target="_blank" rel="noopener noreferrer" title="Support Totone on Buy Me a Coffee" aria-label="Support Totone"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.5-9.2-8.4C1.1 9.5 2.6 5.5 6.4 4.8c2.2-.4 4.2.6 5.6 2.3 1.4-1.7 3.4-2.7 5.6-2.3 3.8.7 5.3 4.7 3.6 7.8C19 16.5 12 21 12 21z" fill="currentColor" stroke="none"/></svg><span class="lbl-classic">♥ Donate</span></a>
 <div class="hdr-more-wrap">
 <button type="button" id="hdr-more-btn" title="More actions (History, Versions, Border, Reset, Shortcuts)" aria-label="More actions"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg><span class="lbl-classic">⋯</span></button>
@@ -362,7 +366,7 @@
 </div>
 
 <div class="pn on" id="p-tone">
-<h3>Presets</h3>
+<div class="msk-top-head"><h3 style="margin:0">Presets</h3><button type="button" id="popout-presets-btn" title="Open clean Lightroom-style Presets browser side-by-side">Pop Out Presets</button></div>
 <div class="tone-quick-bar">
 <div class="bar tone-actions"><button id="flip" class="pri">Flip preset</button><button id="rand">Random</button><button id="none">Off</button><button id="addp">Save</button><button id="rst">Reset</button></div>
 <div class="bar" style="margin-top:4px"><button type="button" id="preset-export-btn" style="flex:1">Export .totone-preset</button><button type="button" id="preset-import-btn" style="flex:1">Import Preset</button><input type="file" id="preset-import-file" accept=".json,.totone-preset.json" hidden></div>
@@ -2146,7 +2150,15 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v10.3.0
+<pre id="patch-notes-text" class="patch-notes-pre">v11.0.0
+- Multi-Panel Split Workspace &amp; Floating Panels: click "Panels" in the top bar to open 2, 3, or more tool panels side-by-side at once (e.g., Presets + Grade + Layers) or click "Float" to drag any panel freely over the canvas with zero sidebar duplication or lag
+- Lightroom-Style Pop-Out Presets Browser: click "Pop Out Presets" (or Panels / Presets) for a dedicated Presets-only column with Recommended, All, and Yours tabs, live search, Amount slider (10-150%), Save (+) custom presets, and collapsible accordion headings for EVERY preset type:
+  - Adaptive: Portrait, Sky, Subject, Landscape, Blur Background (Subtle, Strong, Circle, Bubble, Geometric, Ring, Oval + Swirl variants)
+  - Portraits: Deep Skin, Medium Skin, Light Skin, Black &amp; White, Edgy, Group
+  - Auto+: Retro, Seasons (Spring, Summer, Autumn, Winter)
+  - All Totone Cinema &amp; Grade Looks, Pro Gradient Maps, Tone &amp; Duotone Presets, Film &amp; Polaroid Stocks, and Creative FX &amp; Optical filters
+
+v10.3.0
 - Major Photo Mosaic upgrade (Design / Mosaic):
   - Zero-lag unlimited batch uploads: off-main-thread chunked createImageBitmap resize-on-decode with immediate bitmap release (<20MB RAM even for 500-1,000+ photos) plus a full-screen blocking Loading Progress Overlay (count, %, bar &amp; Cancel)
   - Zero repeats in Auto mode: justified full-bleed rows place every single uploaded photo exactly ONCE while preserving Rainbow / Diagonal / Radial / Spiral / Dark-to-Light / Warm-to-Cool sorting
@@ -3166,7 +3178,7 @@ v1.0.0
 <script defer src="js/studio-lightroom.js"></script>
 <script defer src="js/studio-ai.js?v=932"></script>
 <script defer src="js/studio-pro.js"></script>
-<script defer src="js/studio-settings.js?v=100"></script>
+<script defer src="js/studio-settings.js?v=110"></script>
 <script defer src="js/studio-magic.js?v=97"></script>
 <script defer src="js/studio-power.js"></script>
 <script defer src="js/studio-overlays.js"></script>
@@ -3195,6 +3207,7 @@ v1.0.0
 <script defer src="js/studio-v9.js?v=97"></script>
 <script defer src="js/studio-printsize.js?v=98"></script>
 <script defer src="js/studio-mosaic.js?v=103"></script>
+<script defer src="js/studio-workspace.js?v=110"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>
