@@ -1,8 +1,8 @@
 /* Totone PWA Offline Service Worker (Network-First so updates apply immediately, offline cache fallback) */
-const CACHE='totone-app-v11.4';
+const CACHE='totone-app-v11.5';
 const CORE=[
  './','./index.html','./manifest.json','./og-preview.png',
- './css/core.css?v=5','./css/studio.css?v=4','./css/studio-pro-ui.css?v=44','./css/seo-landing.css',
+ './css/core.css?v=5','./css/studio.css?v=4','./css/studio-pro-ui.css?v=45','./css/seo-landing.css',
  './js/seo-landing.js',
  './js/core.js?v=100','./js/studio-canva.js?v=98','./js/studio-ps.js?v=97','./js/studio-ux.js',
  './js/studio-lightroom.js','./js/studio-ai.js?v=932','./js/studio-pro.js',
