@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=40">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=42">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
@@ -2155,7 +2155,15 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v11.1.0
+<pre id="patch-notes-text" class="patch-notes-pre">v11.2.0
+- Fixed random purple tint bug in Pop-Out Presets hover preview (restoring preset snapshots no longer re-enables the default Gradient Map, and B&amp;W presets now restore cleanly)
+- Redesigned Pop-Out Presets Browser to be 10x clearer &amp; easier to use:
+  - Big 2-column visual live photo preview cards inside every collapsible accordion heading (with 1-click Grid / List view toggle)
+  - Auto-pairs Presets side-by-side with Grade so you never see duplicate Presets panels
+  - Clear footer showing Active / Previewing look, Amount slider, hold-to-compare Original button, and Reset
+  - Reorganized Panels menu with 1-click Workspace Layouts (Presets + Grade, Layers + Grade, Single Panel) and grouped panel toggles
+
+v11.1.0
 - Pop-Out Presets Browser Live Previews &amp; Easier Accordion Controls:
   - Instant Hover-on-Canvas Live Preview: hover any preset in Recommended, All, or Yours to preview it live on your photo (including non-destructive Adaptive Background Blur preview) and restore automatically when moving away; toggle Live preview on/off anytime
   - Live Photo Thumbnails: every preset row renders a real mini graded thumbnail of your currently open photo (lazy-hydrated per expanded heading for zero lag)
@@ -3195,7 +3203,7 @@ v1.0.0
 <script defer src="js/studio-overlays.js"></script>
 <script defer src="js/studio-lab10.js"></script>
 <script defer src="js/studio-polish.js?v=97"></script>
-<script defer src="js/studio-cutout-pro.js"></script>
+<script defer src="js/studio-cutout-pro.js?v=112"></script>
 <script defer src="js/studio-sessions.js?v=85"></script>
 <script defer src="js/studio-pages.js?v=87"></script>
 <script defer src="js/studio-ultimate.js?v=99"></script>
@@ -3218,7 +3226,7 @@ v1.0.0
 <script defer src="js/studio-v9.js?v=97"></script>
 <script defer src="js/studio-printsize.js?v=98"></script>
 <script defer src="js/studio-mosaic.js?v=103"></script>
-<script defer src="js/studio-workspace.js?v=112"></script>
+<script defer src="js/studio-workspace.js?v=114"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

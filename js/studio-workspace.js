@@ -1,37 +1,40 @@
-/* Totone v11.0.0 - Multi-Panel Split Workspace & Lightroom-Style Pop-Out Presets Studio
-   1. Open multiple tool panels side-by-side in #multi-dock OR float/drag them anywhere over the canvas
-      - Zero DOM ID duplication: moves real .pn panels cleanly into slim docked columns & restores them on close
-      - Supports 2-3+ panels open simultaneously (e.g. Presets + Grade + Layers, or Masking + Grade)
-   2. Dedicated Pop-Out Presets Browser (Recommended | All | Yours):
-      - Clean Lightroom-style collapsible accordion groups containing EVERY preset type in Totone:
-        Adaptive (Portrait, Sky, Subject, Landscape, Blur Background), Portraits (Deep/Medium/Light Skin, B&W, Edgy, Group),
-        Auto+: Retro, Seasons (Spring/Summer/Autumn/Winter), Cinema & 3D LUT Grades, Tone & Gradient Maps,
-        Film & Polaroid Stocks, and Creative FX Looks - all wired live with Amount slider & Save Custom Preset (+) */
+/* Totone v11.2.0 - Multi-Panel Split Workspace & Lightroom-Style Visual Presets Studio
+   - Bulletproof zero-glitch live hover previews (fixes gradient-enabled purple restore & lr-bw aria-pressed)
+   - 2-Column Visual Photo Preview Grid + List View inside collapsible accordion headings
+   - Auto-pairs Presets side-by-side with Grade (never shows duplicate Presets panels)
+   - Organized Panels menu with 1-click workspace layouts (Presets + Grade, Layers + Grade, Single Panel) */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const notify=(m,ms=1500)=>{if(typeof showToast==='function')showToast(m,ms)};
+const notify=(m,ms=1400)=>{if(typeof showToast==='function')showToast(m,ms)};
 
-const PANEL_CATALOG=[
- {id:'presets-browser',label:'Presets (All Looks)',special:true},
- {id:'grade',label:'Grade'},
- {id:'adjust',label:'Light'},
- {id:'layers',label:'Layers'},
- {id:'masking',label:'Masking'},
- {id:'colour',label:'Palette'},
- {id:'film',label:'Film & Polaroid'},
- {id:'filters',label:'Filters & Fisheye'},
- {id:'crop',label:'Crop'},
- {id:'glints',label:'Overlays'},
- {id:'borders',label:'Borders'},
- {id:'design',label:'Design Studio'},
- {id:'mosaic',label:'Photo Mosaic'},
- {id:'boards',label:'Mood Boards'},
- {id:'text',label:'Typography'},
- {id:'video',label:'Video Frames'},
- {id:'ai',label:'AI Studio'}
+const PANEL_GROUPS=[
+ {group:'Color & Looks',items:[
+  {id:'presets-browser',label:'Presets',special:true},
+  {id:'grade',label:'Grade'},
+  {id:'adjust',label:'Light'},
+  {id:'colour',label:'Palette'},
+  {id:'film',label:'Film'}
+ ]},
+ {group:'Edit & Layers',items:[
+  {id:'layers',label:'Layers'},
+  {id:'masking',label:'Masking'},
+  {id:'crop',label:'Crop'},
+  {id:'glints',label:'Overlays'},
+  {id:'borders',label:'Borders'}
+ ]},
+ {group:'Design & Studio',items:[
+  {id:'filters',label:'Filters'},
+  {id:'design',label:'Design'},
+  {id:'mosaic',label:'Mosaic'},
+  {id:'boards',label:'Boards'},
+  {id:'text',label:'Type'},
+  {id:'ai',label:'AI Studio'},
+  {id:'video',label:'Video'}
+ ]}
 ];
+const PANEL_CATALOG=PANEL_GROUPS.flatMap(g=>g.items);
 
 /* =====================================================================
    PART 1: LIGHTROOM-STYLE PRESETS REGISTRY (EVERY PRESET TYPE IN TOTONE)
@@ -174,7 +177,8 @@ function saveUserPresets(){try{localStorage.setItem(CUSTOM_KEY,JSON.stringify(us
 let lastAppliedItem=null;
 let presetStrength=100;
 let pbTab='all'; // 'recommended' | 'all' | 'yours'
-let pbOpenGroups=new Set(['ad-portrait','ad-blur','cinema-grades']);
+let pbView='grid'; // 'grid' | 'list'
+let pbOpenGroups=new Set(['ad-portrait']);
 let blurBgSnap=null;
 let liveHoverEnabled=true;
 let hoverSnap=null;
@@ -187,6 +191,13 @@ let thumbQueueRAF=0;
 const LR_SLIDERS=['lr-temp','lr-tint','lr-exp','lr-con','lr-hi','lr-sh','lr-wh','lr-bl','lr-tex','lr-cla','lr-deh','lr-vib','lr-sat'];
 const ADJ_SLIDERS=['ab','ac','as','ah','at','av','ag','gl'];
 
+function isBwOn(){
+ return $('lr-bw')?.getAttribute('aria-pressed')==='true';
+}
+function setBwOn(want){
+ const b=$('lr-bw');
+ if(b&&isBwOn()!==!!want)b.click();
+}
 function setSliderVal(id,val){
  const el=$(id);if(!el)return;
  if(el.type==='checkbox')el.checked=!!val;
@@ -196,16 +207,18 @@ function setSliderVal(id,val){
 
 function resetLightroomAndAdj(){
  LR_SLIDERS.forEach(id=>setSliderVal(id,0));
- if($('lr-bw')?.classList.contains('on'))$('lr-bw').click();
+ setBwOn(false);
  ADJ_SLIDERS.forEach(id=>setSliderVal(id,0));
- if($('gradient-enabled')?.checked){$('gradient-enabled').checked=false;$('gradient-enabled').dispatchEvent(new Event('change',{bubbles:true}))}
+ if($('gradient-enabled'))$('gradient-enabled').checked=false;
  if(typeof film!=='undefined'&&film?.setZone){
   ['shadows','midtones','highlights'].forEach(zn=>film.setZone(zn,{hue:0,sat:0,lum:0},false));
   film.setGradeProp?.('mix',100,false);
   film.setGradeProp?.('balance',0,true);
  }
+ if($('grading-on')){$('grading-on').checked=false;$('grading-on').dispatchEvent(new Event('change'))}
 }
 
+/* ---------- Bulletproof Snapshot & Restore (NEVER forces gradient-enabled ON!) ---------- */
 function captureWorkspaceSnap(){
  const sliders={};
  [...LR_SLIDERS,...ADJ_SLIDERS,'str','gp-intensity'].forEach(id=>{
@@ -214,7 +227,7 @@ function captureWorkspaceSnap(){
  const g=typeof film!=='undefined'&&film?.getGrade?film.getGrade():null;
  return {
   sliders,
-  bw:!!$('lr-bw')?.classList.contains('on'),
+  bw:isBwOn(),
   gradOn:!!$('gradient-enabled')?.checked,
   gradingOn:!!$('grading-on')?.checked,
   stops:typeof stops!=='undefined'&&Array.isArray(stops)?[...stops]:null,
@@ -233,18 +246,17 @@ function captureWorkspaceSnap(){
 function restoreWorkspaceSnap(snap){
  if(!snap)return;
  Object.entries(snap.sliders).forEach(([id,val])=>setSliderVal(id,val));
- const bwBtn=$('lr-bw');
- if(bwBtn&&bwBtn.classList.contains('on')!==snap.bw)bwBtn.click();
- if($('gradient-enabled')){
-  $('gradient-enabled').checked=snap.gradOn;
-  $('gradient-enabled').dispatchEvent(new Event('change',{bubbles:true}));
- }
- if(snap.stops&&typeof setStops==='function'){
+ setBwOn(snap.bw);
+ // CRITICAL FIX: pass sync=false to setStops AND explicitly restore gradient-enabled AFTER
+ // so hovering a preset NEVER turns the default purple/plum gradient map back ON!
+ if(typeof setStops==='function'){
   if(snap.curIdx!==undefined&&typeof cur!=='undefined')cur=snap.curIdx;
-  setStops(snap.stops,snap.stopPos);
+  if(snap.stops)setStops(snap.stops,snap.stopPos,false);
+  else setStops(null,null,false);
  }
+ if($('gradient-enabled'))$('gradient-enabled').checked=!!snap.gradOn;
  if($('grading-on')){
-  $('grading-on').checked=snap.gradingOn;
+  $('grading-on').checked=!!snap.gradingOn;
   $('grading-on').dispatchEvent(new Event('change',{bubbles:true}));
  }
  if(snap.gradeZones&&typeof film!=='undefined'&&film?.setZone){
@@ -252,7 +264,7 @@ function restoreWorkspaceSnap(snap){
   film.setGradeProp?.('mix',snap.gradeMix,false);
   film.setGradeProp?.('balance',snap.gradeBal,true);
  }
- if(typeof draw==='function')draw();
+ if(typeof draw==='function')draw(true);
 }
 
 /* ---------- Live Blur Preview Overlay (zero base mutation during hover) ---------- */
@@ -303,15 +315,14 @@ function showBlurHoverOverlay(cfg){
  stageEl.appendChild(ov);
 }
 
-/* ---------- Live Mini Thumbnail Renderer (uses actual open photo!) ---------- */
+/* ---------- Live Photo Thumbnail Renderer (big crisp 124x78 cards!) ---------- */
 function getThumbSourceCanvas(){
  if(!base||!W||!H)return null;
- // Lightweight signature based on size + sampled pixels so thumbnail updates whenever a new photo opens
  const bd=base.data;
  const mid=((Math.floor(H/2)*W+Math.floor(W/2))*4);
  const sig=`${W}x${H}:${bd[0]},${bd[1]},${bd[2]}:${bd[mid]||0},${bd[mid+1]||0},${bd[mid+2]||0}`;
  if(thumbSrcCanvas&&thumbSrcSig===sig)return thumbSrcCanvas;
- const tw=48,th=32;
+ const tw=124,th=78;
  const tmp=bc(W,H);
  tmp.getContext('2d').putImageData(base,0,0);
  const dst=bc(tw,th),dg=dst.getContext('2d',{willReadFrequently:true});
@@ -336,17 +347,16 @@ function renderPresetMiniThumb(cv,item){
  const tw=cv.width,th=cv.height;
  const g=cv.getContext('2d',{willReadFrequently:true});
  if(!src){
-  // Fallback sleek gradient swatch when no photo is open yet
   const grd=g.createLinearGradient(0,0,tw,th);
   const cols=parseHexColors(item.sw||'');
   if(cols.length>=2){
    cols.forEach((rgb,i)=>grd.addColorStop(i/(cols.length-1),`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`));
   }else if(item.lr?.bw){
-   grd.addColorStop(0,'#111');grd.addColorStop(0.5,'#777');grd.addColorStop(1,'#eee');
+   grd.addColorStop(0,'#141417');grd.addColorStop(0.5,'#6b6b73');grd.addColorStop(1,'#e8e8ec');
   }else{
    const t=item.lr?.temp||0,v=item.lr?.vib||0;
-   grd.addColorStop(0,t>6?'#5b3216':t<-6?'#16325b':'#252730');
-   grd.addColorStop(1,t>6?'#e8a85c':t<-6?'#60a5fa':v>12?'#6366f1':'#525260');
+   grd.addColorStop(0,t>6?'#5b3216':t<-6?'#16325b':'#23252d');
+   grd.addColorStop(1,t>6?'#e8a85c':t<-6?'#60a5fa':v>12?'#6366f1':'#4c4e5b');
   }
   g.fillStyle=grd;g.fillRect(0,0,tw,th);
   return;
@@ -354,12 +364,11 @@ function renderPresetMiniThumb(cv,item){
  g.drawImage(src,0,0,tw,th);
  if(item.reset)return;
 
- // Adaptive Blur Background mini thumbnail preview
  if(item.blurBg&&!item.blurBg.reset){
   const sd=g.getImageData(0,0,tw,th).data;
   const bcv=bc(tw,th),bg=bcv.getContext('2d',{willReadFrequently:true});
-  bg.filter=`blur(${Math.max(1.5,(item.blurBg.amt||10)*0.22)}px)`;
-  if(item.blurBg.swirl){bg.save();bg.translate(tw/2,th/2);bg.rotate(0.08);bg.scale(1.08,1.08);bg.drawImage(src,-tw/2,-th/2,tw,th);bg.restore()}
+  bg.filter=`blur(${Math.max(2,(item.blurBg.amt||10)*0.32)}px)`;
+  if(item.blurBg.swirl){bg.save();bg.translate(tw/2,th/2);bg.rotate(0.06);bg.scale(1.06,1.06);bg.drawImage(src,-tw/2,-th/2,tw,th);bg.restore()}
   else bg.drawImage(src,0,0,tw,th);
   const bd=bg.getImageData(0,0,tw,th).data;
   const img=g.createImageData(tw,th),out=img.data;
@@ -381,7 +390,6 @@ function renderPresetMiniThumb(cv,item){
  }
 
  const img=g.getImageData(0,0,tw,th),d=img.data;
- // Gradient Map / Swatch-based Cinema & Film look thumbnail
  const swCols=parseHexColors(item.sw||'');
  if((item.toneIdx!==undefined||item.gmProIdx!==undefined)&&swCols.length>=2){
   const mix=item.toneIdx!==undefined?0.85:0.78;
@@ -397,20 +405,19 @@ function renderPresetMiniThumb(cv,item){
   return;
  }
  if((item.gradeId||item.polId)&&swCols.length>=2){
-  const mix=item.polId?0.42:0.48;
+  const mix=item.polId?0.38:0.42;
   for(let i=0;i<d.length;i+=4){
    const lum=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
    const f=lum*(swCols.length-1),idx=Math.min(swCols.length-2,Math.floor(f)),t=f-idx;
    const c0=swCols[idx],c1=swCols[idx+1];
-   d[i]=Math.min(255,Math.max(0,d[i]*(1-mix)+(c0[0]+(c1[0]-c0[0])*t)*mix*1.12));
-   d[i+1]=Math.min(255,Math.max(0,d[i+1]*(1-mix)+(c0[1]+(c1[1]-c0[1])*t)*mix*1.12));
-   d[i+2]=Math.min(255,Math.max(0,d[i+2]*(1-mix)+(c0[2]+(c1[2]-c0[2])*t)*mix*1.12));
+   d[i]=Math.min(255,Math.max(0,d[i]*(1-mix)+(c0[0]+(c1[0]-c0[0])*t)*mix*1.1));
+   d[i+1]=Math.min(255,Math.max(0,d[i+1]*(1-mix)+(c0[1]+(c1[1]-c0[1])*t)*mix*1.1));
+   d[i+2]=Math.min(255,Math.max(0,d[i+2]*(1-mix)+(c0[2]+(c1[2]-c0[2])*t)*mix*1.1));
   }
   g.putImageData(img,0,0);
   return;
  }
 
- // Fast Lightroom Develop + Light + Custom Sliders mini preview
  const lr=item.lr||(item.customSliders?{
   exp:+item.customSliders['lr-exp']||0,con:+item.customSliders['lr-con']||0,
   hi:+item.customSliders['lr-hi']||0,sh:+item.customSliders['lr-sh']||0,
@@ -454,7 +461,7 @@ function hydrateVisibleThumbs(container,lookup){
  if(!canvases.length)return;
  let idx=0;
  const step=()=>{
-  const end=Math.min(canvases.length,idx+12);
+  const end=Math.min(canvases.length,idx+6);
   for(;idx<end;idx++){
    const cv=canvases[idx];
    const it=lookup.get(cv.dataset.tk);
@@ -486,7 +493,6 @@ function applyAdaptiveBlurBg(cfg){
  const blurCv=bc(W,H),bg=blurCv.getContext('2d',{willReadFrequently:true});
  bg.filter=`blur(${blurPx}px)`;
  if(cfg.swirl){
-  // Subtle optical swirl bokeh effect on blurred background layer
   bg.save();bg.translate(W/2,H/2);bg.rotate(0.025*sc);bg.scale(1.03,1.03);bg.drawImage(srcCv,-W/2,-H/2);bg.restore();
  }else{
   bg.drawImage(srcCv,0,0);
@@ -509,17 +515,20 @@ function applyAdaptiveBlurBg(cfg){
   }
  }
  outIm=null;fcache=null;cdirty=true;draw();
- notify(`Applied Adaptive Blur (${blurPx}px)`);
+ notify(`Applied Blur (${blurPx}px)`);
 }
 
-function setPreviewStatus(name){
- const bar=$('lr-pb-preview-bar');
- if(!bar)return;
- if(name){
-  bar.hidden=false;
-  bar.innerHTML=`<span class="lr-pb-dot"></span><span>Live preview: <strong>${esc(name)}</strong></span>`;
+function updateFooterStatus(previewName=''){
+ const el=$('lr-pb-status');if(!el)return;
+ if(previewName){
+  el.className='lr-pb-status is-preview';
+  el.innerHTML=`<span class="lr-pb-dot"></span><span>Previewing <strong>${esc(previewName)}</strong></span>`;
+ }else if(lastAppliedItem&&!lastAppliedItem.reset){
+  el.className='lr-pb-status is-active';
+  el.innerHTML=`<span>Active: <strong>${esc(lastAppliedItem.name)}</strong></span>`;
  }else{
-  bar.hidden=true;
+  el.className='lr-pb-status';
+  el.innerHTML=`<span>Hover to preview, click to apply</span>`;
  }
 }
 
@@ -527,12 +536,14 @@ function applyPresetObject(item,silent=false){
  if(!base){if(!silent)notify('Open a photo first');return}
  if(!silent){
   clearBlurHoverOverlay();
-  hoverSnap=null;hoverActiveKey='';setPreviewStatus('');
-  lastAppliedItem=item;
+  hoverSnap=null;hoverActiveKey='';
+  lastAppliedItem=item.reset?null:item;
+  updateFooterStatus('');
  }
  if(item.reset){
   resetLightroomAndAdj();
   if(!silent&&blurBgSnap)applyAdaptiveBlurBg({reset:true});
+  if(typeof draw==='function')draw(true);
   if(!silent)notify('Reset look');
   return;
  }
@@ -541,32 +552,40 @@ function applyPresetObject(item,silent=false){
   applyAdaptiveBlurBg(item.blurBg);return;
  }
  clearBlurHoverOverlay();
+
  if(item.gradeId){
-  const allCat=document.querySelector('#gp-cats [data-gc="all"]');
-  if(allCat&&!allCat.classList.contains('on'))allCat.click();
-  const btn=document.querySelector(`#lr-recipes [data-gpid="${item.gradeId}"]`);
-  if(btn){
-   if($('gp-intensity')){$('gp-intensity').value=String(Math.min(150,Math.max(10,presetStrength)))}
-   btn.click();
-   if(!silent)notify(`Applied ${item.name}`);
+  resetLightroomAndAdj();
+  const sc=Math.min(1.5,Math.max(0.1,presetStrength/100));
+  if(typeof window._totoneApplyGradePreset==='function'){
+   if($('gp-intensity'))$('gp-intensity').value=String(Math.round(sc*100));
+   window._totoneApplyGradePreset(item.gradeId,sc,!silent);
    return;
   }
  }
  if(item.gmProIdx!==undefined){
-  const cards=document.querySelectorAll('#gm-pro-presets .gm-pre-card');
-  const btn=cards[item.gmProIdx];
-  if(btn){btn.click();if(!silent)notify(`Applied Gradient: ${item.name}`);return}
+  resetLightroomAndAdj();
+  const cols=parseHexColors(item.sw||'').map(rgb=>'#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join(''));
+  if(cols.length>=2&&typeof setStops==='function'){
+   if($('str'))$('str').value=String(Math.min(100,presetStrength));
+   setStops(cols,null,false);
+   if($('gradient-enabled'))$('gradient-enabled').checked=true;
+   if(typeof draw==='function')draw(true);
+   if(!silent)notify(`Applied ${item.name}`);
+   return;
+  }
  }
  if(item.toneIdx!==undefined&&typeof P!=='undefined'&&P[item.toneIdx]){
+  resetLightroomAndAdj();
   const tp=P[item.toneIdx];
   if(typeof setStops==='function'){
    if(typeof cur!=='undefined')cur=item.toneIdx;
    if($('str'))$('str').value=String(Math.min(100,presetStrength));
-   if($('gradient-enabled')){$('gradient-enabled').checked=true}
    if(typeof setMapSettings==='function'&&tp.map)setMapSettings(tp.map);
-   setStops(tp.s,tp.pos);
-   if(typeof showP==='function')showP($('q')?.value?.toLowerCase()||'');
-   if(!silent)notify(`Applied Tone: ${tp.n}`);
+   setStops(tp.s,tp.pos,false);
+   if($('gradient-enabled'))$('gradient-enabled').checked=true;
+   if(!silent&&typeof showP==='function')showP($('q')?.value?.toLowerCase()||'');
+   if(typeof draw==='function')draw(true);
+   if(!silent)notify(`Applied ${tp.n}`);
   }
   return;
  }
@@ -581,25 +600,27 @@ function applyPresetObject(item,silent=false){
   document.querySelector('.tabs [data-t="filters"]')?.click();
   const btn=document.querySelector(`#psfx-grid [data-fx="${item.fxId}"]`);
   if(btn)btn.click();
-  notify(`Previewing FX: ${item.name}`);
+  notify(`Opened FX: ${item.name}`);
   return;
  }
  if(item.customSliders){
+  resetLightroomAndAdj();
   Object.entries(item.customSliders).forEach(([id,val])=>setSliderVal(id,val));
-  if(item.gradientEnabled!==undefined&&$('gradient-enabled')){
-   $('gradient-enabled').checked=!!item.gradientEnabled;
-   if(item.stops&&typeof setStops==='function')setStops(item.stops,item.stopPos||null);
+  if(item.gradientEnabled&&item.stops&&typeof setStops==='function'){
+   setStops(item.stops,item.stopPos||null,false);
+   if($('gradient-enabled'))$('gradient-enabled').checked=true;
+  }else if($('gradient-enabled')){
+   $('gradient-enabled').checked=false;
   }
-  if(typeof draw==='function')draw();
+  if(typeof draw==='function')draw(true);
   if(!silent)notify(`Applied "${item.name}"`);
   return;
  }
 
- // Apply Lightroom Develop + Light sliders scaled cleanly by Amount (0..150%)!
  const sc=presetStrength/100;
  resetLightroomAndAdj();
  const lr=item.lr||{};
- if(lr.bw&&$('lr-bw')&&!$('lr-bw').classList.contains('on'))$('lr-bw').click();
+ setBwOn(!!lr.bw);
  const map={temp:'lr-temp',tint:'lr-tint',exp:'lr-exp',con:'lr-con',hi:'lr-hi',sh:'lr-sh',wh:'lr-wh',bl:'lr-bl',tex:'lr-tex',cla:'lr-cla',deh:'lr-deh',vib:'lr-vib',sat:'lr-sat'};
  Object.entries(map).forEach(([k,id])=>{
   if(lr[k]!==undefined){
@@ -609,7 +630,7 @@ function applyPresetObject(item,silent=false){
  });
  const adj=item.adj||{};
  Object.entries(adj).forEach(([id,val])=>setSliderVal(id,Math.round(val*sc)));
- if(typeof draw==='function')draw();
+ if(typeof draw==='function')draw(true);
  if(!silent)notify(`Applied ${item.name}`);
 }
 
@@ -622,14 +643,13 @@ function scheduleHoverPreview(key,item){
   if(!hoverSnap)hoverSnap=captureWorkspaceSnap();
   hoverActiveKey=key;
   applyPresetObject(item,true);
-  setPreviewStatus(item.name);
- },45);
+  updateFooterStatus(item.name);
+ },55);
 }
 
 function cancelHoverPreview(restore=true){
  clearTimeout(hoverTimer);hoverTimer=0;
  clearBlurHoverOverlay();
- setPreviewStatus('');
  if(restore&&hoverSnap){
   const s=hoverSnap;
   hoverSnap=null;hoverActiveKey='';
@@ -637,6 +657,7 @@ function cancelHoverPreview(restore=true){
  }else{
   hoverSnap=null;hoverActiveKey='';
  }
+ updateFooterStatus('');
 }
 
 function saveCurrentAsUserPreset(){
@@ -661,105 +682,82 @@ function saveCurrentAsUserPreset(){
 
 function getAllDynamicGroups(){
  const groups=PRESET_GROUPS.map(g=>({...g,items:g.items.slice()}));
-
- // Pull ALL 24 Cinema & 3D LUT Grade Presets live from #lr-recipes!
- const gpCards=[...document.querySelectorAll('#lr-recipes [data-gpid]')];
- if(gpCards.length){
+ const gpList=window._totoneGradePresets||[];
+ if(gpList.length){
   groups.push({
    id:'cinema-grades',
-   title:`Cinema & Grade Looks (${gpCards.length})`,
-   items:gpCards.map((el,i)=>({
-    name:el.querySelector('strong')?.textContent||el.dataset.gpid,
-    sub:el.querySelector('small')?.textContent||'',
-    sw:el.querySelector('.gp-swatch')?.style?.background||'',
-    rec:i<4,
-    gradeId:el.dataset.gpid
-   }))
+   title:'Cinema & Grade Looks',
+   items:gpList.map((p,i)=>({name:p.name,sub:p.sub||'',sw:p.sw||'',rec:i<4,gradeId:p.id}))
   });
+ }else{
+  const gpCards=[...document.querySelectorAll('#lr-recipes [data-gpid]')];
+  if(gpCards.length){
+   groups.push({
+    id:'cinema-grades',
+    title:'Cinema & Grade Looks',
+    items:gpCards.map((el,i)=>({
+     name:el.querySelector('strong')?.textContent||el.dataset.gpid,
+     sw:el.querySelector('.gp-swatch')?.style?.background||'',
+     rec:i<4,gradeId:el.dataset.gpid
+    }))
+   });
+  }
  }
-
- // Pull ALL Pro Gradient Map Presets live from #gm-pro-presets!
  const gmCards=[...document.querySelectorAll('#gm-pro-presets .gm-pre-card')];
  if(gmCards.length){
   groups.push({
    id:'pro-gradmaps',
-   title:`Pro Gradient Maps (${gmCards.length})`,
+   title:'Pro Gradient Maps',
    items:gmCards.map((el,i)=>({
     name:el.querySelector('small')?.textContent||('Gradient '+(i+1)),
     sw:el.querySelector('.gm-pre-bar')?.style?.background||'',
-    rec:i<2,
-    gmProIdx:i
+    rec:i<2,gmProIdx:i
    }))
   });
  }
-
- // Pull ALL Totone Tone & Gradient Map Presets live from core.js P!
  if(typeof P!=='undefined'&&Array.isArray(P)&&P.length){
   groups.push({
    id:'tone-maps',
-   title:`Tone & Duotone Presets (${P.length})`,
+   title:'Tone & Duotone Presets',
    items:P.map((tp,idx)=>({
-    name:tp.n,
-    rec:idx<3,
-    toneIdx:idx,
+    name:tp.n,rec:idx<3,toneIdx:idx,
     sw:tp.s?`linear-gradient(90deg,${tp.s.join(',')})`:''
    }))
   });
  }
-
- // Pull ALL Polaroid & Film Stocks live from #pol-stock-grid!
  const polCards=[...document.querySelectorAll('#pol-stock-grid [data-ps]')];
  if(polCards.length){
   groups.push({
    id:'film-stocks',
-   title:`Film & Polaroid Stocks (${polCards.length})`,
+   title:'Film & Polaroid Stocks',
    items:polCards.map((el,i)=>({
     name:el.querySelector('span')?.textContent||el.dataset.ps,
     sw:el.querySelector('i')?.style?.background||'',
-    rec:i===0||i===6,
-    polId:el.dataset.ps
+    rec:i===0||i===6,polId:el.dataset.ps
    }))
   });
  }
-
- // Pull ALL Creative FX & Optical Filters dynamically from #psfx-grid!
  const fxCards=[...document.querySelectorAll('#psfx-grid [data-fx]')];
  if(fxCards.length){
   groups.push({
    id:'creative-fx',
-   title:`Creative FX & Optical (${fxCards.length})`,
-   items:fxCards.map((el,i)=>({
+   title:'Creative FX & Optical',
+   items:fxCards.map(el=>({
     name:el.textContent.trim()||el.dataset.fx,
     rec:el.dataset.fx==='fisheye8mm'||el.dataset.fx==='chrome'||el.dataset.fx==='crt',
     fxId:el.dataset.fx
    }))
-  });
- }else{
-  groups.push({
-   id:'creative-fx',
-   title:'Creative FX & Optical',
-   items:[
-    {name:'8mm Circular Fisheye',rec:true,fxId:'fisheye8mm'},
-    {name:'180° Skate Dome',fxId:'fisheye180'},
-    {name:'15mm Full Fisheye',fxId:'fisheye'},
-    {name:'Liquid Chrome',fxId:'chrome'},
-    {name:'CRT Phosphor',fxId:'crt'},
-    {name:'VHS Glitch',fxId:'glitch'},
-    {name:'Infrared Aerochrome',fxId:'aerochrome'},
-    {name:'Thermal FLIR',fxId:'thermal'},
-    {name:'Cyber Neon Edges',fxId:'neonedge'},
-    {name:'Tilt-Shift Focus',fxId:'tiltshift'}
-   ]
   });
  }
  return groups;
 }
 
 /* =====================================================================
-   PART 2: RENDER CLEAN LIGHTROOM-STYLE PRESETS BROWSER PANEL
+   PART 2: CLEAN VISUAL PRESETS BROWSER (2-COL LIVE PREVIEW GRID + LIST)
    ===================================================================== */
 let pbContainer=null;
 let pbCurrentLookup=new Map();
+
 function buildPresetsBrowserEl(){
  if(pbContainer)return pbContainer;
  const el=document.createElement('div');
@@ -771,20 +769,38 @@ function buildPresetsBrowserEl(){
    <button type="button" class="on" data-pbt="all">All</button>
    <button type="button" data-pbt="yours">Yours</button>
   </div>
+  <div id="lr-pb-nophoto" class="lr-pb-nophoto" hidden>
+   <span>Open a photo for live previews</span>
+   <button type="button" id="lr-pb-open-btn" class="pri">Open</button>
+  </div>
   <div class="lr-pb-search-wrap">
-   <input type="search" id="lr-pb-search" placeholder="Search all presets…" aria-label="Search all presets">
-   <button type="button" id="lr-pb-hover-tog" class="on" title="Hover any preset to live-preview it on your canvas">Live</button>
-   <button type="button" id="lr-pb-fold-tog" title="Expand or collapse all preset headings">Fold</button>
+   <div class="lr-pb-search-box">
+    <svg class="lr-pb-sico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+    <input type="search" id="lr-pb-search" placeholder="Search presets" aria-label="Search presets">
+   </div>
+   <button type="button" id="lr-pb-view-tog" class="lr-pb-ico-btn" title="Switch between Grid and List view" aria-label="Toggle Grid or List view">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+   </button>
+   <button type="button" id="lr-pb-hover-tog" class="lr-pb-ico-btn on" title="Live preview on hover (On)" aria-label="Toggle live hover preview">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+   </button>
   </div>
   <div class="lr-pb-list" id="lr-pb-list"></div>
-  <div id="lr-pb-preview-bar" class="lr-pb-preview-bar" hidden></div>
-  <div class="lr-pb-foot">
-   <label style="margin:0;flex:1">Amount <input type="range" id="lr-pb-amt" min="10" max="150" value="100"><output id="lr-pb-amt-v">100%</output></label>
-   <button type="button" id="lr-pb-reset">Reset</button>
+  <div class="lr-pb-foot-wrap">
+   <div id="lr-pb-status" class="lr-pb-status"><span>Hover to preview</span></div>
+   <div class="lr-pb-foot">
+    <label class="lr-pb-amt-lbl"><span>Amount</span><input type="range" id="lr-pb-amt" min="10" max="150" value="100"><output id="lr-pb-amt-v">100%</output></label>
+    <button type="button" id="lr-pb-orig" class="lr-pb-ico-btn" title="Hold to compare original photo" aria-label="Compare original"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg></button>
+    <button type="button" id="lr-pb-reset" class="lr-pb-ico-btn" title="Reset active preset" aria-label="Reset preset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+   </div>
   </div>
  `;
  pbContainer=el;
 
+ const ICO_GRID='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>';
+ const ICO_LIST='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
+
+ el.querySelector('#lr-pb-open-btn').addEventListener('click',()=>$('open')?.click());
  el.querySelector('.lr-pb-tabs').addEventListener('click',e=>{
   const b=e.target.closest('[data-pbt]');if(!b)return;
   cancelHoverPreview(true);
@@ -792,28 +808,25 @@ function buildPresetsBrowserEl(){
   renderPresetsBrowser();
  });
  el.querySelector('#lr-pb-search').addEventListener('input',()=>{cancelHoverPreview(true);renderPresetsBrowser()});
+ el.querySelector('#lr-pb-view-tog').addEventListener('click',e=>{
+  pbView=pbView==='grid'?'list':'grid';
+  e.currentTarget.innerHTML=pbView==='grid'?ICO_LIST:ICO_GRID;
+  renderPresetsBrowser();
+ });
  el.querySelector('#lr-pb-hover-tog').addEventListener('click',e=>{
   liveHoverEnabled=!liveHoverEnabled;
   e.currentTarget.classList.toggle('on',liveHoverEnabled);
+  e.currentTarget.title=liveHoverEnabled?'Live preview on hover (On)':'Live preview on hover (Off)';
   if(!liveHoverEnabled)cancelHoverPreview(true);
-  notify(liveHoverEnabled?'Live hover preview ON':'Live hover preview OFF',1200);
- });
- el.querySelector('#lr-pb-fold-tog').addEventListener('click',e=>{
-  const groups=getAllDynamicGroups();
-  const anyOpen=pbOpenGroups.size>0;
-  if(anyOpen)pbOpenGroups.clear();
-  else groups.forEach(g=>pbOpenGroups.add(g.id));
-  e.currentTarget.textContent=pbOpenGroups.size?'Fold':'All';
-  if(pbTab!=='all'){pbTab='all'}
-  renderPresetsBrowser();
+  notify(liveHoverEnabled?'Live hover preview on':'Live hover preview off',1100);
  });
  el.querySelector('#lr-pb-amt').addEventListener('input',e=>{
   presetStrength=+e.target.value||100;
   const o=el.querySelector('#lr-pb-amt-v');if(o)o.textContent=presetStrength+'%';
   if(!lastAppliedItem||lastAppliedItem.reset)return;
-  if(lastAppliedItem.gradeId&&$('gp-intensity')){
-   $('gp-intensity').value=String(Math.min(150,Math.max(10,presetStrength)));
-   $('gp-intensity').dispatchEvent(new Event('input',{bubbles:true}));
+  if(lastAppliedItem.gradeId&&typeof window._totoneApplyGradePreset==='function'){
+   if($('gp-intensity'))$('gp-intensity').value=String(presetStrength);
+   window._totoneApplyGradePreset(lastAppliedItem.gradeId,presetStrength/100,false);
    return;
   }
   if(lastAppliedItem.toneIdx!==undefined&&$('str')){
@@ -822,18 +835,28 @@ function buildPresetsBrowserEl(){
    return;
   }
   if(!lastAppliedItem.polId&&!lastAppliedItem.fxId&&lastAppliedItem.gmProIdx===undefined){
-   applyPresetObject(lastAppliedItem);
+   applyPresetObject(lastAppliedItem,false);
   }
  });
+ // Hold "Original" button to compare before/after cleanly
+ const origBtn=el.querySelector('#lr-pb-orig');
+ const holdOn=()=>{if(!base)return;if(typeof showOrig!=='undefined'){showOrig=true;if(typeof draw==='function')draw(true)}};
+ const holdOff=()=>{if(typeof showOrig!=='undefined'&&showOrig){showOrig=false;if(typeof draw==='function')draw(true)}};
+ origBtn.addEventListener('pointerdown',holdOn);
+ origBtn.addEventListener('pointerup',holdOff);
+ origBtn.addEventListener('pointerleave',holdOff);
+ origBtn.addEventListener('pointercancel',holdOff);
+
  el.querySelector('#lr-pb-reset').addEventListener('click',()=>{
   cancelHoverPreview(false);
-  applyPresetObject({reset:true});
-  el.querySelectorAll('.lr-pb-item.on').forEach(x=>x.classList.remove('on'));
+  applyPresetObject({reset:true},false);
+  el.querySelectorAll('.lr-pb-item.on,.lr-pb-card.on').forEach(x=>x.classList.remove('on'));
  });
 
  const listEl=el.querySelector('#lr-pb-list');
- // Refresh mini thumbnails automatically if user opened a new photo since last render
  el.addEventListener('pointerenter',()=>{
+  const np=el.querySelector('#lr-pb-nophoto');
+  if(np)np.hidden=!!base;
   if(!base)return;
   const prevSig=thumbSrcSig;
   getThumbSourceCanvas();
@@ -843,42 +866,53 @@ function buildPresetsBrowserEl(){
  return el;
 }
 
-function wirePresetRowHover(btn,key,item){
+function wirePresetHover(btn,key,item){
  btn.addEventListener('pointerenter',()=>scheduleHoverPreview(key,item));
- btn.addEventListener('focus',()=>scheduleHoverPreview(key,item));
+ btn.addEventListener('pointerleave',()=>{
+  if(hoverActiveKey===key)cancelHoverPreview(true);
+ });
+}
+
+function makePresetCardHTML(key,item,sub='',dataAttr='data-pbi',dataVal=key){
+ const isOn=lastAppliedItem?.name===item.name;
+ if(pbView==='grid'){
+  return `<button type="button" class="lr-pb-card${isOn?' on':''}" ${dataAttr}="${dataVal}" title="${esc(item.name)}"><div class="lr-pb-card-img"><canvas class="lr-pb-thumb" width="124" height="78" data-tk="${key}"></canvas></div><span class="lr-pb-card-lbl">${esc(item.name)}</span>${sub?`<small class="lr-pb-card-sub">${esc(sub)}</small>`:''}</button>`;
+ }
+ return `<button type="button" class="lr-pb-item${isOn?' on':''}" ${dataAttr}="${dataVal}"><canvas class="lr-pb-thumb is-list" width="124" height="78" data-tk="${key}"></canvas><span class="lr-pb-meta"><span>${esc(item.name)}</span>${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;
 }
 
 function renderPresetsBrowser(){
  if(!pbContainer)return;
  cancelHoverPreview(true);
  pbContainer.querySelectorAll('.lr-pb-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.pbt===pbTab));
- const foldBtn=pbContainer.querySelector('#lr-pb-fold-tog');
- if(foldBtn)foldBtn.textContent=pbOpenGroups.size?'Fold':'All';
+ const np=pbContainer.querySelector('#lr-pb-nophoto');if(np)np.hidden=!!base;
  const list=pbContainer.querySelector('#lr-pb-list');
  const q=(pbContainer.querySelector('#lr-pb-search')?.value||'').trim().toLowerCase();
  if(!list)return;
  pbCurrentLookup=new Map();
+ updateFooterStatus('');
 
  if(pbTab==='yours'){
   if(!userPresets.length){
-   list.innerHTML=`<div class="lr-pb-empty"><p class="note">No saved presets yet. Grade a photo and click <strong>+</strong> above to save it here.</p><button type="button" class="pri" id="lr-pb-save-first">+ Save Current Look</button></div>`;
+   list.innerHTML=`<div class="lr-pb-empty"><p class="note">No saved presets yet. Grade your photo and click <strong>+ Save</strong> above to keep it here.</p><button type="button" class="pri" id="lr-pb-save-first">+ Save Current Look</button></div>`;
    list.querySelector('#lr-pb-save-first')?.addEventListener('click',saveCurrentAsUserPreset);
    return;
   }
   const filtered=userPresets.filter(p=>!q||p.name.toLowerCase().includes(q));
-  list.innerHTML=filtered.map((p,i)=>{
+  list.innerHTML=`<div class="lr-pb-items ${pbView==='grid'?'is-grid':'is-list'}">${filtered.map((p,i)=>{
    const k='u'+i;pbCurrentLookup.set(k,p);
-   return `<div class="lr-pb-user-row"><button type="button" class="lr-pb-item" data-up="${i}"><canvas class="lr-pb-thumb" width="48" height="32" data-tk="${k}"></canvas><span>${esc(p.name)}</span></button><button type="button" class="lr-pb-del" data-updel="${i}" title="Delete preset">x</button></div>`;
-  }).join('');
+   return `<div class="lr-pb-user-wrap">${makePresetCardHTML(k,p,'','data-up',i)}<button type="button" class="lr-pb-del" data-updel="${i}" title="Delete saved preset">✕</button></div>`;
+  }).join('')}</div>`;
   list.querySelectorAll('[data-up]').forEach(b=>{
    const idx=+b.dataset.up,item=filtered[idx];if(!item)return;
-   wirePresetRowHover(b,'u'+idx,item);
+   wirePresetHover(b,'u'+idx,item);
    b.addEventListener('click',()=>{
-    list.querySelectorAll('.lr-pb-item').forEach(x=>x.classList.toggle('on',x===b));
     applyPresetObject(item,false);
+    renderPresetsBrowser();
    });
   });
-  list.querySelectorAll('[data-updel]').forEach(b=>b.addEventListener('click',()=>{
+  list.querySelectorAll('[data-updel]').forEach(b=>b.addEventListener('click',e=>{
+   e.stopPropagation();
    const idx=userPresets.indexOf(filtered[+b.dataset.updel]);
    if(idx>=0){userPresets.splice(idx,1);saveUserPresets();renderPresetsBrowser()}
   }));
@@ -890,42 +924,50 @@ function renderPresetsBrowser(){
  if(pbTab==='recommended'){
   const recs=[];
   groups.forEach(g=>g.items.forEach(it=>{if(it.rec&&(!q||it.name.toLowerCase().includes(q)||g.title.toLowerCase().includes(q)))recs.push({group:g.title,item:it})}));
-  list.innerHTML=recs.length?recs.map((r,idx)=>{
-   const k='r'+idx;pbCurrentLookup.set(k,r.item);
-   return `<button type="button" class="lr-pb-item${lastAppliedItem?.name===r.item.name?' on':''}" data-reci="${idx}"><canvas class="lr-pb-thumb" width="48" height="32" data-tk="${k}"></canvas><span class="lr-pb-meta"><span>${esc(r.item.name)}</span><small>${esc(r.group)}</small></span></button>`;
-  }).join(''):'<p class="note" style="padding:10px">No matching presets.</p>';
+  list.innerHTML=recs.length
+   ?`<div class="lr-pb-items ${pbView==='grid'?'is-grid':'is-list'}">${recs.map((r,idx)=>{
+    const k='r'+idx;pbCurrentLookup.set(k,r.item);
+    return makePresetCardHTML(k,r.item,r.group,'data-reci',idx);
+   }).join('')}</div>`
+   :'<p class="note" style="padding:14px">No matching presets.</p>';
   list.querySelectorAll('[data-reci]').forEach(b=>{
    const idx=+b.dataset.reci,r=recs[idx];if(!r)return;
-   wirePresetRowHover(b,'r'+idx,r.item);
+   wirePresetHover(b,'r'+idx,r.item);
    b.addEventListener('click',()=>{
-    list.querySelectorAll('.lr-pb-item').forEach(x=>x.classList.toggle('on',x===b));
     applyPresetObject(r.item,false);
+    renderPresetsBrowser();
    });
   });
   hydrateVisibleThumbs(list,pbCurrentLookup);
   return;
  }
 
- // 'all' tab: Lightroom collapsible accordion groups with generous click targets & live thumbnails!
+ // 'all' tab: clean collapsible headings with generous chevron hit targets & live 2-col preview grid!
  const htmlParts=[];
  let seq=0;
  groups.forEach(g=>{
   const matched=g.items.filter(it=>!q||it.name.toLowerCase().includes(q)||g.title.toLowerCase().includes(q));
   if(!matched.length)return;
   const isOpen=q?true:pbOpenGroups.has(g.id);
-  const rows=matched.map(it=>{
+  const cards=matched.map(it=>{
    const key='i'+(seq++);
    pbCurrentLookup.set(key,it);
-   return `<button type="button" class="lr-pb-item${lastAppliedItem?.name===it.name?' on':''}" data-pbi="${key}"><canvas class="lr-pb-thumb" width="48" height="32" data-tk="${key}"></canvas><span>${esc(it.name)}</span></button>`;
+   return makePresetCardHTML(key,it,'','data-pbi',key);
   }).join('');
   htmlParts.push(`
    <div class="lr-pb-grp${isOpen?' open':''}" data-g="${g.id}">
-    <button type="button" class="lr-pb-ghead" data-gtog="${g.id}" aria-expanded="${isOpen?'true':'false'}"><span class="lr-pb-chev-box" aria-hidden="true"><span class="lr-pb-chev"></span></span><strong>${esc(g.title)}</strong><em class="lr-pb-cnt">${matched.length}</em></button>
-    <div class="lr-pb-gbody" ${isOpen?'':'hidden'}>${rows}</div>
+    <button type="button" class="lr-pb-ghead" data-gtog="${g.id}" aria-expanded="${isOpen?'true':'false'}">
+     <span class="lr-pb-chev-box" aria-hidden="true"><svg class="lr-pb-chev-svg" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+     <strong>${esc(g.title)}</strong>
+     <em class="lr-pb-cnt">${matched.length}</em>
+    </button>
+    <div class="lr-pb-gbody" ${isOpen?'':'hidden'}>
+     <div class="lr-pb-items ${pbView==='grid'?'is-grid':'is-list'}">${cards}</div>
+    </div>
    </div>
   `);
  });
- list.innerHTML=htmlParts.length?htmlParts.join(''):'<p class="note" style="padding:10px">No matching presets found.</p>';
+ list.innerHTML=htmlParts.length?htmlParts.join(''):'<p class="note" style="padding:14px">No matching presets found.</p>';
 
  list.querySelectorAll('[data-gtog]').forEach(btn=>{
   btn.addEventListener('click',()=>{
@@ -943,15 +985,16 @@ function renderPresetsBrowser(){
    }else{
     pbOpenGroups.delete(gid);
    }
-   if(foldBtn)foldBtn.textContent=pbOpenGroups.size?'Fold':'All';
   });
  });
  list.querySelectorAll('[data-pbi]').forEach(btn=>{
   const key=btn.dataset.pbi,it=pbCurrentLookup.get(key);if(!it)return;
-  wirePresetRowHover(btn,key,it);
+  wirePresetHover(btn,key,it);
   btn.addEventListener('click',()=>{
-   list.querySelectorAll('.lr-pb-item').forEach(x=>x.classList.toggle('on',x===btn));
+   const st=list.scrollTop;
    applyPresetObject(it,false);
+   renderPresetsBrowser();
+   list.scrollTop=st;
   });
  });
  hydrateVisibleThumbs(list,pbCurrentLookup);
@@ -960,7 +1003,7 @@ function renderPresetsBrowser(){
 /* =====================================================================
    PART 3: MULTI-PANEL SPLIT DOCK & FLOATING DRAGGABLE WINDOWS MANAGER
    ===================================================================== */
-const dockedMap=new Map(); // panelId -> {col, pn, origParent, origNext, floating}
+const dockedMap=new Map();
 let floatZ=26;
 
 function ensureMultiDock(){
@@ -970,7 +1013,7 @@ function ensureMultiDock(){
  if(!mainEl||!asideEl)return null;
  dock=document.createElement('div');
  dock.id='multi-dock';
- dock.setAttribute('aria-label','Popped-out side panels');
+ dock.setAttribute('aria-label','Side-by-side workspace panels');
  mainEl.insertBefore(dock,asideEl);
  return dock;
 }
@@ -1003,7 +1046,6 @@ function closePoppedPanel(id){
   }else{
    entry.origParent.appendChild(entry.pn);
   }
-  // Keep .on only if it's the currently active main sidebar tab
   entry.pn.classList.toggle('on',typeof tab!=='undefined'&&tab===id);
  }
  entry.col.remove();
@@ -1011,42 +1053,44 @@ function closePoppedPanel(id){
  updateSplitBadge();
 }
 
-function toggleFloatPanel(id,forceFloat){
+function closeAllPoppedPanels(){
+ [...dockedMap.keys()].forEach(k=>closePoppedPanel(k));
+}
+
+function toggleFloatPanel(id){
  const entry=dockedMap.get(id);if(!entry)return;
  const dock=ensureMultiDock();if(!dock)return;
- const nextFloat=typeof forceFloat==='boolean'?forceFloat:!entry.floating;
- if(nextFloat===entry.floating){
-  if(entry.floating)entry.col.style.zIndex=String(++floatZ);
-  return;
- }
- entry.floating=nextFloat;
+ entry.floating=!entry.floating;
  const btn=entry.col.querySelector('[data-mdact="float"]');
  if(entry.floating){
-  const floatCount=[...dockedMap.values()].filter(x=>x!==entry&&x.floating).length;
   entry.col.classList.add('is-float');
   entry.col.style.zIndex=String(++floatZ);
-  const stepX=(floatCount%4)*34,stepY=(floatCount%5)*28;
-  const startX=Math.max(56,window.innerWidth-660-stepX-(Math.floor(floatCount/4)*40));
-  const startY=Math.min(Math.max(56,62+stepY),Math.max(56,window.innerHeight-320));
-  entry.col.style.left=startX+'px';
-  entry.col.style.top=startY+'px';
+  const offset=dockedMap.size*22;
+  entry.col.style.left=Math.max(60,window.innerWidth-680-offset)+'px';
+  entry.col.style.top=(60+offset)+'px';
   document.body.appendChild(entry.col);
-  if(btn)btn.textContent='Dock';
+  if(btn){btn.classList.add('on');btn.title='Dock back to side panel'}
  }else{
   entry.col.classList.remove('is-float');
   entry.col.style.left='';entry.col.style.top='';entry.col.style.zIndex='';
   dock.appendChild(entry.col);
-  if(btn)btn.textContent='Float';
+  if(btn){btn.classList.remove('on');btn.title='Detach as floating window'}
  }
- updateSplitBadge();
 }
 
-function openPoppedPanel(id,opts){
- const wantFloat=!!(opts&&opts.float);
+function switchAsideToTab(tId){
+ const btn=document.querySelector(`.tabs [data-t="${tId}"]`);
+ if(!btn)return;
+ const cat=btn.dataset.cat;
+ if(cat)document.querySelector(`#cat-tabs [data-cat="${cat}"]`)?.click();
+ btn.click();
+}
+
+function openPoppedPanel(id,startFloating=false){
  if(dockedMap.has(id)){
-  const existing=dockedMap.get(id);
-  if(wantFloat&&!existing.floating)toggleFloatPanel(id,true);
-  const col=existing.col;
+  const entry=dockedMap.get(id);
+  const col=entry.col;
+  if(startFloating&&!entry.floating)toggleFloatPanel(id);
   col.classList.remove('jump-flash');void col.offsetWidth;col.classList.add('jump-flash');
   if(col.classList.contains('is-float'))col.style.zIndex=String(++floatZ);
   return;
@@ -1063,9 +1107,9 @@ function openPoppedPanel(id,opts){
  head.innerHTML=`
   <strong>${esc(isPresets?'Presets':meta.label)}</strong>
   <div class="mdock-acts">
-   ${isPresets?'<button type="button" data-mdact="save" title="Save current look as a custom preset">+</button>':''}
-   <button type="button" data-mdact="float" title="Switch between docked side panel and floating window">Float</button>
-   <button type="button" data-mdact="close" title="Close panel">✕</button>
+   ${isPresets?'<button type="button" class="mdock-ico" data-mdact="save" title="Save current look as a custom preset" aria-label="Save preset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>':''}
+   <button type="button" class="mdock-ico" data-mdact="float" title="Detach as floating window" aria-label="Float or dock panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 9h6v6"/></svg></button>
+   <button type="button" class="mdock-ico" data-mdact="close" title="Close panel" aria-label="Close panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
  `;
  col.appendChild(head);
@@ -1079,6 +1123,10 @@ function openPoppedPanel(id,opts){
   const pb=buildPresetsBrowserEl();
   body.appendChild(pb);
   renderPresetsBrowser();
+  // Auto-pair: if main sidebar is on old Presets tab ('tone'), switch it to Grade so you never see duplicate Presets!
+  if(typeof tab!=='undefined'&&tab==='tone'&&!dockedMap.has('grade')){
+   switchAsideToTab('grade');
+  }
  }else{
   pn=$('p-'+id);
   if(!pn){notify('Panel not found');return}
@@ -1086,25 +1134,21 @@ function openPoppedPanel(id,opts){
   origNext=pn.nextSibling;
   pn.classList.add('on','is-popped-pn');
   body.appendChild(pn);
-  // If user popped out the currently active tab, switch main <aside> to Grade or Layers so aside isn't blank!
   if(typeof tab!=='undefined'&&tab===id){
-   const fallback=id==='grade'?'tone':id==='layers'?'grade':'grade';
-   if(!dockedMap.has(fallback)){
-    document.querySelector(`.tabs [data-t="${fallback}"]`)?.click();
-   }
+   const fallback=id==='grade'?'layers':id==='layers'?'grade':'grade';
+   if(!dockedMap.has(fallback))switchAsideToTab(fallback);
   }
  }
 
  dock.appendChild(col);
- col.addEventListener('pointerdown',()=>{if(col.classList.contains('is-float'))col.style.zIndex=String(++floatZ)});
  makeHeaderDraggable(col,head);
  dockedMap.set(id,{col,pn,origParent,origNext,floating:false});
 
  head.querySelector('[data-mdact="save"]')?.addEventListener('click',saveCurrentAsUserPreset);
  head.querySelector('[data-mdact="float"]')?.addEventListener('click',()=>toggleFloatPanel(id));
  head.querySelector('[data-mdact="close"]')?.addEventListener('click',()=>closePoppedPanel(id));
- if(wantFloat)toggleFloatPanel(id,true);
- else updateSplitBadge();
+ if(startFloating)toggleFloatPanel(id);
+ updateSplitBadge();
 }
 
 function updateSplitBadge(){
@@ -1114,6 +1158,7 @@ function updateSplitBadge(){
   cnt.hidden=!dockedMap.size;
  }
  $('split-panel-btn')?.classList.toggle('on',dockedMap.size>0);
+ document.body.classList.toggle('has-multi-dock',dockedMap.size>0);
  syncAsidePoppedNotice();
  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
 }
@@ -1138,7 +1183,6 @@ function syncAsidePoppedNotice(){
  }
 }
 
-// Keep popped-out panels always visible even when user switches tabs in main <aside>!
 document.querySelectorAll('.tabs button, #cat-tabs button').forEach(b=>{
  b.addEventListener('click',()=>{
   setTimeout(()=>{
@@ -1154,146 +1198,89 @@ document.querySelectorAll('.tabs button, #cat-tabs button').forEach(b=>{
 });
 
 /* =====================================================================
-   PART 4: WIRE UI TRIGGERS (MULTI-WINDOW MENU + TAB SHORTCUTS + CTRL+K)
+   PART 4: ORGANIZED PANELS MENU (QUICK LAYOUTS + GROUPED PANELS)
    ===================================================================== */
-const WORKSPACE_LAYOUTS=[
- {id:'colorist',label:'Presets + Grade',panels:['presets-browser','grade']},
- {id:'retouch',label:'Mask + Grade',panels:['masking','grade']},
- {id:'design',label:'Layers + Type',panels:['layers','text']}
-];
-
-function applyWorkspaceLayout(panels,asFloat){
- panels.forEach(pid=>openPoppedPanel(pid,{float:!!asFloat}));
- buildSplitMenu();
-}
-
 function buildSplitMenu(){
  const menu=$('split-panel-menu');if(!menu)return;
- const hasOpen=dockedMap.size>0;
- const anyDocked=[...dockedMap.values()].some(e=>!e.floating);
- const anyFloat=[...dockedMap.values()].some(e=>e.floating);
  menu.innerHTML=`
-  <div class="spm-head">
-   <strong>Open Multiple Windows</strong>
-   <small>Click to toggle side-by-side, or ⧉ to float. Menu stays open.</small>
+  <div class="spm-head"><strong>Workspace Layouts</strong><small>Open multiple panels side-by-side</small></div>
+  <div class="spm-presets">
+   <button type="button" data-wlay="presets-grade" class="${dockedMap.has('presets-browser')&&dockedMap.size===1?'on':''}"><strong>Presets + Grade</strong><small>Lightroom split</small></button>
+   <button type="button" data-wlay="layers-grade" class="${dockedMap.has('layers')&&dockedMap.size===1?'on':''}"><strong>Layers + Grade</strong><small>Design split</small></button>
+   <button type="button" data-wlay="single" class="${dockedMap.size===0?'on':''}"><strong>Single Panel</strong><small>Default view</small></button>
   </div>
-  <div class="spm-presets" aria-label="Quick multi-window combos">
-   ${WORKSPACE_LAYOUTS.map(l=>`<button type="button" data-wlayout="${l.id}" title="Open ${esc(l.label)} together">${esc(l.label)}</button>`).join('')}
-  </div>
-  <div class="spm-grid">
-   ${PANEL_CATALOG.map(p=>{
-     const entry=dockedMap.get(p.id);
-     const isOpen=!!entry;
-     const isFloat=!!(entry&&entry.floating);
-     return `<div class="spm-item${isOpen?' on':''}${isFloat?' fl':''}">
-       <button type="button" class="spm-main" data-pop="${p.id}" title="${isOpen?'Close '+esc(p.label):'Open '+esc(p.label)+' side-by-side'}">${esc(p.label)}</button>
-       <button type="button" class="spm-flt" data-pop-float="${p.id}" title="${isFloat?'Dock '+esc(p.label)+' back to side':'Open '+esc(p.label)+' as floating window'}">${isFloat?'Dock':'⧉'}</button>
-     </div>`;
-   }).join('')}
-  </div>
-  ${hasOpen?`<div class="bar spm-foot">
-   ${anyDocked?'<button type="button" id="spm-float-all">Float All</button>':''}
-   ${anyFloat?'<button type="button" id="spm-dock-all">Dock All</button>':''}
-   <button type="button" id="spm-close-all">Close All (${dockedMap.size})</button>
-  </div>`:'<div class="spm-tip">Tip: Shift+Click a tab to split, Right-Click a tab to float.</div>'}
+  ${PANEL_GROUPS.map(g=>`
+   <div class="spm-sec-lbl">${esc(g.group)}</div>
+   <div class="spm-grid">
+    ${g.items.map(p=>`<button type="button" data-pop="${p.id}" class="${dockedMap.has(p.id)?'on':''}">${dockedMap.has(p.id)?'✓ ':''}${esc(p.label)}</button>`).join('')}
+   </div>
+  `).join('')}
  `;
- menu.querySelectorAll('[data-wlayout]').forEach(btn=>{
-  btn.addEventListener('click',e=>{
-   e.stopPropagation();
-   const lay=WORKSPACE_LAYOUTS.find(x=>x.id===btn.dataset.wlayout);
-   if(lay)applyWorkspaceLayout(lay.panels,e.shiftKey);
+ menu.querySelectorAll('[data-wlay]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+   const lay=btn.dataset.wlay;
+   closeAllPoppedPanels();
+   if(lay==='presets-grade'){
+    openPoppedPanel('presets-browser');
+    switchAsideToTab('grade');
+   }else if(lay==='layers-grade'){
+    openPoppedPanel('layers');
+    switchAsideToTab('grade');
+   }
+   menu.hidden=true;
   });
  });
  menu.querySelectorAll('[data-pop]').forEach(btn=>{
-  btn.addEventListener('click',e=>{
-   e.stopPropagation();
+  btn.addEventListener('click',()=>{
    const id=btn.dataset.pop;
    if(dockedMap.has(id))closePoppedPanel(id);
    else openPoppedPanel(id);
-   buildSplitMenu();
+   menu.hidden=true;
   });
- });
- menu.querySelectorAll('[data-pop-float]').forEach(btn=>{
-  btn.addEventListener('click',e=>{
-   e.stopPropagation();
-   const id=btn.dataset.popFloat;
-   const entry=dockedMap.get(id);
-   if(entry&&entry.floating)toggleFloatPanel(id,false);
-   else openPoppedPanel(id,{float:true});
-   buildSplitMenu();
-  });
- });
- menu.querySelector('#spm-float-all')?.addEventListener('click',e=>{
-  e.stopPropagation();
-  [...dockedMap.keys()].forEach(k=>toggleFloatPanel(k,true));
-  buildSplitMenu();
- });
- menu.querySelector('#spm-dock-all')?.addEventListener('click',e=>{
-  e.stopPropagation();
-  [...dockedMap.keys()].forEach(k=>toggleFloatPanel(k,false));
-  buildSplitMenu();
- });
- menu.querySelector('#spm-close-all')?.addEventListener('click',e=>{
-  e.stopPropagation();
-  [...dockedMap.keys()].forEach(k=>closePoppedPanel(k));
-  menu.hidden=true;
  });
 }
 
-function toggleSplitMenu(e){
- if(e)e.stopPropagation();
+$('split-panel-btn')?.addEventListener('click',e=>{
+ e.stopPropagation();
  const menu=$('split-panel-menu');if(!menu)return;
  const willOpen=menu.hidden;
  if(willOpen)buildSplitMenu();
  menu.hidden=!willOpen;
-}
-
-$('split-panel-btn')?.addEventListener('click',toggleSplitMenu);
-$('quick-panels-btn')?.addEventListener('click',toggleSplitMenu);
+});
 document.addEventListener('click',e=>{
  const menu=$('split-panel-menu');
- if(menu&&!menu.hidden&&!e.target.closest('#split-panel-menu')&&!e.target.closest('#split-panel-btn')&&!e.target.closest('#quick-panels-btn'))menu.hidden=true;
+ if(menu&&!menu.hidden&&!e.target.closest('#split-panel-menu')&&!e.target.closest('#split-panel-btn'))menu.hidden=true;
 });
 window.addEventListener('keydown',e=>{
- if(e.key==='Escape'){const menu=$('split-panel-menu');if(menu&&!menu.hidden)menu.hidden=true}
+ if(e.key==='Escape'){
+  const menu=$('split-panel-menu');
+  if(menu&&!menu.hidden)menu.hidden=true;
+  cancelHoverPreview(true);
+ }
 });
 
-function getActivePoppableId(){
- const curTab=typeof tab!=='undefined'?tab:'grade';
- return curTab==='tone'?'presets-browser':curTab;
-}
-
 $('popout-presets-btn')?.addEventListener('click',()=>openPoppedPanel('presets-browser'));
-$('popout-active-btn')?.addEventListener('click',()=>openPoppedPanel(getActivePoppableId()));
-$('float-active-btn')?.addEventListener('click',()=>openPoppedPanel(getActivePoppableId(),{float:true}));
-
-// Fast tab shortcuts: Shift+Click or Middle-Click any tab -> split side-by-side; Right-Click -> float window!
-document.querySelectorAll('.tabs button[data-t]').forEach(btn=>{
- const tid=btn.dataset.t==='tone'?'presets-browser':btn.dataset.t;
- btn.addEventListener('click',e=>{
-  if(e.shiftKey){
-   e.preventDefault();e.stopImmediatePropagation();
-   openPoppedPanel(tid);
-  }
- },true);
- btn.addEventListener('auxclick',e=>{
-  if(e.button===1){
-   e.preventDefault();
-   openPoppedPanel(tid);
-  }
- });
- btn.addEventListener('contextmenu',e=>{
-  e.preventDefault();
-  openPoppedPanel(tid,{float:true});
- });
+$('popout-active-btn')?.addEventListener('click',()=>{
+ const curTab=typeof tab!=='undefined'?tab:'grade';
+ openPoppedPanel(curTab==='tone'?'presets-browser':curTab,false);
+});
+$('float-active-btn')?.addEventListener('click',()=>{
+ const curTab=typeof tab!=='undefined'?tab:'grade';
+ openPoppedPanel(curTab==='tone'?'presets-browser':curTab,true);
+});
+$('quick-panels-btn')?.addEventListener('click',e=>{
+ e.stopPropagation();
+ $('split-panel-btn')?.click();
 });
 
 window._totoneOpenPanel=openPoppedPanel;
 window._totoneOpenPresetsBrowser=()=>openPoppedPanel('presets-browser');
+
 $('file')?.addEventListener('change',()=>{
  thumbSrcCanvas=null;thumbSrcSig='';
  setTimeout(()=>{
   if(pbContainer&&dockedMap.has('presets-browser')){
+   const np=pbContainer.querySelector('#lr-pb-nophoto');if(np)np.hidden=!!base;
    const list=pbContainer.querySelector('#lr-pb-list');
    if(list)hydrateVisibleThumbs(list,pbCurrentLookup);
   }

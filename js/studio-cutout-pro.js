@@ -418,6 +418,12 @@ $('gp-reset')?.addEventListener('click',()=>{
 });
 
 renderGradePresetGrid();
+window._totoneGradePresets=GRADE_PRESETS;
+window._totoneApplyGradePreset=(id,scale=1,announce=false)=>{
+ const p=GRADE_PRESETS.find(x=>x.id===id)||null;
+ if(announce){activeGradePreset=p;renderGradePresetGrid()}
+ applyGradePreset(p,scale,announce);
+};
 
 /* ========== 4. Figma/Canva Layer Alignment & Fit Bar ========== */
 $('layer-align-bar')?.addEventListener('click',e=>{
