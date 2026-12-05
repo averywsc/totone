@@ -812,9 +812,12 @@ function buildPresetsBrowserEl(){
  });
  el.querySelector('#lr-pb-search').addEventListener('input',()=>{cancelHoverPreview(true);renderPresetsBrowser()});
  el.querySelector('#lr-pb-view-tog').addEventListener('click',e=>{
+  const listEl=el.querySelector('#lr-pb-list');
+  const st=listEl?listEl.scrollTop:0;
   pbView=pbView==='grid'?'list':'grid';
   e.currentTarget.innerHTML=pbView==='grid'?ICO_LIST:ICO_GRID;
   renderPresetsBrowser();
+  if(listEl)listEl.scrollTop=st;
  });
  el.querySelector('#lr-pb-hover-tog').addEventListener('click',e=>{
   liveHoverEnabled=!liveHoverEnabled;
@@ -914,8 +917,9 @@ function renderPresetsBrowser(){
    const idx=+b.dataset.up,item=filtered[idx];if(!item)return;
    wirePresetHover(b,'u'+idx,item);
    b.addEventListener('click',()=>{
+    list.querySelectorAll('.lr-pb-card.on,.lr-pb-item.on').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
     applyPresetObject(item,false);
-    renderPresetsBrowser();
    });
   });
   list.querySelectorAll('[data-updel]').forEach(b=>b.addEventListener('click',e=>{
@@ -941,8 +945,9 @@ function renderPresetsBrowser(){
    const idx=+b.dataset.reci,r=recs[idx];if(!r)return;
    wirePresetHover(b,'r'+idx,r.item);
    b.addEventListener('click',()=>{
+    list.querySelectorAll('.lr-pb-card.on,.lr-pb-item.on').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
     applyPresetObject(r.item,false);
-    renderPresetsBrowser();
    });
   });
   hydrateVisibleThumbs(list,pbCurrentLookup);
@@ -966,6 +971,7 @@ function renderPresetsBrowser(){
     <button type="button" class="lr-pb-ghead" data-gtog="${g.id}" aria-expanded="${isOpen?'true':'false'}">
      <span class="lr-pb-chev-box" aria-hidden="true"><svg class="lr-pb-chev-svg" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
      <strong>${esc(g.title)}</strong>
+     <span class="lr-pb-close-hint">Close</span>
      <em class="lr-pb-cnt">${matched.length}</em>
     </button>
     <div class="lr-pb-gbody" ${isOpen?'':'hidden'}>
@@ -991,6 +997,10 @@ function renderPresetsBrowser(){
     hydrateVisibleThumbs(body,pbCurrentLookup);
    }else{
     pbOpenGroups.delete(gid);
+    // Keep collapsed heading smoothly in view if user closed it from halfway down a long group!
+    if(grp&&grp.offsetTop<list.scrollTop){
+     list.scrollTop=Math.max(0,grp.offsetTop-4);
+    }
    }
   });
  });
@@ -998,10 +1008,9 @@ function renderPresetsBrowser(){
   const key=btn.dataset.pbi,it=pbCurrentLookup.get(key);if(!it)return;
   wirePresetHover(btn,key,it);
   btn.addEventListener('click',()=>{
-   const st=list.scrollTop;
+   list.querySelectorAll('.lr-pb-card.on,.lr-pb-item.on').forEach(x=>x.classList.remove('on'));
+   btn.classList.add('on');
    applyPresetObject(it,false);
-   renderPresetsBrowser();
-   list.scrollTop=st;
   });
  });
  hydrateVisibleThumbs(list,pbCurrentLookup);

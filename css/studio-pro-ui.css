@@ -4175,7 +4175,8 @@ body.ui-pro #stage-hud button:hover{
 body.ui-pro.has-multi-dock #stage-hud #hud-zout,
 body.ui-pro.has-multi-dock #stage-hud #hud-zoom-val,
 body.ui-pro.has-multi-dock #stage-hud #hud-zin{display:none!important}
-body.ui-pro.has-multi-dock #stage-hud button{padding:0 7px}
+body.ui-pro.has-multi-dock #stage-hud{max-width:calc(100% - 10px);gap:0;padding:2px 4px}
+body.ui-pro.has-multi-dock #stage-hud button{padding:0 6px;font-size:10.5px}
 body.ui-pro #nav-minimap{
  bottom:54px!important;
  left:12px!important;
@@ -4206,6 +4207,162 @@ body.mdock-resizing{
  user-select:none!important;
 }
 .lr-pb-status[hidden]{display:none!important}
+
+/* ============================================================
+   v11.4.0 Sticky Open Preset Headers & Studio Visual Craft Polish
+   ============================================================ */
+
+/* 1. Sticky Open Accordion Headers (Pin to Top While Scrolling Long Groups Like Tone & Duotone!) */
+.lr-pb-list{position:relative;padding:0 0 12px}
+.lr-pb-grp.open > .lr-pb-ghead{
+ position:sticky;
+ top:0;
+ z-index:6;
+ background:var(--panel)!important;
+ border-bottom:1px solid rgba(255,255,255,.08)!important;
+ box-shadow:0 6px 16px rgba(0,0,0,.32);
+ color:#ffffff!important;
+}
+.lr-pb-close-hint{
+ display:none;
+ font-size:10.5px;
+ font-weight:500;
+ color:#93c5fd;
+ padding:2px 7px;
+ border-radius:999px;
+ background:rgba(47,124,246,.16);
+ flex:none;
+}
+.lr-pb-grp.open > .lr-pb-ghead:hover .lr-pb-close-hint{display:inline-block}
+.lr-pb-grp.open > .lr-pb-ghead:hover .lr-pb-cnt{display:none}
+
+/* Smooth GPU-composited thumbnail zoom on hover */
+.lr-pb-card canvas.lr-pb-thumb{
+ transition:transform .22s cubic-bezier(.2,.8,.2,1);
+}
+.lr-pb-card:hover canvas.lr-pb-thumb{
+ transform:scale(1.04);
+}
+.lr-pb-card-img::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ background:linear-gradient(180deg,transparent 65%,rgba(0,0,0,.22) 100%);
+}
+
+/* 2. Sleek Segmented Control for Basic Light & Tone (Auto | B&W | HDR | Reset) */
+body.ui-pro .lr-top-bar{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:2px!important;
+ padding:2px;
+ border-radius:8px;
+ background:rgba(255,255,255,.04);
+ border:1px solid rgba(255,255,255,.06);
+ margin:4px 0 8px!important;
+}
+body.ui-pro .lr-top-bar button{
+ background:transparent!important;
+ border:0!important;
+ border-radius:6px!important;
+ min-height:26px!important;
+ padding:0 4px!important;
+ font-size:11.5px!important;
+ font-weight:500;
+ color:#b8b8c4!important;
+}
+body.ui-pro .lr-top-bar button:hover{
+ background:rgba(255,255,255,.07)!important;
+ color:#ffffff!important;
+}
+body.ui-pro .lr-top-bar button[aria-pressed="true"]{
+ background:rgba(255,255,255,.14)!important;
+ color:#ffffff!important;
+ font-weight:600;
+}
+
+/* 3. Refined Category Filter Chips (.el-chips, #gp-cats) */
+body.ui-pro .el-chips{
+ gap:4px!important;
+}
+body.ui-pro .el-chips button{
+ height:24px;
+ min-height:24px!important;
+ padding:0 9px!important;
+ font-size:11px!important;
+ font-weight:500;
+ border-radius:999px!important;
+ background:rgba(255,255,255,.045)!important;
+ border:1px solid rgba(255,255,255,.06)!important;
+ color:#b0b0bc!important;
+ transition:background .13s ease,color .13s ease,border-color .13s ease;
+}
+body.ui-pro .el-chips button:hover{
+ background:rgba(255,255,255,.09)!important;
+ color:#ffffff!important;
+}
+body.ui-pro .el-chips button.on{
+ background:#ececef!important;
+ border-color:transparent!important;
+ color:#141416!important;
+ font-weight:600!important;
+}
+
+/* 4. Calmer Sidebar Details Rhythm & Tighter Slider Flow */
+body.ui-pro aside details{
+ padding-bottom:10px;
+ margin-bottom:4px;
+ border-bottom:1px solid rgba(255,255,255,.055)!important;
+}
+body.ui-pro aside details:last-child{border-bottom:0!important}
+body.ui-pro aside details > summary{
+ padding:6px 4px;
+ border-radius:6px;
+ transition:background .12s ease,color .12s ease;
+}
+body.ui-pro aside details > summary:hover{
+ background:rgba(255,255,255,.04);
+ color:#ffffff;
+}
+body.ui-pro .lr-sliders label{
+ margin:5px 0!important;
+}
+
+/* 5. Whisper-Quiet Bottom Status Bar & Top-Left Layers Pill */
+body.ui-pro #status-bar{
+ background:var(--panel)!important;
+ border-top:1px solid rgba(255,255,255,.06)!important;
+ min-height:26px!important;
+ padding:0 12px!important;
+ font-size:11px!important;
+ color:#888896!important;
+ font-variant-numeric:tabular-nums;
+}
+body.ui-pro #status-bar button,
+body.ui-pro #status-bar .sb-pill{
+ background:transparent!important;
+ border:0!important;
+ border-radius:5px!important;
+ color:#9a9aa8!important;
+ font-size:11px!important;
+ padding:2px 7px!important;
+ min-height:20px!important;
+ transition:background .12s ease,color .12s ease;
+}
+body.ui-pro #status-bar button:hover,
+body.ui-pro #status-bar .sb-pill:hover{
+ background:rgba(255,255,255,.08)!important;
+ color:#ffffff!important;
+}
+body.ui-pro #all-layers-btn b{
+ background:rgba(255,255,255,.12);
+ color:#d8d8e2;
+ padding:1px 6px;
+ border-radius:999px;
+ font-size:10.5px;
+ font-weight:600;
+}
 
 @media (max-width:760px){
  #multi-dock,.split-panel-wrap,#popout-presets-btn,#aside-win-bar{display:none!important}
