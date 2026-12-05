@@ -1,16 +1,16 @@
 /* Totone PWA Offline Service Worker (Network-First so updates apply immediately, offline cache fallback) */
-const CACHE='totone-app-v11.0';
+const CACHE='totone-app-v11.1';
 const CORE=[
  './','./index.html','./manifest.json','./og-preview.png',
- './css/core.css?v=4','./css/studio.css?v=4','./css/studio-pro-ui.css?v=38','./css/seo-landing.css',
+ './css/core.css?v=5','./css/studio.css?v=4','./css/studio-pro-ui.css?v=40','./css/seo-landing.css',
  './js/seo-landing.js',
- './js/core.js?v=99','./js/studio-canva.js?v=98','./js/studio-ps.js?v=97','./js/studio-ux.js',
+ './js/core.js?v=100','./js/studio-canva.js?v=98','./js/studio-ps.js?v=97','./js/studio-ux.js',
  './js/studio-lightroom.js','./js/studio-ai.js?v=932','./js/studio-pro.js',
  './js/studio-settings.js?v=110','./js/studio-magic.js?v=97','./js/studio-power.js',
  './js/studio-overlays.js','./js/studio-lab10.js','./js/studio-polish.js?v=97',
  './js/studio-cutout-pro.js','./js/studio-sessions.js?v=85','./js/studio-pages.js?v=87',
  './js/studio-ultimate.js?v=99','./js/studio-nextgen.js?v=941','./js/studio-wave6.js',
- './js/studio-wave7.js','./js/studio-crop-pro.js','./js/studio-polaroid.js','./js/studio-stickers.js','./js/studio-creative.js','./js/studio-fontmaker.js','./js/studio-masking.js?v=97','./js/studio-hf-open.js?v=932','./js/studio-toolkit.js?v=932','./js/studio-moodboard.js?v=89','./js/studio-rulers.js?v=98','./js/studio-gradmap-pro.js?v=94','./js/studio-contextmenu.js?v=932','./js/studio-media-batch.js?v=97','./js/studio-v9.js?v=97','./js/studio-printsize.js?v=98','./js/studio-mosaic.js?v=103','./js/studio-workspace.js?v=110','./js/studio-extend.js'
+ './js/studio-wave7.js','./js/studio-crop-pro.js','./js/studio-polaroid.js','./js/studio-stickers.js','./js/studio-creative.js','./js/studio-fontmaker.js','./js/studio-masking.js?v=97','./js/studio-hf-open.js?v=932','./js/studio-toolkit.js?v=932','./js/studio-moodboard.js?v=89','./js/studio-rulers.js?v=98','./js/studio-gradmap-pro.js?v=94','./js/studio-contextmenu.js?v=932','./js/studio-media-batch.js?v=97','./js/studio-v9.js?v=97','./js/studio-printsize.js?v=98','./js/studio-mosaic.js?v=103','./js/studio-workspace.js?v=112','./js/studio-extend.js'
 ];
 
 self.addEventListener('install',e=>{

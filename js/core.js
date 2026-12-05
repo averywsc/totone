@@ -1429,7 +1429,7 @@ const isField=t=>t.matches&&t.matches('input,select,textarea,button,[role=button
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!isField(e.target)&&base){e.preventDefault();spaceDown=true;c.style.cursor='grab'}
   if((e.ctrlKey||e.metaKey)&&e.key==='0'){e.preventDefault();$('zoom').value='0';$('zoom').onchange()}});
 document.addEventListener('keyup',e=>{if(e.code==='Space'){spaceDown=false;if(!pan)curs()}});
-document.querySelectorAll('h3').forEach(h=>{const sec=document.createElement('div');sec.className='sec';let n=h.nextElementSibling;while(n&&n.tagName!=='H3'){const nx=n.nextElementSibling;sec.appendChild(n);n=nx}h.after(sec);
+document.querySelectorAll('h3').forEach(h=>{if(h.closest('.msk-top-head,.el-cors-card,.mdock-head,[data-no-collapse]'))return;const sec=document.createElement('div');sec.className='sec';let n=h.nextElementSibling;while(n&&n.tagName!=='H3'){const nx=n.nextElementSibling;sec.appendChild(n);n=nx}h.after(sec);
   h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded','true');const key='sec:'+h.textContent,tog=v=>{sec.hidden=!v;h.setAttribute('aria-expanded',String(v))};
   try{if(localStorage.getItem(key)==='0')tog(false)}catch(x){}
   h.onclick=()=>{const v=sec.hidden;tog(v);try{localStorage.setItem(key,v?'1':'0')}catch(x){}};h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.click()}}});

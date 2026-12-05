@@ -29,9 +29,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono&family=Monoton&family=Rubik+Mono+One&family=DM+Serif+Display&family=Cormorant+Garamond&family=Poppins&family=Archivo+Black&family=Shrikhand&family=Satisfy&family=Staatliches&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Black+Ops+One&family=Bungee&family=Special+Elite&family=Yeseva+One&family=Major+Mono+Display&family=Rock+Salt&family=Gloria+Hallelujah&family=Sacramento&family=Great+Vibes&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/core.css?v=4">
+<link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=38">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=40">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
@@ -232,6 +232,11 @@
 <button role="tab" data-t="video" data-cat="video" hidden title="Upload Video, Frame-by-Frame Inspector &amp; Contact Sheet Studio">Video Frames</button>
 </div>
 <nav id="panel-jump-bar" aria-label="Jump to section in active tab" hidden></nav>
+<div id="aside-win-bar" aria-label="Multi-window quick actions">
+<button type="button" id="popout-active-btn" title="Pop current tab out side-by-side (or Shift+Click any tab)">Split Tab</button>
+<button type="button" id="float-active-btn" title="Open current tab as a draggable floating window (or Right-Click any tab)">Float Window</button>
+<button type="button" id="quick-panels-btn" title="Open multiple panels or floating windows at once">+ Windows</button>
+</div>
 
 <div class="pn" id="p-ai">
 <div class="bg-rm-box ai-hero-card">
@@ -2150,7 +2155,13 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v11.0.0
+<pre id="patch-notes-text" class="patch-notes-pre">v11.1.0
+- Pop-Out Presets Browser Live Previews &amp; Easier Accordion Controls:
+  - Instant Hover-on-Canvas Live Preview: hover any preset in Recommended, All, or Yours to preview it live on your photo (including non-destructive Adaptive Background Blur preview) and restore automatically when moving away; toggle Live preview on/off anytime
+  - Live Photo Thumbnails: every preset row renders a real mini graded thumbnail of your currently open photo (lazy-hydrated per expanded heading for zero lag)
+  - Easier-to-Click Accordion Arrows: enlarged 36px group headers with dedicated 26x26px chevron hit targets, crisp hover feedback, preset counts, and a 1-click Fold / All toggle
+
+v11.0.0
 - Multi-Panel Split Workspace &amp; Floating Panels: click "Panels" in the top bar to open 2, 3, or more tool panels side-by-side at once (e.g., Presets + Grade + Layers) or click "Float" to drag any panel freely over the canvas with zero sidebar duplication or lag
 - Lightroom-Style Pop-Out Presets Browser: click "Pop Out Presets" (or Panels / Presets) for a dedicated Presets-only column with Recommended, All, and Yours tabs, live search, Amount slider (10-150%), Save (+) custom presets, and collapsible accordion headings for EVERY preset type:
   - Adaptive: Portrait, Sky, Subject, Landscape, Blur Background (Subtle, Strong, Circle, Bubble, Geometric, Ring, Oval + Swirl variants)
@@ -3171,7 +3182,7 @@ v1.0.0
 <button type="button" id="mos-busy-cancel" style="margin-top:8px">Cancel Upload</button>
 </div>
 </div>
-<script defer src="js/core.js?v=99"></script>
+<script defer src="js/core.js?v=100"></script>
 <script defer src="js/studio-canva.js?v=98"></script>
 <script defer src="js/studio-ps.js?v=97"></script>
 <script defer src="js/studio-ux.js"></script>
@@ -3207,7 +3218,7 @@ v1.0.0
 <script defer src="js/studio-v9.js?v=97"></script>
 <script defer src="js/studio-printsize.js?v=98"></script>
 <script defer src="js/studio-mosaic.js?v=103"></script>
-<script defer src="js/studio-workspace.js?v=110"></script>
+<script defer src="js/studio-workspace.js?v=112"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>
