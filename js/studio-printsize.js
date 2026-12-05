@@ -98,21 +98,30 @@
    const labelEvery=majorStepPx<22*k?2:1;
 
    ctx.save();
-   // 1. Minor grid lines (0.5 cm / 0.25 in)
+   ctx.globalCompositeOperation='source-over';
+   ctx.globalAlpha=1;
+   ctx.setLineDash([]);
+   // 1. Minor grid lines (0.5 cm / 0.25 in) - high-contrast dual stroke so visible on dark & light photos!
    if(minorStepPx>=8*k){
-    ctx.strokeStyle='rgba(37,99,235,0.13)';
-    ctx.lineWidth=0.75*k;
+    ctx.strokeStyle='rgba(0,0,0,0.22)';
+    ctx.lineWidth=1.3*k;
     ctx.beginPath();
     for(let x=minorStepPx;x<W;x+=minorStepPx){ctx.moveTo(x,0);ctx.lineTo(x,H)}
     for(let y=minorStepPx;y<H;y+=minorStepPx){ctx.moveTo(0,y);ctx.lineTo(W,y)}
     ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,0.22)';
+    ctx.lineWidth=0.75*k;
+    ctx.stroke();
    }
-   // 2. Major 1 cm / 1 in grid lines
-   ctx.strokeStyle='rgba(37,99,235,0.34)';
-   ctx.lineWidth=1.1*k;
+   // 2. Major 1 cm / 1 in grid lines - crisp dual-contrast stroke visible on pitch-black & pure-white!
+   ctx.strokeStyle='rgba(0,0,0,0.45)';
+   ctx.lineWidth=2.0*k;
    ctx.beginPath();
    for(let x=majorStepPx;x<W;x+=majorStepPx){ctx.moveTo(x,0);ctx.lineTo(x,H)}
    for(let y=majorStepPx;y<H;y+=majorStepPx){ctx.moveTo(0,y);ctx.lineTo(W,y)}
+   ctx.stroke();
+   ctx.strokeStyle='rgba(255,255,255,0.58)';
+   ctx.lineWidth=1.0*k;
    ctx.stroke();
 
    // 3. Crisp translucent ruler bars along top & left canvas edges
@@ -241,12 +250,15 @@
    const on=physGridMode!=='off';
    hudBtn.classList.toggle('on',on);
    hudBtn.setAttribute('aria-pressed',String(on));
-   hudBtn.textContent=physGridMode==='cm'?'cm Grid: ON':physGridMode==='in'?'in Grid: ON':'cm Grid';
+   hudBtn.textContent=physGridMode==='cm'?'cm Grid':physGridMode==='in'?'in Grid':'cm Grid';
   }
-  if(typeof draw==='function')draw();
-  if(physGridMode==='cm')notify('1 cm measuring grid & ruler ON',1300);
-  else if(physGridMode==='in')notify('1 inch measuring grid & ruler ON',1300);
-  else notify('Physical ruler grid OFF',1100);
+  if(typeof base!=='undefined'&&base){
+   if(typeof draw==='function')draw(true);
+   if(typeof render==='function')render(true);
+  }
+  if(physGridMode==='cm')notify('1 cm measuring grid & ruler ON (click again for inches)',1400);
+  else if(physGridMode==='in')notify('1 inch measuring grid & ruler ON (click again for off)',1400);
+  else notify('Measuring grid OFF',1100);
  }
  window._totoneSetPhysGrid=setPhysGridMode;
  $('hud-cmgrid')?.addEventListener('click',()=>{

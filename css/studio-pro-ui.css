@@ -4630,10 +4630,17 @@ body.ui-pro .lr-pb-card-lbl{
 }
 body.ui-pro .lr-pb-card.on .lr-pb-card-lbl{color:#ffffff}
 
-/* 7. Calm Stage HUD & Refined Primary Export CTA */
+/* 7. Calm Stage HUD (Locked to Bottom Center of Viewport Above Status Bar) & Refined Primary Export CTA */
 body.ui-pro #stage-hud{
- background:rgba(22,22,26,.88)!important;
- border:1px solid rgba(255,255,255,.07)!important;
+ position:fixed!important;
+ bottom:34px!important;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:25!important;
+ background:rgba(22,22,26,.9)!important;
+ backdrop-filter:blur(12px);
+ border:1px solid rgba(255,255,255,.09)!important;
+ box-shadow:0 8px 26px rgba(0,0,0,.5)!important;
  padding:3px 6px!important;
 }
 body.ui-pro #stage-hud button.on,

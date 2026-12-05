@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=45">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=46">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
@@ -2155,7 +2155,12 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v11.6.0
+<pre id="patch-notes-text" class="patch-notes-pre">v11.7.0
+- Bottom Canvas HUD Locked to Screen Bottom: fixed #stage-hud cleanly above the status bar centered over the canvas so it never scrolls or floats over your photo when zoomed in
+- Fixed Compare &amp; Original Buttons: clicking Compare (in the bottom HUD) or the Compare icon (in Presets) now reliably click-toggles between your original photo and edited view (synced across both buttons)
+- Fixed cm Grid &amp; Grid/Rulers Visibility: upgraded cm / inch measuring grid lines to dual-contrast dark+light strokes so they show clearly on both dark and light photos, repaint immediately on click, and keep Grid &amp; Rulers aligned on zoom/scroll
+
+v11.6.0
 - Click-Again to Toggle Off Presets: clicking any active preset a second time now turns it off cleanly across the Pop-Out Presets Browser (All / Recommended / Yours, including Adaptive Background Blur), Grade Presets (24 Cinema Looks), and inline Tone &amp; Duotone Presets
 
 v11.5.0
@@ -3215,11 +3220,11 @@ v1.0.0
 <script defer src="js/core.js?v=101"></script>
 <script defer src="js/studio-canva.js?v=98"></script>
 <script defer src="js/studio-ps.js?v=97"></script>
-<script defer src="js/studio-ux.js"></script>
+<script defer src="js/studio-ux.js?v=117"></script>
 <script defer src="js/studio-lightroom.js"></script>
 <script defer src="js/studio-ai.js?v=932"></script>
 <script defer src="js/studio-pro.js"></script>
-<script defer src="js/studio-settings.js?v=110"></script>
+<script defer src="js/studio-settings.js?v=117"></script>
 <script defer src="js/studio-magic.js?v=97"></script>
 <script defer src="js/studio-power.js"></script>
 <script defer src="js/studio-overlays.js"></script>
@@ -3246,9 +3251,9 @@ v1.0.0
 <script defer src="js/studio-contextmenu.js?v=932"></script>
 <script defer src="js/studio-media-batch.js?v=97"></script>
 <script defer src="js/studio-v9.js?v=97"></script>
-<script defer src="js/studio-printsize.js?v=98"></script>
+<script defer src="js/studio-printsize.js?v=117"></script>
 <script defer src="js/studio-mosaic.js?v=103"></script>
-<script defer src="js/studio-workspace.js?v=117"></script>
+<script defer src="js/studio-workspace.js?v=118"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

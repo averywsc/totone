@@ -548,14 +548,37 @@ $('ec-create')?.addEventListener('click',()=>{
  nw.value=pw;nh.value=ph;nc.click();
 });
 
-/* Floating Bottom Canvas HUD (Zoom - / Fit / +, Hold-to-Compare, Split) + Ctrl+0 / Ctrl+1 */
+/* Floating Bottom Canvas HUD (Locked to Bottom Center of #stage) + Click-Toggle Compare & Split */
 const stageHud=$('stage-hud'),hudVal=$('hud-zoom-val'),hudSplit=$('hud-split'),hudCmp=$('hud-cmp');
+function positionStageHud(){
+ if(!stageHud||stageHud.hidden)return;
+ const st=$('stage');if(!st)return;
+ const r=st.getBoundingClientRect();
+ if(!r.width)return;
+ stageHud.style.left=Math.round(r.left+r.width/2)+'px';
+ stageHud.style.maxWidth=Math.max(180,Math.round(r.width-16))+'px';
+}
+function syncCompareUI(){
+ const on=typeof showOrig!=='undefined'&&!!showOrig;
+ if(hudCmp){
+  hudCmp.classList.toggle('on',on);
+  hudCmp.setAttribute('aria-pressed',String(on));
+  hudCmp.textContent=on?'Original':'Compare';
+ }
+ const pbOrig=$('lr-pb-orig');
+ if(pbOrig){
+  pbOrig.classList.toggle('on',on);
+  pbOrig.setAttribute('aria-pressed',String(on));
+ }
+}
+window._totoneSyncCompareUI=syncCompareUI;
 function syncStageHud(){
  if(!stageHud)return;
  const emp=$('empty'),cv=$('c');
  const hasImg=cv&&getComputedStyle(cv).display!=='none'&&(!emp||getComputedStyle(emp).display==='none');
  stageHud.hidden=!hasImg;
  if(!hasImg)return;
+ positionStageHud();
  const z=$('zoom');
  if(z&&hudVal){
   const opt=z.options[z.selectedIndex];
@@ -563,6 +586,7 @@ function syncStageHud(){
  }
  const spl=$('spl');
  if(spl&&hudSplit)hudSplit.classList.toggle('on',!!spl.checked);
+ syncCompareUI();
 }
 if(stageHud){
  const zoomSteps=['.5','1','2','4'];
@@ -587,24 +611,33 @@ if(stageHud){
  });
  hudSplit?.addEventListener('click',()=>{
   const spl=$('spl');if(!spl)return;
+  if(typeof showOrig!=='undefined'&&showOrig){showOrig=false;syncCompareUI()}
   spl.checked=!spl.checked;
   spl.dispatchEvent(new Event('input',{bubbles:true}));
   spl.dispatchEvent(new Event('change',{bubbles:true}));
   const sh=$('split-handle');if(sh)sh.hidden=!spl.checked;
-  if(typeof draw==='function')draw();
+  if(typeof draw==='function')draw(true);
   syncStageHud();
  });
- const cmpBtn=$('cmp');
- if(hudCmp&&cmpBtn){
-  ['pointerdown','pointerup','pointerleave','pointercancel'].forEach(ev=>{
-   hudCmp.addEventListener(ev,e=>{
-    cmpBtn.dispatchEvent(new PointerEvent(ev,{bubbles:true,pointerId:e.pointerId}));
-    hudCmp.classList.toggle('on',ev==='pointerdown');
-   });
-  });
- }
+ hudCmp?.addEventListener('click',()=>{
+  if(typeof base==='undefined'||!base)return;
+  if(typeof showOrig==='undefined')return;
+  showOrig=!showOrig;
+  if(showOrig&&$('spl')?.checked){
+   $('spl').checked=false;
+   $('spl').dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  syncCompareUI();
+  if(typeof draw==='function')draw(true);
+  showToast(showOrig?'Showing original photo (click again to return)':'Back to edited view',1200);
+ });
  $('zoom')?.addEventListener('change',syncStageHud);
  $('spl')?.addEventListener('change',syncStageHud);
+ window.addEventListener('resize',positionStageHud);
+ const stEl=$('stage');
+ if(stEl&&window.ResizeObserver){
+  new ResizeObserver(positionStageHud).observe(stEl);
+ }
  const cvEl=$('c');
  if(cvEl&&window.MutationObserver){
   new MutationObserver(syncStageHud).observe(cvEl,{attributes:true,attributeFilter:['style','width','height']});

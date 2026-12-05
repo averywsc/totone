@@ -106,6 +106,9 @@ function toggleGrid(){
  showToast(gridOn?'Grid & rulers on':'Grid & rulers off',1100);
 }
 $('grid-toggle').onclick=toggleGrid;
+window.addEventListener('resize',()=>{if(gridOn)drawStageGuides()});
+$('stage')?.addEventListener('scroll',()=>{if(gridOn)drawStageGuides()},{passive:true});
+$('zoom')?.addEventListener('change',()=>{if(gridOn)setTimeout(drawStageGuides,30)});
 
 /* ---------- Visual Photoshop History Timeline ---------- */
 let historyUndoLabels=[],historyRedoLabels=[];

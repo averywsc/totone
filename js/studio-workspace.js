@@ -848,14 +848,17 @@ function buildPresetsBrowserEl(){
   e.currentTarget.value='100';
   e.currentTarget.dispatchEvent(new Event('input',{bubbles:true}));
  });
- // Hold "Original" button to compare before/after cleanly
+ // Click "Original" icon button to toggle before/after cleanly (synced with bottom Compare button!)
  const origBtn=el.querySelector('#lr-pb-orig');
- const holdOn=()=>{if(!base)return;if(typeof showOrig!=='undefined'){showOrig=true;if(typeof draw==='function')draw(true)}};
- const holdOff=()=>{if(typeof showOrig!=='undefined'&&showOrig){showOrig=false;if(typeof draw==='function')draw(true)}};
- origBtn.addEventListener('pointerdown',holdOn);
- origBtn.addEventListener('pointerup',holdOff);
- origBtn.addEventListener('pointerleave',holdOff);
- origBtn.addEventListener('pointercancel',holdOff);
+ origBtn.title='Toggle before / after original photo';
+ origBtn.addEventListener('click',()=>{
+  if(!base||typeof showOrig==='undefined')return;
+  showOrig=!showOrig;
+  if(typeof window._totoneSyncCompareUI==='function')window._totoneSyncCompareUI();
+  else origBtn.classList.toggle('on',showOrig);
+  if(typeof draw==='function')draw(true);
+  notify(showOrig?'Showing original photo':'Back to edited view',1100);
+ });
 
  el.querySelector('#lr-pb-reset').addEventListener('click',()=>{
   cancelHoverPreview(false);
