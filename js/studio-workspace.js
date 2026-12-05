@@ -521,14 +521,17 @@ function applyAdaptiveBlurBg(cfg){
 function updateFooterStatus(previewName=''){
  const el=$('lr-pb-status');if(!el)return;
  if(previewName){
+  el.hidden=false;
   el.className='lr-pb-status is-preview';
   el.innerHTML=`<span class="lr-pb-dot"></span><span>Previewing <strong>${esc(previewName)}</strong></span>`;
  }else if(lastAppliedItem&&!lastAppliedItem.reset){
+  el.hidden=false;
   el.className='lr-pb-status is-active';
-  el.innerHTML=`<span>Active: <strong>${esc(lastAppliedItem.name)}</strong></span>`;
+  el.innerHTML=`<span><strong>${esc(lastAppliedItem.name)}</strong></span>`;
  }else{
+  el.hidden=true;
   el.className='lr-pb-status';
-  el.innerHTML=`<span>Hover to preview, click to apply</span>`;
+  el.innerHTML='';
  }
 }
 
@@ -787,9 +790,9 @@ function buildPresetsBrowserEl(){
   </div>
   <div class="lr-pb-list" id="lr-pb-list"></div>
   <div class="lr-pb-foot-wrap">
-   <div id="lr-pb-status" class="lr-pb-status"><span>Hover to preview</span></div>
+   <div id="lr-pb-status" class="lr-pb-status" hidden></div>
    <div class="lr-pb-foot">
-    <label class="lr-pb-amt-lbl"><span>Amount</span><input type="range" id="lr-pb-amt" min="10" max="150" value="100"><output id="lr-pb-amt-v">100%</output></label>
+    <label class="lr-pb-amt-lbl"><span>Amount</span><input type="range" id="lr-pb-amt" min="10" max="150" value="100" title="Double-click to reset to 100%"><output id="lr-pb-amt-v">100%</output></label>
     <button type="button" id="lr-pb-orig" class="lr-pb-ico-btn" title="Hold to compare original photo" aria-label="Compare original"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg></button>
     <button type="button" id="lr-pb-reset" class="lr-pb-ico-btn" title="Reset active preset" aria-label="Reset preset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
    </div>
@@ -837,6 +840,10 @@ function buildPresetsBrowserEl(){
   if(!lastAppliedItem.polId&&!lastAppliedItem.fxId&&lastAppliedItem.gmProIdx===undefined){
    applyPresetObject(lastAppliedItem,false);
   }
+ });
+ el.querySelector('#lr-pb-amt').addEventListener('dblclick',e=>{
+  e.currentTarget.value='100';
+  e.currentTarget.dispatchEvent(new Event('input',{bubbles:true}));
  });
  // Hold "Original" button to compare before/after cleanly
  const origBtn=el.querySelector('#lr-pb-orig');
@@ -1086,6 +1093,31 @@ function switchAsideToTab(tId){
  btn.click();
 }
 
+function makeColResizable(col){
+ const grip=document.createElement('div');
+ grip.className='mdock-resizer';
+ grip.title='Drag to resize panel width';
+ col.appendChild(grip);
+ grip.addEventListener('pointerdown',e=>{
+  if(col.classList.contains('is-float'))return;
+  e.preventDefault();
+  const startX=e.clientX,startW=col.getBoundingClientRect().width;
+  document.body.classList.add('mdock-resizing');
+  const move=ev=>{
+   const nw=Math.max(228,Math.min(440,Math.round(startW+(startX-ev.clientX))));
+   col.style.width=nw+'px';
+  };
+  const up=()=>{
+   document.body.classList.remove('mdock-resizing');
+   window.removeEventListener('pointermove',move);
+   window.removeEventListener('pointerup',up);
+   window.dispatchEvent(new Event('resize'));
+  };
+  window.addEventListener('pointermove',move);
+  window.addEventListener('pointerup',up);
+ });
+}
+
 function openPoppedPanel(id,startFloating=false){
  if(dockedMap.has(id)){
   const entry=dockedMap.get(id);
@@ -1142,6 +1174,7 @@ function openPoppedPanel(id,startFloating=false){
 
  dock.appendChild(col);
  makeHeaderDraggable(col,head);
+ makeColResizable(col);
  dockedMap.set(id,{col,pn,origParent,origNext,floating:false});
 
  head.querySelector('[data-mdact="save"]')?.addEventListener('click',saveCurrentAsUserPreset);
