@@ -398,6 +398,13 @@ $('gp-cats')?.addEventListener('click',e=>{
 recBar?.addEventListener('click',e=>{
  const b=e.target.closest('[data-gpid]');if(!b)return;
  const p=GRADE_PRESETS.find(x=>x.id===b.dataset.gpid);if(!p)return;
+ if(activeGradePreset?.id===p.id){
+  activeGradePreset=null;
+  renderGradePresetGrid();
+  applyGradePreset(null,0,false);
+  showToast(`Turned off ${p.name}`,1100);
+  return;
+ }
  activeGradePreset=p;
  const sc=(+(gpInt?.value||100))/100;
  renderGradePresetGrid();

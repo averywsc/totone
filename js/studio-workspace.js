@@ -891,6 +891,22 @@ function makePresetCardHTML(key,item,sub='',dataAttr='data-pbi',dataVal=key){
  return `<button type="button" class="lr-pb-item${isOn?' on':''}" ${dataAttr}="${dataVal}"><canvas class="lr-pb-thumb is-list" width="124" height="78" data-tk="${key}"></canvas><span class="lr-pb-meta"><span>${esc(item.name)}</span>${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;
 }
 
+function togglePresetClick(list,btn,item){
+ if(lastAppliedItem&&lastAppliedItem.name===item.name&&!item.reset){
+  cancelHoverPreview(false);
+  list.querySelectorAll('.lr-pb-card.on,.lr-pb-item.on').forEach(x=>x.classList.remove('on'));
+  lastAppliedItem=null;
+  if(item.blurBg)applyAdaptiveBlurBg({reset:true});
+  else{resetLightroomAndAdj();if(typeof draw==='function')draw(true)}
+  updateFooterStatus('');
+  notify(`Turned off ${item.name}`);
+  return;
+ }
+ list.querySelectorAll('.lr-pb-card.on,.lr-pb-item.on').forEach(x=>x.classList.remove('on'));
+ if(!item.reset&&!(item.blurBg&&item.blurBg.reset))btn.classList.add('on');
+ applyPresetObject(item,false);
+}
+
 function renderPresetsBrowser(){
  if(!pbContainer)return;
  cancelHoverPreview(true);
@@ -916,11 +932,7 @@ function renderPresetsBrowser(){
   list.querySelectorAll('[data-up]').forEach(b=>{
    const idx=+b.dataset.up,item=filtered[idx];if(!item)return;
    wirePresetHover(b,'u'+idx,item);
-   b.addEventListener('click',()=>{
-    list.querySelectorAll('.lr-pb-card.on,.lr-pb-item.on').forEach(x=>x.classList.remove('on'));
-    b.classList.add('on');
-    applyPresetObject(item,false);
-   });
+   b.addEventListener('click',()=>togglePresetClick(list,b,item));
   });
   list.querySelectorAll('[data-updel]').forEach(b=>b.addEventListener('click',e=>{
    e.stopPropagation();
@@ -944,11 +956,7 @@ function renderPresetsBrowser(){
   list.querySelectorAll('[data-reci]').forEach(b=>{
    const idx=+b.dataset.reci,r=recs[idx];if(!r)return;
    wirePresetHover(b,'r'+idx,r.item);
-   b.addEventListener('click',()=>{
-    list.querySelectorAll('.lr-pb-card.on,.lr-pb-item.on').forEach(x=>x.classList.remove('on'));
-    b.classList.add('on');
-    applyPresetObject(r.item,false);
-   });
+   b.addEventListener('click',()=>togglePresetClick(list,b,r.item));
   });
   hydrateVisibleThumbs(list,pbCurrentLookup);
   return;
@@ -1007,11 +1015,7 @@ function renderPresetsBrowser(){
  list.querySelectorAll('[data-pbi]').forEach(btn=>{
   const key=btn.dataset.pbi,it=pbCurrentLookup.get(key);if(!it)return;
   wirePresetHover(btn,key,it);
-  btn.addEventListener('click',()=>{
-   list.querySelectorAll('.lr-pb-card.on,.lr-pb-item.on').forEach(x=>x.classList.remove('on'));
-   btn.classList.add('on');
-   applyPresetObject(it,false);
-  });
+  btn.addEventListener('click',()=>togglePresetClick(list,btn,it));
  });
  hydrateVisibleThumbs(list,pbCurrentLookup);
 }

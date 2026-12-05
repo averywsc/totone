@@ -105,7 +105,7 @@ function showP(q=''){
   if(film&&base&&(pcat==='all'||pcat==='film')&&typeof film.previews==='function')film.previews($('plist'));
 }
 $('q').oninput=e=>{showP(e.target.value.toLowerCase());$('plist').scrollTop=0};
-$('plist').onclick=e=>{const look=e.target.closest('[data-film]');if(look){film.openRecipe(+look.dataset.film);return}const b=e.target.closest('.p');if(b){if(base)pushU(toneSnapshot());cur=+b.dataset.i;setMapSettings(P[cur].map);setStops(P[cur].s,P[cur].pos);showP($('q').value.toLowerCase());$('plist').querySelector('.on')?.focus({preventScroll:true})}};
+$('plist').onclick=e=>{const look=e.target.closest('[data-film]');if(look){film.openRecipe(+look.dataset.film);return}const b=e.target.closest('.p');if(b){const idx=+b.dataset.i;if(base)pushU(toneSnapshot());if(cur===idx&&$('gradient-enabled')?.checked){cur=-1;setStops(null);showP($('q').value.toLowerCase());return}cur=idx;setMapSettings(P[cur].map);setStops(P[cur].s,P[cur].pos);showP($('q').value.toLowerCase());$('plist').querySelector('.on')?.focus({preventScroll:true})}};
 showP();
 function rot(o,a){const s=Math.sin(a),k=Math.cos(a);return[o.cx+o.ox*k-o.oy*s,o.cy+o.ox*s+o.oy*k]}
 const MODES=[],add=(n,f,k)=>MODES.push([n,f,k]),S=Math.sin,C=Math.cos;
