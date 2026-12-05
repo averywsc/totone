@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=46">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=47">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
@@ -1402,6 +1402,18 @@
 <button type="button" data-fx="highpass" data-cat="blur">High-Pass Sharpen</button>
 <button type="button" data-fx="emboss" data-cat="art">Emboss Relief</button>
 <button type="button" data-fx="edges" data-cat="art">Find Edges / Sketch</button>
+<button type="button" data-fx="prism" data-cat="blur">Prism Split</button>
+<button type="button" data-fx="halation" data-cat="glow">35mm Halation</button>
+<button type="button" data-fx="starburst" data-cat="glow">4-Point Starburst</button>
+<button type="button" data-fx="anamorphic" data-cat="glow">Anamorphic Streak</button>
+<button type="button" data-fx="kaleidoglass" data-cat="blur">Fluted Ribbed Glass</button>
+<button type="button" data-fx="dreammist" data-cat="glow">Black Pro-Mist</button>
+<button type="button" data-fx="duotonepop" data-cat="cyber">Neon Duotone Pop</button>
+<button type="button" data-fx="infraredblue" data-cat="art">Blue Infrared IR</button>
+<button type="button" data-fx="stainedglass" data-cat="art">Crystal Stained Glass</button>
+<button type="button" data-fx="vhsburn" data-cat="retro">Tape Light Leak</button>
+<button type="button" data-fx="inkwash" data-cat="art">Sumi Ink &amp; Paper</button>
+<button type="button" data-fx="iridescent" data-cat="cyber">Holographic Oil</button>
 </div>
 <label>Amount / Radius <input type="range" id="psfx-amt" min="1" max="100" value="32"></label>
 <label id="psfx-angle-row">Angle / Focus Y <input type="range" id="psfx-angle" min="0" max="360" value="0"></label>
@@ -2155,7 +2167,12 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v11.7.0
+<pre id="patch-notes-text" class="patch-notes-pre">v11.8.0
+- Fixed Click-Again to Turn Off on Creative FX &amp; Optical Presets (both inside Pop-Out Presets and FX / Filters), plus live FX thumbnails and Amount slider scaling without hijacking your sidebar tab
+- Added 1-click Reset button right in the top header of the Pop-Out Presets panel (clears active presets, grades, Adaptive Blur, and Creative FX in one click)
+- Added 12 new Optical &amp; Creative FX filters (52 total): Prism Split, 35mm Halation, 4-Point Starburst, Anamorphic Streak, Fluted Ribbed Glass, Black Pro-Mist, Neon Duotone Pop, Blue Infrared IR, Crystal Stained Glass, Tape Light Leak, Sumi Ink &amp; Paper, and Holographic Oil
+
+v11.7.0
 - Bottom Canvas HUD Locked to Screen Bottom: fixed #stage-hud cleanly above the status bar centered over the canvas so it never scrolls or floats over your photo when zoomed in
 - Fixed Compare &amp; Original Buttons: clicking Compare (in the bottom HUD) or the Compare icon (in Presets) now reliably click-toggles between your original photo and edited view (synced across both buttons)
 - Fixed cm Grid &amp; Grid/Rulers Visibility: upgraded cm / inch measuring grid lines to dual-contrast dark+light strokes so they show clearly on both dark and light photos, repaint immediately on click, and keep Grid &amp; Rulers aligned on zoom/scroll
@@ -3219,7 +3236,7 @@ v1.0.0
 </div>
 <script defer src="js/core.js?v=101"></script>
 <script defer src="js/studio-canva.js?v=98"></script>
-<script defer src="js/studio-ps.js?v=97"></script>
+<script defer src="js/studio-ps.js?v=118"></script>
 <script defer src="js/studio-ux.js?v=117"></script>
 <script defer src="js/studio-lightroom.js"></script>
 <script defer src="js/studio-ai.js?v=932"></script>
@@ -3253,7 +3270,7 @@ v1.0.0
 <script defer src="js/studio-v9.js?v=97"></script>
 <script defer src="js/studio-printsize.js?v=117"></script>
 <script defer src="js/studio-mosaic.js?v=103"></script>
-<script defer src="js/studio-workspace.js?v=118"></script>
+<script defer src="js/studio-workspace.js?v=119"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

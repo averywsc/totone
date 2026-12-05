@@ -389,6 +389,13 @@ function renderPresetMiniThumb(cv,item){
   return;
  }
 
+ if(item.fxId&&typeof window._totoneApplyFxToImageData==='function'){
+  const img=g.getImageData(0,0,tw,th);
+  try{window._totoneApplyFxToImageData(img,item.fxId,42,0,'#2b6cff')}catch{}
+  g.putImageData(img,0,0);
+  return;
+ }
+
  const img=g.getImageData(0,0,tw,th),d=img.data;
  const swCols=parseHexColors(item.sw||'');
  if((item.toneIdx!==undefined||item.gmProIdx!==undefined)&&swCols.length>=2){
@@ -544,12 +551,14 @@ function applyPresetObject(item,silent=false){
   updateFooterStatus('');
  }
  if(item.reset){
+  if(typeof window._totoneCancelFxPreview==='function')window._totoneCancelFxPreview(true);
   resetLightroomAndAdj();
   if(!silent&&blurBgSnap)applyAdaptiveBlurBg({reset:true});
   if(typeof draw==='function')draw(true);
   if(!silent)notify('Reset look');
   return;
  }
+ if(!item.fxId&&typeof window._totoneCancelFxPreview==='function')window._totoneCancelFxPreview(true);
  if(item.blurBg){
   if(silent){showBlurHoverOverlay(item.blurBg);return}
   applyAdaptiveBlurBg(item.blurBg);return;
@@ -599,11 +608,14 @@ function applyPresetObject(item,silent=false){
  }
  if(item.fxId){
   if(silent)return;
-  document.querySelector('#cat-tabs [data-cat="fx"]')?.click();
-  document.querySelector('.tabs [data-t="filters"]')?.click();
+  if(typeof window._totoneApplyFxPreview==='function'){
+   window._totoneApplyFxPreview(item.fxId,Math.max(8,Math.min(100,Math.round(presetStrength*0.45))));
+   notify(`Applied FX: ${item.name} (click again to turn off)`);
+   return;
+  }
   const btn=document.querySelector(`#psfx-grid [data-fx="${item.fxId}"]`);
   if(btn)btn.click();
-  notify(`Opened FX: ${item.name}`);
+  notify(`Applied FX: ${item.name}`);
   return;
  }
  if(item.customSliders){
@@ -840,6 +852,10 @@ function buildPresetsBrowserEl(){
    $('str').dispatchEvent(new Event('input',{bubbles:true}));
    return;
   }
+  if(lastAppliedItem.fxId&&typeof window._totoneApplyFxPreview==='function'){
+   window._totoneApplyFxPreview(lastAppliedItem.fxId,Math.max(5,Math.min(100,Math.round(presetStrength*0.55))));
+   return;
+  }
   if(!lastAppliedItem.polId&&!lastAppliedItem.fxId&&lastAppliedItem.gmProIdx===undefined){
    applyPresetObject(lastAppliedItem,false);
   }
@@ -860,11 +876,7 @@ function buildPresetsBrowserEl(){
   notify(showOrig?'Showing original photo':'Back to edited view',1100);
  });
 
- el.querySelector('#lr-pb-reset').addEventListener('click',()=>{
-  cancelHoverPreview(false);
-  applyPresetObject({reset:true},false);
-  el.querySelectorAll('.lr-pb-item.on,.lr-pb-card.on').forEach(x=>x.classList.remove('on'));
- });
+ el.querySelector('#lr-pb-reset').addEventListener('click',resetAllPresets);
 
  const listEl=el.querySelector('#lr-pb-list');
  el.addEventListener('pointerenter',()=>{
@@ -894,12 +906,22 @@ function makePresetCardHTML(key,item,sub='',dataAttr='data-pbi',dataVal=key){
  return `<button type="button" class="lr-pb-item${isOn?' on':''}" ${dataAttr}="${dataVal}"><canvas class="lr-pb-thumb is-list" width="124" height="78" data-tk="${key}"></canvas><span class="lr-pb-meta"><span>${esc(item.name)}</span>${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;
 }
 
+function resetAllPresets(){
+ cancelHoverPreview(false);
+ if(typeof window._totoneCancelFxPreview==='function')window._totoneCancelFxPreview(true);
+ lastAppliedItem=null;
+ applyPresetObject({reset:true},false);
+ pbContainer?.querySelectorAll('.lr-pb-item.on,.lr-pb-card.on').forEach(x=>x.classList.remove('on'));
+ updateFooterStatus('');
+}
+
 function togglePresetClick(list,btn,item){
  if(lastAppliedItem&&lastAppliedItem.name===item.name&&!item.reset){
   cancelHoverPreview(false);
   list.querySelectorAll('.lr-pb-card.on,.lr-pb-item.on').forEach(x=>x.classList.remove('on'));
   lastAppliedItem=null;
-  if(item.blurBg)applyAdaptiveBlurBg({reset:true});
+  if(item.fxId&&typeof window._totoneCancelFxPreview==='function')window._totoneCancelFxPreview(true);
+  else if(item.blurBg)applyAdaptiveBlurBg({reset:true});
   else{resetLightroomAndAdj();if(typeof draw==='function')draw(true)}
   updateFooterStatus('');
   notify(`Turned off ${item.name}`);
@@ -1155,7 +1177,7 @@ function openPoppedPanel(id,startFloating=false){
  head.innerHTML=`
   <strong>${esc(isPresets?'Presets':meta.label)}</strong>
   <div class="mdock-acts">
-   ${isPresets?'<button type="button" class="mdock-ico" data-mdact="save" title="Save current look as a custom preset" aria-label="Save preset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>':''}
+   ${isPresets?'<button type="button" class="mdock-pill" data-mdact="reset" title="Reset all active presets, grades &amp; FX">Reset</button><button type="button" class="mdock-ico" data-mdact="save" title="Save current look as a custom preset" aria-label="Save preset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>':''}
    <button type="button" class="mdock-ico" data-mdact="float" title="Detach as floating window" aria-label="Float or dock panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 9h6v6"/></svg></button>
    <button type="button" class="mdock-ico" data-mdact="close" title="Close panel" aria-label="Close panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
@@ -1193,6 +1215,7 @@ function openPoppedPanel(id,startFloating=false){
  makeColResizable(col);
  dockedMap.set(id,{col,pn,origParent,origNext,floating:false});
 
+ head.querySelector('[data-mdact="reset"]')?.addEventListener('click',resetAllPresets);
  head.querySelector('[data-mdact="save"]')?.addEventListener('click',saveCurrentAsUserPreset);
  head.querySelector('[data-mdact="float"]')?.addEventListener('click',()=>toggleFloatPanel(id));
  head.querySelector('[data-mdact="close"]')?.addEventListener('click',()=>closePoppedPanel(id));

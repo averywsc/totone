@@ -3405,6 +3405,25 @@ body.ui-pro aside summary{
  background:rgba(47,124,246,.2)!important;
  color:#93c5fd!important;
 }
+.mdock-acts .mdock-pill{
+ height:24px;
+ min-height:24px!important;
+ padding:0 9px!important;
+ margin-right:3px;
+ border-radius:6px!important;
+ border:1px solid rgba(255,255,255,.08)!important;
+ background:rgba(255,255,255,.045)!important;
+ color:#c4c4d0!important;
+ font-size:11px!important;
+ font-weight:500;
+ cursor:pointer;
+ transition:background .13s ease,color .13s ease,border-color .13s ease;
+}
+.mdock-acts .mdock-pill:hover{
+ background:rgba(255,255,255,.11)!important;
+ border-color:rgba(255,255,255,.16)!important;
+ color:#ffffff!important;
+}
 .mdock-body{
  flex:1;
  min-height:0;

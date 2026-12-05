@@ -1083,8 +1083,223 @@ function applyPsFilterToImageData(im,kind,amt,angleDeg,accentHex='#2b6cff'){
    const v=Math.max(0,Math.min(255,255-Math.hypot(gx,gy)*gain));
    const i=(y*w+x)*4;dst[i]=dst[i+1]=dst[i+2]=v;
   }
+  return;
+ }
+ // --- 12 NEW OPTICAL & CREATIVE FILTERS (v11.8.0) ---
+ if(kind==='prism'){
+  // Multi-spectrum glass prism dispersion & ghost refraction
+  const shift=Math.max(3,Math.round(Math.min(w,h)*(0.012+amt/100*0.055)));
+  const rad=angleDeg*Math.PI/180,dx=Math.cos(rad)*shift,dy=Math.sin(rad)*shift;
+  const samp=(x,y,ch)=>src[(Math.max(0,Math.min(h-1,Math.round(y)))*w+Math.max(0,Math.min(w-1,Math.round(x))))*4+ch];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=(y*w+x)*4;
+   const r1=samp(x+dx,y+dy,0),g1=samp(x,y,1),b1=samp(x-dx,y-dy,2);
+   const r2=samp(x-dx*0.55,y+dy*0.45,0),g2=samp(x+dx*0.35,y-dy*0.35,1),b2=samp(x+dx*0.7,y+dy*0.5,2);
+   dst[i]=Math.min(255,src[i]*0.42+r1*0.42+r2*0.26);
+   dst[i+1]=Math.min(255,src[i+1]*0.42+g1*0.42+g2*0.26);
+   dst[i+2]=Math.min(255,src[i+2]*0.42+b1*0.42+b2*0.26);
+  }
+  return;
+ }
+ if(kind==='halation'){
+  // Real 35mm Cinestill crimson-orange highlight halation bloom
+  const hiCv=bc(w,h),hg=hiCv.getContext('2d'),hiIm=hg.createImageData(w,h),hd=hiIm.data;
+  const thresh=210-amt*0.55;
+  for(let i=0;i<src.length;i+=4){
+   const l=src[i]*0.299+src[i+1]*0.587+src[i+2]*0.114;
+   const k=l>thresh?(l-thresh)/(255-thresh):0;
+   hd[i]=Math.min(255,255*k);hd[i+1]=Math.min(255,72*k);hd[i+2]=Math.min(255,24*k);hd[i+3]=Math.round(255*k);
+  }
+  hg.putImageData(hiIm,0,0);
+  const blCv=bc(w,h),bg=blCv.getContext('2d');
+  bg.filter=`blur(${Math.max(3,Math.round(Math.min(w,h)*(0.008+amt/100*0.028)))}px)`;
+  bg.drawImage(hiCv,0,0);
+  const bd=bg.getImageData(0,0,w,h).data,str=0.55+amt/100*0.95;
+  for(let i=0;i<dst.length;i+=4){
+   dst[i]=Math.min(255,src[i]+bd[i]*str);
+   dst[i+1]=Math.min(255,src[i+1]+bd[i+1]*str*0.72);
+   dst[i+2]=Math.min(255,src[i+2]+bd[i+2]*str*0.45);
+  }
+  return;
+ }
+ if(kind==='starburst'){
+  // 4-point optical diffraction star filter on bright specular highlights
+  const len=Math.max(6,Math.round(Math.min(w,h)*(0.02+amt/100*0.08)));
+  const thresh=228-amt*0.45,gain=0.06+amt/100*0.1;
+  const acc=new Float32Array(w*h*3);
+  const step=Math.max(1,Math.round(len/14));
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){
+   const i=(y*w+x)*4,l=src[i]*0.299+src[i+1]*0.587+src[i+2]*0.114;
+   if(l<thresh)continue;
+   const p=(l-thresh)/(255-thresh)*gain*255;
+   for(let d=-len;d<=len;d+=step){
+    const wgt=1-Math.abs(d)/(len+1);
+    const pts=[[x+d,y+d],[x+d,y-d]];
+    for(const [px,py] of pts){
+     if(px>=0&&px<w&&py>=0&&py<h){
+      const q=(py*w+px)*3;
+      acc[q]+=p*wgt;acc[q+1]+=p*wgt*0.94;acc[q+2]+=p*wgt*0.86;
+     }
+    }
+   }
+  }
+  for(let j=0;j<w*h;j++){
+   const i=j*4,q=j*3;
+   dst[i]=Math.min(255,src[i]+acc[q]);
+   dst[i+1]=Math.min(255,src[i+1]+acc[q+1]);
+   dst[i+2]=Math.min(255,src[i+2]+acc[q+2]);
+  }
+  return;
+ }
+ if(kind==='anamorphic'){
+  // Horizontal cinema anamorphic cyan-blue lens flare streaks
+  const sw=Math.max(32,Math.round(w/4)),sh=Math.max(24,Math.round(h/4));
+  const hiCv=bc(sw,sh),hg=hiCv.getContext('2d');
+  const srcCv=bc(w,h);srcCv.getContext('2d').putImageData(im,0,0);
+  hg.drawImage(srcCv,0,0,sw,sh);
+  const him=hg.getImageData(0,0,sw,sh),hd=him.data,thresh=216-amt*0.5;
+  for(let i=0;i<hd.length;i+=4){
+   const l=hd[i]*0.299+hd[i+1]*0.587+hd[i+2]*0.114;
+   const k=l>thresh?(l-thresh)/(255-thresh):0;
+   hd[i]=Math.round(64*k);hd[i+1]=Math.round(175*k);hd[i+2]=Math.round(255*k);hd[i+3]=Math.round(255*k);
+  }
+  hg.putImageData(him,0,0);
+  const strCv=bc(w,h),sg=strCv.getContext('2d');
+  const stretch=Math.max(6,Math.round(w*(0.03+amt/100*0.09)));
+  sg.globalAlpha=0.14;
+  for(let s=-6;s<=6;s++)sg.drawImage(hiCv,s*(stretch/6),0,w,h);
+  const sd=sg.getImageData(0,0,w,h).data,boost=0.8+amt/100*1.1;
+  for(let i=0;i<dst.length;i+=4){
+   dst[i]=Math.min(255,src[i]+sd[i]*boost);
+   dst[i+1]=Math.min(255,src[i+1]+sd[i+1]*boost);
+   dst[i+2]=Math.min(255,src[i+2]+sd[i+2]*boost);
+  }
+  return;
+ }
+ if(kind==='kaleidoglass'){
+  // Architectural fluted / ribbed glass vertical refraction
+  const ribs=Math.max(8,Math.round(12+(100-amt)*0.35));
+  const ribW=w/ribs,bend=ribW*(0.28+amt/100*0.42);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const phase=((x%ribW)/ribW)*2-1;
+   const sx=Math.max(0,Math.min(w-1,Math.round(x+Math.sin(phase*Math.PI)*bend)));
+   const edge=Math.pow(Math.abs(phase),3)*26;
+   const i=(y*w+x)*4,q=(y*w+sx)*4;
+   dst[i]=Math.min(255,src[q]+edge);
+   dst[i+1]=Math.min(255,src[q+1]+edge*1.04);
+   dst[i+2]=Math.min(255,src[q+2]+edge*1.08);
+  }
+  return;
+ }
+ if(kind==='dreammist'){
+  // Cinema Black Pro-Mist 1/2 diffusion: velvety lifted shadows + soft highlight bloom
+  const srcCv=bc(w,h);srcCv.getContext('2d').putImageData(im,0,0);
+  const blCv=bc(w,h),bg=blCv.getContext('2d');
+  bg.filter=`blur(${Math.max(3,Math.round(Math.min(w,h)*(0.008+amt/100*0.025)))}px)`;
+  bg.drawImage(srcCv,0,0);
+  const bd=bg.getImageData(0,0,w,h).data,m=0.22+amt/100*0.42,lift=amt*0.14;
+  for(let i=0;i<dst.length;i+=4){
+   for(let k=0;k<3;k++){
+    const a=src[i+k],b=bd[i+k];
+    const scr=255-((255-a)*(255-b))/255;
+    dst[i+k]=Math.min(255,a*(1-m)+scr*m+lift*(1-a/255));
+   }
+  }
+  return;
+ }
+ if(kind==='duotonepop'){
+  // Electric high-contrast duotone using the FX color picker
+  const rC=parseInt(tintHex.slice(1,3),16)||43,gC=parseInt(tintHex.slice(3,5),16)||108,bC=parseInt(tintHex.slice(5,7),16)||255;
+  const hiR=255-rC*0.25,hiG=255-gC*0.15,hiB=255-bC*0.1;
+  const mix=0.45+amt/100*0.55;
+  for(let i=0;i<dst.length;i+=4){
+   const l=Math.min(1,Math.max(0,((src[i]*0.299+src[i+1]*0.587+src[i+2]*0.114)/255-0.5)*1.35+0.5));
+   const tr=rC*0.22+(hiR-rC*0.22)*l,tg=gC*0.22+(hiG-gC*0.22)*l,tb=bC*0.22+(hiB-bC*0.22)*l;
+   dst[i]=src[i]*(1-mix)+tr*mix;dst[i+1]=src[i+1]*(1-mix)+tg*mix;dst[i+2]=src[i+2]*(1-mix)+tb*mix;
+  }
+  return;
+ }
+ if(kind==='infraredblue'){
+  // Surreal Blue Infrared (IR Chrome) channel swap & foliage shift
+  const m=0.35+amt/100*0.65;
+  for(let i=0;i<dst.length;i+=4){
+   const r=src[i],g=src[i+1],b=src[i+2];
+   const nr=Math.min(255,b*0.65+g*0.35);
+   const ng=Math.min(255,g*0.78+r*0.28);
+   const nb=Math.min(255,r*1.12+g*0.22);
+   dst[i]=r*(1-m)+nr*m;dst[i+1]=g*(1-m)+ng*m;dst[i+2]=b*(1-m)+nb*m;
+  }
+  return;
+ }
+ if(kind==='stainedglass'){
+  // Faceted geometric crystal stained-glass mosaic
+  const cell=Math.max(6,Math.round(Math.min(w,h)*(0.015+amt/100*0.045)));
+  const cols=Math.ceil(w/cell)+1,rows=Math.ceil(h/cell)+1;
+  const px=new Float32Array(cols*rows),py=new Float32Array(cols*rows);
+  for(let r=0;r<rows;r++)for(let c0=0;c0<cols;c0++){
+   const h1=Math.sin((c0*127.1+r*311.7))*43758.5453,h2=Math.sin((c0*269.5+r*183.3))*43758.5453;
+   px[r*cols+c0]=(c0+(h1-Math.floor(h1))*0.82)*cell;
+   py[r*cols+c0]=(r+(h2-Math.floor(h2))*0.82)*cell;
+  }
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const gx=Math.floor(x/cell),gy=Math.floor(y/cell);
+   let b1=1e9,b2=1e9,bx=x,by=y;
+   for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+    const nx=gx+ox,ny=gy+oy;
+    if(nx<0||ny<0||nx>=cols||ny>=rows)continue;
+    const sx=px[ny*cols+nx],sy=py[ny*cols+nx],d=(x-sx)*(x-sx)+(y-sy)*(y-sy);
+    if(d<b1){b2=b1;b1=d;bx=sx;by=sy}else if(d<b2){b2=d}
+   }
+   const edge=Math.sqrt(b2)-Math.sqrt(b1)<1.8?0.25:1;
+   const sx=Math.max(0,Math.min(w-1,Math.round(bx))),sy=Math.max(0,Math.min(h-1,Math.round(by)));
+   const i=(y*w+x)*4,q=(sy*w+sx)*4;
+   dst[i]=src[q]*edge;dst[i+1]=src[q+1]*edge;dst[i+2]=src[q+2]*edge;
+  }
+  return;
+ }
+ if(kind==='vhsburn'){
+  // Analog tape light leak + edge burn + subtle scanlines
+  const s=0.35+amt/100*0.65,shift=Math.max(2,Math.round(w*0.004*s));
+  for(let y=0;y<h;y++){
+   const scan=(y%3===0)?0.92:1.0;
+   for(let x=0;x<w;x++){
+    const i=(y*w+x)*4,xr=Math.min(w-1,x+shift),xb=Math.max(0,x-shift);
+    const leak=Math.max(0,1-(x/(w*0.42)))*Math.max(0,1-Math.abs(y/h-0.45)*1.4)*s;
+    dst[i]=Math.min(255,(src[(y*w+xr)*4]*scan)+leak*235);
+    dst[i+1]=Math.min(255,(src[i+1]*scan)+leak*105);
+    dst[i+2]=Math.min(255,(src[(y*w+xb)*4+2]*scan)+leak*38);
+   }
+  }
+  return;
+ }
+ if(kind==='inkwash'){
+  // Sumi-e ink & warm archival paper woodblock illustration
+  const mid=132-(amt-50)*0.7;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=(y*w+x)*4;
+   const l=src[i]*0.299+src[i+1]*0.587+src[i+2]*0.114;
+   const grain=((((Math.sin((x*12.9898+y*78.233))*43758.5453)%1)+1)%1-0.5)*18;
+   const t=Math.max(0,Math.min(1,(l+grain-mid+42)/84));
+   const k=t*t*(3-2*t);
+   dst[i]=18+k*226;dst[i+1]=18+k*220;dst[i+2]=20+k*206;
+  }
+  return;
+ }
+ if(kind==='iridescent'){
+  // Holographic thin-film soap-bubble rainbow sheen mapped to luminance
+  const mix=0.28+amt/100*0.58,freq=2.2+amt/100*3.2;
+  for(let i=0;i<dst.length;i+=4){
+   const l=(src[i]*0.299+src[i+1]*0.587+src[i+2]*0.114)/255;
+   const ph=l*Math.PI*freq;
+   const ir=127.5+127.5*Math.sin(ph),ig=127.5+127.5*Math.sin(ph+2.094),ib=127.5+127.5*Math.sin(ph+4.188);
+   dst[i]=src[i]*(1-mix)+ir*mix;
+   dst[i+1]=src[i+1]*(1-mix)+ig*mix;
+   dst[i+2]=src[i+2]*(1-mix)+ib*mix;
+  }
+  return;
  }
 }
+window._totoneApplyFxToImageData=applyPsFilterToImageData;
 
 function captureFullCompositeImageData(){
  const prevCv=fxCompositePreviewCv;fxCompositePreviewCv=null;
@@ -1147,18 +1362,36 @@ function runFxPreview(){
  draw();
 }
 
-// Draw live "Everything" composite preview on top of canvas cleanly
+// Draw live "Everything" composite preview on top of canvas cleanly (also works from Pop-Out Presets!)
 const prevRenderPsFx=render;
 render=function(ov=true,rect,printTable=null){
  prevRenderPsFx(ov,rect,printTable);
- if(ov&&!rect&&fxCompositePreviewCv&&tab==='filters'){
+ if(ov&&!rect&&fxCompositePreviewCv&&!(typeof showOrig!=='undefined'&&showOrig)){
   ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   ctx.drawImage(fxCompositePreviewCv,0,0);ctx.restore();
  }
 };
 
+window._totoneCancelFxPreview=cancelFxPreview;
+window._totoneApplyFxPreview=(fxId,amtVal)=>{
+ if(!base)return;
+ psFxKind=fxId;
+ if(amtVal!==undefined&&$('psfx-amt'))$('psfx-amt').value=String(Math.max(1,Math.min(100,Math.round(amtVal))));
+ const btn=$('psfx-grid')?.querySelector(`[data-fx="${fxId}"]`);
+ if(btn)$('psfx-grid').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===btn));
+ if($('psfx-angle-row'))$('psfx-angle-row').hidden=!FX_NEEDS_ANGLE.has(psFxKind);
+ if($('psfx-live'))$('psfx-live').checked=true;
+ runFxPreview();
+};
+
 $('psfx-grid').onclick=e=>{
  const b=e.target.closest('[data-fx]');if(!b)return;
+ const wasOn=b.classList.contains('on')&&(fxPrevSnap||fxCompositePreviewCv);
+ if(wasOn){
+  b.classList.remove('on');
+  cancelFxPreview(false);
+  return;
+ }
  psFxKind=b.dataset.fx;
  $('psfx-grid').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
  $('psfx-angle-row').hidden=!FX_NEEDS_ANGLE.has(psFxKind);
