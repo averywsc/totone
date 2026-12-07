@@ -31,11 +31,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=47">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=48">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
-<div class="hdr-brand"><h1>Totone</h1></div>
+<div class="hdr-brand"><h1>Totone</h1><div class="hdr-mode-wrap"><button type="button" id="hdr-mode-btn" title="Switch workspace mode (All, Basic, Presets &amp; Film, FX &amp; Optical, Design, ASCII)"><span id="hdr-mode-lbl">All Tools</span><svg class="hdr-mode-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="hdr-mode-menu" hidden></div></div></div>
 <div class="hdr-files"><button id="open" title="Open image or .totone project (O)">Open</button><button id="new-canvas-open" title="New blank design or Magic Resize">New</button><button id="sessions-open" title="Previous Sessions &amp; Saved Browser Projects">Sessions</button><button id="project-menu" title="Save or open .totone project">Project</button></div>
 <div class="hdr-hist"><button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span class="lbl">Undo</span></button><button id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg><span class="lbl">Redo</span></button><button id="hdr-reset-look" title="Complete Reset Photo / Look" aria-label="Reset photo"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Reset</span></button></div>
 <div class="hdr-view"><button id="cmp" title="Hold to compare original (\)">Compare</button>
@@ -134,6 +134,10 @@
 <input type="search" id="home-search" placeholder="Search recent projects, or press Enter to find any tool" aria-label="Search recent projects and tools">
 </div>
 </div>
+<div class="home-modes-sec">
+<div class="home-shelf-head"><h2>Choose a Workspace Mode</h2><small class="home-modes-hint">Pick only the tools you want to see</small></div>
+<div class="home-studio-modes" id="home-studio-modes" role="group" aria-label="Workspace modes"></div>
+</div>
 <div class="home-actions" aria-label="Quick start actions">
 <button type="button" id="empty-open" class="home-act pri"><span class="ha-ic ic-open"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span class="ha-lbl">Open photo</span></button>
 <button type="button" id="empty-new" class="home-act"><span class="ha-ic ic-blank"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span><span class="ha-lbl">Blank canvas</span></button>
@@ -161,7 +165,7 @@
 </div>
 <small class="empty-tip">Drop an image anywhere, paste with Ctrl+V, or press Ctrl+K to jump to any tool.</small>
 <nav class="empty-seo-links" aria-label="Quick tools"><a href="bulk-remove-bg/">Bulk Remove BG</a><a href="video-frame-extractor/">Video Frame Sheet</a><a href="discord-image-compressor/">Discord 10MB Compressor</a><a href="fix-concert-lighting/">Fix Concert Lighting</a><a href="open-psd-online/">Open PSD</a><a href="ai-background-remover/">AI Remove BG</a><a href="strip-exif-data/">Strip EXIF</a></nav>
-</div><canvas id="c" aria-label="Image preview"></canvas><canvas id="stage-guides" aria-hidden="true"></canvas><div id="hist-hud" hidden aria-label="Live RGB Histogram"><div class="hud-head"><span>RGB Histogram</span><button type="button" id="hist-hud-close" title="Hide histogram">✕</button></div><canvas id="hist-hud-canvas" width="210" height="78"></canvas></div><div id="nav-minimap" hidden aria-label="Zoom Navigator"><canvas id="nav-mini-cv" width="144" height="108"></canvas><div id="nav-mini-box"></div></div><div id="split-handle" hidden title="Drag left/right to compare before &amp; after"><span>Split</span></div><div id="ring"></div><div id="eyedrop-loupe" aria-hidden="true"><i></i><span>#ffffff</span></div><div id="layer-float-bar" role="toolbar" aria-label="Quick layer actions" hidden><button type="button" data-fl="warp" title="Warp this shape" hidden>Warp</button><button type="button" data-fl="dup" title="Duplicate layer (Ctrl+J)">Duplicate</button><button type="button" data-fl="flip" title="Flip horizontally">Flip</button><button type="button" data-fl="center" title="Centre on canvas">⊕</button><button type="button" data-fl="up" title="Bring forward">Up</button><button type="button" data-fl="down" title="Send backward">Down</button><span class="fl-sep"></span><input id="fl-op" type="range" min="0" max="100" value="100" title="Layer opacity" aria-label="Quick layer opacity"><span class="fl-sep"></span><button type="button" data-fl="rmbg" title="Remove background from layer">Remove BG</button><button type="button" data-fl="frame" title="Mask layer into a Canva frame">Frame</button><button type="button" data-fl="lock" title="Lock or unlock layer">Lock</button><button type="button" data-fl="del" title="Delete layer">✕</button></div><div id="drop-hint" aria-hidden="true">Drop image, layer, or .totone project</div><div id="ai-busy-overlay" hidden role="status" aria-live="polite"><div class="ai-busy-card"><div class="ai-spinner" aria-hidden="true"></div><strong id="ai-busy-title">Removing Background Locally…</strong><p id="ai-busy-msg">Running on-device AI in your browser.</p><div class="mini-prog"><div id="ai-busy-bar"></div></div></div></div><div id="brush-exit-bar" hidden role="status"><span id="brush-exit-lbl">Smooth edges brush</span><button type="button" id="brush-exit-btn" class="pri">Done (Esc)</button></div><button type="button" id="all-layers-btn" aria-expanded="false" aria-controls="all-layers-drawer" title="Show all layers in full">All Layers <b id="all-layers-count">0</b></button><div id="all-layers-drawer" hidden aria-label="All Layers"><div class="al-head"><strong>All Layers</strong><button type="button" id="all-layers-close" aria-label="Close">✕</button></div><div id="all-layers-list"></div></div><button type="button" id="all-masks-btn" aria-expanded="false" aria-controls="all-masks-drawer" title="View all masks as a stack (Lightroom Mask Layers)" hidden>Masks <b id="all-masks-count">0</b></button><div id="all-masks-drawer" hidden aria-label="All Masks Stack"><div class="al-head"><strong>Mask Stack</strong><div style="display:flex;gap:4px"><button type="button" id="all-masks-new" title="Open Masking tab">+ New</button><button type="button" id="all-masks-close" aria-label="Close">✕</button></div></div><div id="all-masks-list"></div></div><div id="mos-stage-overlay" hidden aria-label="Live Mosaic Preview"><div class="mos-stage-bar"><span class="mos-stage-pill">Preview</span><span id="mos-stage-stats" class="mos-stage-stats"></span><span class="sp"></span><button type="button" id="mos-stage-apply" class="pri">Apply</button><button type="button" id="mos-stage-fill">Fill Canvas</button><button type="button" id="mos-stage-hide" title="Hide preview">✕</button></div><div class="mos-stage-body"><canvas id="mos-preview"></canvas></div></div><div id="stage-hud" role="toolbar" aria-label="Canvas quick controls" hidden><button type="button" id="hud-zout" title="Zoom out (−)">−</button><button type="button" id="hud-zoom-val" title="Fit to screen (Ctrl+0)">Fit</button><button type="button" id="hud-zin" title="Zoom in (+)">+</button><button type="button" id="hud-actual" title="View at 1:1 physical paper size on your screen">1:1 Size</button><button type="button" id="hud-cmgrid" aria-pressed="false" title="Toggle cm / inch measuring ruler grid on canvas">cm Grid</button><button type="button" id="hud-zlock" aria-pressed="false" title="Lock scroll wheel zoom">Lock Zoom</button><span class="hud-sep"></span><button type="button" id="hud-cmp" title="Hold to compare original (\)">Compare</button><button type="button" id="hud-split" title="Toggle before / after split">Split</button></div></section>
+</div><canvas id="c" aria-label="Image preview"></canvas><canvas id="stage-guides" aria-hidden="true"></canvas><div id="hist-hud" hidden aria-label="Live RGB Histogram"><div class="hud-head"><span>RGB Histogram</span><button type="button" id="hist-hud-close" title="Hide histogram">✕</button></div><canvas id="hist-hud-canvas" width="210" height="78"></canvas></div><div id="nav-minimap" hidden aria-label="Zoom Navigator"><canvas id="nav-mini-cv" width="144" height="108"></canvas><div id="nav-mini-box"></div></div><div id="split-handle" hidden title="Drag left/right to compare before &amp; after"><span>Split</span></div><div id="ring"></div><div id="eyedrop-loupe" aria-hidden="true"><i></i><span>#ffffff</span></div><div id="layer-float-bar" role="toolbar" aria-label="Quick layer actions" hidden><button type="button" data-fl="warp" title="Warp this shape" hidden>Warp</button><button type="button" data-fl="dup" title="Duplicate layer (Ctrl+J)">Duplicate</button><button type="button" data-fl="flip" title="Flip horizontally">Flip</button><button type="button" data-fl="center" title="Centre on canvas">⊕</button><button type="button" data-fl="up" title="Bring forward">Up</button><button type="button" data-fl="down" title="Send backward">Down</button><span class="fl-sep"></span><input id="fl-op" type="range" min="0" max="100" value="100" title="Layer opacity" aria-label="Quick layer opacity"><span class="fl-sep"></span><button type="button" data-fl="rmbg" title="Remove background from layer">Remove BG</button><button type="button" data-fl="frame" title="Mask layer into a Canva frame">Frame</button><button type="button" data-fl="lock" title="Lock or unlock layer">Lock</button><button type="button" data-fl="del" title="Delete layer">✕</button></div><div id="drop-hint" aria-hidden="true">Drop image, layer, or .totone project</div><div id="ai-busy-overlay" hidden role="status" aria-live="polite"><div class="ai-busy-card"><div class="ai-spinner" aria-hidden="true"></div><strong id="ai-busy-title">Removing Background Locally…</strong><p id="ai-busy-msg">Running on-device AI in your browser.</p><div class="mini-prog"><div id="ai-busy-bar"></div></div></div></div><div id="brush-exit-bar" hidden role="status"><span id="brush-exit-lbl">Smooth edges brush</span><button type="button" id="brush-exit-btn" class="pri">Done (Esc)</button></div><button type="button" id="all-layers-btn" aria-expanded="false" aria-controls="all-layers-drawer" title="Show all layers in full">All Layers <b id="all-layers-count">0</b></button><div id="all-layers-drawer" hidden aria-label="All Layers"><div class="al-head"><strong>All Layers</strong><button type="button" id="all-layers-close" aria-label="Close">✕</button></div><div id="all-layers-list"></div></div><button type="button" id="all-masks-btn" aria-expanded="false" aria-controls="all-masks-drawer" title="View all masks as a stack (Lightroom Mask Layers)" hidden>Masks <b id="all-masks-count">0</b></button><div id="all-masks-drawer" hidden aria-label="All Masks Stack"><div class="al-head"><strong>Mask Stack</strong><div style="display:flex;gap:4px"><button type="button" id="all-masks-new" title="Open Masking tab">+ New</button><button type="button" id="all-masks-close" aria-label="Close">✕</button></div></div><div id="all-masks-list"></div></div><div id="mos-stage-overlay" hidden aria-label="Live Mosaic Preview"><div class="mos-stage-bar"><span class="mos-stage-pill">Preview</span><span id="mos-stage-stats" class="mos-stage-stats"></span><span class="sp"></span><button type="button" id="mos-stage-apply" class="pri">Apply</button><button type="button" id="mos-stage-fill">Fill Canvas</button><button type="button" id="mos-stage-hide" title="Hide preview">✕</button></div><div class="mos-stage-body"><canvas id="mos-preview"></canvas></div></div><div id="asc-stage-overlay" hidden aria-label="Live ASCII Studio Preview"><div class="asc-stage-bar"><span class="asc-stage-pill">ASCII Live</span><span id="asc-stage-stats" class="asc-stage-stats"></span><span class="sp"></span><button type="button" id="asc-stage-fit" title="Toggle Cover / Contain fit">Fit: Cover</button><button type="button" id="asc-rec-btn" hidden title="Record live ASCII video (.webm)">Record Video</button><button type="button" id="asc-stage-apply" class="pri">Apply Layer</button><button type="button" id="asc-stage-fill">Fill Canvas</button><button type="button" id="asc-exp-png" title="Download high-res PNG">PNG</button><button type="button" id="asc-exp-svg" title="Download scalable vector SVG">SVG</button><button type="button" id="asc-exp-txt" title="Download plain text .TXT">TXT</button><button type="button" id="asc-exp-copy" title="Copy ASCII text to clipboard">Copy</button><button type="button" id="asc-exp-html" title="Download styled HTML file">HTML</button><button type="button" id="asc-stage-hide" title="Hide ASCII preview">✕</button></div><div class="asc-stage-body"><canvas id="asc-preview"></canvas></div></div><div id="stage-hud" role="toolbar" aria-label="Canvas quick controls" hidden><button type="button" id="hud-zout" title="Zoom out (−)">−</button><button type="button" id="hud-zoom-val" title="Fit to screen (Ctrl+0)">Fit</button><button type="button" id="hud-zin" title="Zoom in (+)">+</button><button type="button" id="hud-actual" title="View at 1:1 physical paper size on your screen">1:1 Size</button><button type="button" id="hud-cmgrid" aria-pressed="false" title="Toggle cm / inch measuring ruler grid on canvas">cm Grid</button><button type="button" id="hud-zlock" aria-pressed="false" title="Lock scroll wheel zoom">Lock Zoom</button><span class="hud-sep"></span><button type="button" id="hud-cmp" title="Hold to compare original (\)">Compare</button><button type="button" id="hud-split" title="Toggle before / after split">Split</button></div></section>
 <aside>
 <button id="panel-height" aria-label="Change editing panel height">Panel height</button>
 <div id="mob-quick" hidden>
@@ -227,6 +231,7 @@
 <button role="tab" data-t="mosaic" data-cat="design" hidden title="Photo Tile Walls (10x10 to 100x100), Rainbow Color Sorting &amp; Photo-Tile Letters/Numbers">Mosaic</button>
 <button role="tab" data-t="text" data-cat="design" hidden title="Typography, warped text &amp; paths">Type</button>
 <button role="tab" data-t="filters" data-cat="fx" hidden title="38 FX filters, Optical Fisheye &amp; perspective skew">Filters</button>
+<button role="tab" data-t="ascii" data-cat="fx" hidden title="ASCII Studio: Image, Video &amp; Webcam ASCII Art">ASCII</button>
 <button role="tab" data-t="pixel" data-cat="fx" hidden title="Pixel art, dithering &amp; retro effects">Retro</button>
 <button role="tab" data-t="lab" data-cat="fx" hidden title="SVG Trace, GIF, Mockups, Low-Poly, Pixel Sort, Scanner &amp; more">Pro Lab</button>
 <button role="tab" data-t="video" data-cat="video" hidden title="Upload Video, Frame-by-Frame Inspector &amp; Contact Sheet Studio">Video Frames</button>
@@ -1443,6 +1448,169 @@
 <label>Perspective tilt <input type="range" id="ps-persp" min="-40" max="40" value="0"></label>
 <div class="bar"><button id="ps-skew-apply" class="pri">Apply skew</button><button id="ps-skew-reset">Reset</button></div>
 </div>
+<div class="pn" id="p-ascii">
+<div class="asc-head-bar">
+<div class="asc-head-title"><strong>ASCII Studio</strong><small>Image, video, webcam &amp; canvas</small></div>
+<div class="asc-head-acts">
+<button type="button" id="asc-show-preview" title="Toggle live ASCII stage preview">Live Stage</button>
+<button type="button" id="asc-reset-btn" title="Reset ASCII settings">Reset</button>
+</div>
+</div>
+
+<div class="asc-sec">
+<div class="asc-sec-lbl">Source</div>
+<div class="asc-seg" id="asc-src-tabs" role="tablist">
+<button type="button" class="on" data-asrc="canvas">Canvas</button>
+<button type="button" data-asrc="image">Image</button>
+<button type="button" data-asrc="video">Video</button>
+<button type="button" data-asrc="webcam">Webcam</button>
+</div>
+<div class="bar asc-src-btns">
+<button type="button" id="asc-upload-img-btn">Upload Image</button>
+<button type="button" id="asc-upload-vid-btn">Upload Video</button>
+<button type="button" id="asc-demo-btn" title="Load built-in demo artwork">Demo</button>
+<input type="file" id="asc-img-file" accept="image/*" hidden>
+<input type="file" id="asc-vid-file" accept="video/*" hidden>
+</div>
+</div>
+
+<div class="asc-sec">
+<div class="asc-sec-head">
+<span class="asc-sec-lbl">Presets</span>
+<button type="button" id="asc-save-preset" class="asc-mini-btn">+ Save Preset</button>
+</div>
+<div class="asc-presets-grid" id="asc-presets-grid"></div>
+</div>
+
+<div class="asc-sec">
+<div class="asc-sec-lbl">Character Sequence</div>
+<div class="asc-grid-3" id="asc-seq-grid">
+<button type="button" data-aseq="standard">standard</button>
+<button type="button" data-aseq="blocks">blocks</button>
+<button type="button" data-aseq="simple">simple</button>
+<button type="button" class="on" data-aseq="binary">binary</button>
+<button type="button" data-aseq="dense">dense</button>
+<button type="button" data-aseq="minimal">minimal</button>
+<button type="button" data-aseq="retro">retro</button>
+<button type="button" data-aseq="symbols">symbols</button>
+<button type="button" data-aseq="braille">braille 2x4</button>
+<button type="button" data-aseq="dots">dots</button>
+<button type="button" data-aseq="matrix">matrix</button>
+<button type="button" data-aseq="code">code</button>
+<button type="button" data-aseq="box">box</button>
+<button type="button" data-aseq="custom">Custom</button>
+</div>
+<div id="asc-custom-wrap" class="asc-sub-row" hidden>
+<input type="text" id="asc-custom-seq" value=".:-=+*#%@" placeholder="Dark to light characters..." aria-label="Custom character sequence">
+</div>
+</div>
+
+<div class="asc-sec">
+<div class="asc-sec-lbl">Typography &amp; Grid</div>
+<div class="asc-grid-2" id="asc-font-grid">
+<button type="button" class="on" data-afont="monospace">Monospace</button>
+<button type="button" data-afont="&quot;Courier New&quot;,monospace">Courier New</button>
+<button type="button" data-afont="Consolas,monospace">Consolas</button>
+<button type="button" data-afont="&quot;Lucida Console&quot;,monospace">Lucida Console</button>
+<button type="button" data-afont="&quot;Space Mono&quot;,monospace">Space Mono</button>
+<button type="button" data-afont="VT323,monospace">VT323</button>
+</div>
+<label>Font scale <input type="range" id="asc-scale" min="0.4" max="2.0" step="0.05" value="1"><output>1.00x</output></label>
+<label>Cell density <input type="range" id="asc-cell" min="5" max="28" step="1" value="11"><output>11 px</output></label>
+<label>Character spacing <input type="range" id="asc-space" min="0.5" max="2.0" step="0.1" value="1"><output>1.0</output></label>
+<label>Line height <input type="range" id="asc-lh" min="0.7" max="2.0" step="0.1" value="1.2"><output>1.2</output></label>
+<div class="asc-chk-row">
+<label><input type="checkbox" id="asc-bold"> Bold</label>
+<label><input type="checkbox" id="asc-inv"> Invert</label>
+</div>
+</div>
+
+<div class="asc-sec">
+<div class="asc-sec-lbl">Tone &amp; Dithering</div>
+<label>Contrast <input type="range" id="asc-con" min="0" max="2" step="0.05" value="1"><output>1.0</output></label>
+<label>Brightness <input type="range" id="asc-bri" min="-1" max="1" step="0.05" value="0"><output>0.0</output></label>
+<label>Dithering <select id="asc-dither"><option value="none" selected>None</option><option value="floyd">Floyd-Steinberg</option><option value="bayer">Ordered Bayer 4x4</option><option value="atkinson">Atkinson (Mac)</option></select></label>
+</div>
+
+<div class="asc-sec">
+<div class="asc-sec-head">
+<span class="asc-sec-lbl">Overlay Original</span>
+<label class="asc-toggle-inline"><input type="checkbox" id="asc-ov-on" checked> Enable</label>
+</div>
+<div id="asc-ov-body">
+<label>Opacity <input type="range" id="asc-ov-op" min="0" max="100" step="1" value="100"><output>100%</output></label>
+<label>Blur strength <input type="range" id="asc-ov-blur" min="0" max="100" step="1" value="0"><output>0%</output></label>
+<label>Blend mode <select id="asc-ov-blend"><option value="source-over" selected>Normal</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="lighten">Lighten</option><option value="difference">Difference</option></select></label>
+</div>
+</div>
+
+<div class="asc-sec">
+<div class="asc-sec-head">
+<span class="asc-sec-lbl">Edge Detection</span>
+<label class="asc-toggle-inline"><input type="checkbox" id="asc-edge-on" checked> Enable</label>
+</div>
+<div id="asc-edge-body">
+<label>Threshold <input type="range" id="asc-edge-th" min="0" max="100" step="1" value="30"><output>30%</output></label>
+<label>Edge mode <select id="asc-edge-mode"><option value="only" selected>Edges Only</option><option value="boost">Boost Detail</option></select></label>
+</div>
+</div>
+
+<div class="asc-sec">
+<div class="asc-sec-lbl">Character Color</div>
+<div class="asc-chk-row">
+<label><input type="checkbox" id="asc-orig-col"> Original Source Colors</label>
+<input type="color" id="asc-fg-pick" value="#ffffff" title="Custom character color">
+</div>
+<div class="asc-swatches" id="asc-fg-swatches"></div>
+</div>
+
+<div class="asc-sec">
+<div class="asc-sec-lbl">Background Color</div>
+<div class="asc-chk-row">
+<label><input type="checkbox" id="asc-bg-trans"> Transparent PNG</label>
+<input type="color" id="asc-bg-pick" value="#000000" title="Custom background color">
+</div>
+<div class="asc-swatches" id="asc-bg-swatches"></div>
+</div>
+
+<div class="asc-sec">
+<div class="asc-sec-head">
+<span class="asc-sec-lbl">Character Cell Background</span>
+<label class="asc-toggle-inline"><input type="checkbox" id="asc-charbg-on"> Enable</label>
+</div>
+<div id="asc-charbg-body" hidden>
+<div class="asc-inline-row">
+<select id="asc-charbg-mode"><option value="solid" selected>Solid Color</option><option value="source">Source Photo Color</option></select>
+<input type="color" id="asc-charbg-col" value="#1a1a22" title="Character cell background color">
+</div>
+</div>
+</div>
+
+<div class="asc-sec">
+<div class="asc-sec-head">
+<span class="asc-sec-lbl">Tone Color Map</span>
+<label class="asc-toggle-inline"><input type="checkbox" id="asc-tone-on"> Enable</label>
+</div>
+<div id="asc-tone-body" hidden>
+<label>Gradient ramp <select id="asc-tone-ramp"><option value="cyber" selected>Cyber Neon</option><option value="matrix">Matrix Phosphor</option><option value="amber">Amber Terminal</option><option value="thermal">Thermal FLIR</option><option value="infrared">Infrared Heat</option><option value="sunset">Sunset Glow</option><option value="vapor">Vaporwave</option><option value="ice">Arctic Ice</option><option value="ink">Archival Ink</option><option value="custom">Custom 2-Stop</option></select></label>
+<div id="asc-tone-custom-row" class="asc-inline-row" hidden>
+<label>Shadows <input type="color" id="asc-tone-c1" value="#3b82f6"></label>
+<label>Highlights <input type="color" id="asc-tone-c2" value="#f472b6"></label>
+</div>
+</div>
+</div>
+
+<div class="asc-sec">
+<div class="asc-sec-lbl">CRT Finish</div>
+<label>Phosphor glow <input type="range" id="asc-glow" min="0" max="100" step="1" value="0"><output>0%</output></label>
+<label>Scanlines <input type="range" id="asc-scan" min="0" max="100" step="1" value="0"><output>0%</output></label>
+</div>
+
+<div class="bar asc-foot-bar">
+<button type="button" id="asc-side-apply" class="pri" style="flex:1">Apply to Canvas</button>
+<button type="button" id="asc-side-png">Save PNG</button>
+</div>
+</div>
 <div class="pn" id="p-video">
 <h3>Video Frame Studio</h3>
 <p class="note">Upload any MP4, WebM, or MOV clip locally to scrub frame-by-frame, edit still frames in Totone, or export a cinema contact sheet.</p>
@@ -2167,7 +2335,18 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v11.8.0
+<pre id="patch-notes-text" class="patch-notes-pre">v12.0.0
+- Added Full ASCII Studio (FX / ASCII &amp; ASCII Studio Mode): complete ASCII art generator with every ASCIIKit feature unlocked for free plus extras:
+  - Live Image, Video, Webcam, Open Canvas &amp; Built-in Demo sources with Cover/Contain fit
+  - 14 Character Sequences: standard, blocks, simple, binary, dense, minimal, retro, symbols, Custom, plus Braille 2x4 dot-matrix, dots, matrix, code, and box
+  - 6 Monospace Fonts, Font Scale (0.4x-2.0x), Cell Density, Character Spacing, Line Height, Bold, Contrast, Brightness, Invert, and 3 Dithering algorithms (Floyd-Steinberg, Ordered Bayer 4x4, Atkinson)
+  - Overlay Original (Opacity, Blur Strength, Blend Modes), Sobel Edge Detection (Edges Only &amp; Boost Detail), CRT Phosphor Glow &amp; Scanlines
+  - Full Color Suite: Original Source Colors, 19 vivid swatches + custom color picker, Transparent PNG background, Per-Character Cell Background (Solid or Source Photo), and 10 Tone Color Maps (Matrix, Cyber, Thermal, Infrared, Sunset, Vaporwave, Amber, Ice, Ink, Custom 2-Stop)
+  - 10 Built-in Presets + Save Unlimited Custom Presets locally
+  - Full Export Suite: Apply as Layer, Fill Canvas, High-Res PNG, Scalable Vector SVG, Plain TXT, Copy Text, Styled HTML, and Live Video Recorder (.WebM)
+- Added Curated Workspace Modes (Homepage Mode Picker + Header Switcher): pick All, Basic, Presets &amp; Film, FX &amp; Optical, Design, or ASCII Studio so you only see the tools you want without getting overwhelmed
+
+v11.8.0
 - Fixed Click-Again to Turn Off on Creative FX &amp; Optical Presets (both inside Pop-Out Presets and FX / Filters), plus live FX thumbnails and Amount slider scaling without hijacking your sidebar tab
 - Added 1-click Reset button right in the top header of the Pop-Out Presets panel (clears active presets, grades, Adaptive Blur, and Creative FX in one click)
 - Added 12 new Optical &amp; Creative FX filters (52 total): Prism Split, 35mm Halation, 4-Point Starburst, Anamorphic Streak, Fluted Ribbed Glass, Black Pro-Mist, Neon Duotone Pop, Blue Infrared IR, Crystal Stained Glass, Tape Light Leak, Sumi Ink &amp; Paper, and Holographic Oil
@@ -3241,12 +3420,12 @@ v1.0.0
 <script defer src="js/studio-lightroom.js"></script>
 <script defer src="js/studio-ai.js?v=932"></script>
 <script defer src="js/studio-pro.js"></script>
-<script defer src="js/studio-settings.js?v=117"></script>
+<script defer src="js/studio-settings.js?v=120"></script>
 <script defer src="js/studio-magic.js?v=97"></script>
 <script defer src="js/studio-power.js"></script>
 <script defer src="js/studio-overlays.js"></script>
 <script defer src="js/studio-lab10.js"></script>
-<script defer src="js/studio-polish.js?v=97"></script>
+<script defer src="js/studio-polish.js?v=120"></script>
 <script defer src="js/studio-cutout-pro.js?v=113"></script>
 <script defer src="js/studio-sessions.js?v=85"></script>
 <script defer src="js/studio-pages.js?v=87"></script>
@@ -3270,7 +3449,9 @@ v1.0.0
 <script defer src="js/studio-v9.js?v=97"></script>
 <script defer src="js/studio-printsize.js?v=117"></script>
 <script defer src="js/studio-mosaic.js?v=103"></script>
-<script defer src="js/studio-workspace.js?v=119"></script>
+<script defer src="js/studio-workspace.js?v=120"></script>
+<script defer src="js/studio-ascii.js?v=120"></script>
+<script defer src="js/studio-modes.js?v=120"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

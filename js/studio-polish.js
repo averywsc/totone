@@ -13,7 +13,7 @@ function syncCategoryForTab(tabName){
  catBar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat));
  let visibleCount=0;
  subBar.querySelectorAll('[data-t]').forEach(b=>{
-  const match=b.dataset.cat===cat;
+  const match=b.dataset.cat===cat&&!b.classList.contains('mode-hide');
   b.hidden=!match;
   if(match)visibleCount++;
  });
@@ -23,7 +23,10 @@ function syncCategoryForTab(tabName){
 catBar?.addEventListener('click',e=>{
  const b=e.target.closest('[data-cat]');if(!b)return;
  const cat=b.dataset.cat,targetTab=lastSubByCat[cat]||'tone';
- const tb=subBar?.querySelector(`[data-t="${targetTab}"]`);
+ let tb=subBar?.querySelector(`[data-t="${targetTab}"]`);
+ if(!tb||tb.classList.contains('mode-hide')){
+  tb=[...(subBar?.querySelectorAll(`[data-cat="${cat}"]`)||[])].find(x=>!x.classList.contains('mode-hide'))||tb;
+ }
  if(tb)tb.click();
 });
 

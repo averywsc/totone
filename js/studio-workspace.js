@@ -26,6 +26,7 @@ const PANEL_GROUPS=[
  ]},
  {group:'Design & Studio',items:[
   {id:'filters',label:'Filters'},
+  {id:'ascii',label:'ASCII'},
   {id:'design',label:'Design'},
   {id:'mosaic',label:'Mosaic'},
   {id:'boards',label:'Boards'},
