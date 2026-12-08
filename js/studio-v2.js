@@ -19,8 +19,28 @@ const RAIL_ITEMS=[
 
 let homeWrapped=false;
 let homeOrigChildren=[];
+let forceHomeOverlay=false;
 
 function isV2(){return document.body.classList.contains('ui-v2')}
+
+function openV2Home(){
+ forceHomeOverlay=true;
+ const emp=$('empty');
+ if(emp){emp.hidden=false;emp.style.display=''}
+ const backBtn=$('v2-home-back-btn');
+ const hasDoc=!!(typeof base!=='undefined'&&base);
+ if(backBtn)backBtn.hidden=!hasDoc;
+ syncHomeState();
+}
+
+function closeV2Home(){
+ forceHomeOverlay=false;
+ const emp=$('empty');
+ if(emp&&typeof base!=='undefined'&&base)emp.style.display='none';
+ const backBtn=$('v2-home-back-btn');
+ if(backBtn)backBtn.hidden=true;
+ syncHomeState();
+}
 
 /* ---------- 1. Full-Screen 2-Column Home Layout ---------- */
 function applyV2HomeLayout(enable){
@@ -50,6 +70,14 @@ function applyV2HomeLayout(enable){
   }
   const primary=document.createElement('div');
   primary.className='v2-home-primary-stack';
+  const btnBack=document.createElement('button');
+  btnBack.type='button';
+  btnBack.id='v2-home-back-btn';
+  btnBack.className='pri';
+  btnBack.textContent='Back to current project';
+  btnBack.hidden=true;
+  btnBack.addEventListener('click',closeV2Home);
+  primary.appendChild(btnBack);
   if(btnOpen)primary.appendChild(btnOpen);
   if(btnNew)primary.appendChild(btnNew);
   if(btnAi)primary.appendChild(btnAi);
@@ -59,6 +87,7 @@ function applyV2HomeLayout(enable){
   btnAscii.id='v2-home-ascii-btn';
   btnAscii.textContent='ASCII Studio';
   btnAscii.addEventListener('click',()=>{
+   forceHomeOverlay=false;
    window._totoneSetStudioMode?.('ascii');
   });
   primary.appendChild(btnAscii);
@@ -114,11 +143,14 @@ function applyV2HomeLayout(enable){
 
 function syncHomeState(){
  const emp=$('empty'),cv=$('c'),asc=$('asc-stage-overlay'),mos=$('mos-stage-overlay');
- const stageOverlayOpen=(asc&&!asc.hidden)||(mos&&!mos.hidden);
- const empInlineHidden=emp&&(emp.hidden||emp.style.display==='none');
- const cvHasImage=!!(cv&&cv.style.display!=='none'&&cv.width>0&&cv.height>0);
- const hasDoc=(typeof base!=='undefined'&&!!base)||cvHasImage;
- const onHome=isV2()&&!!emp&&!empInlineHidden&&!hasDoc&&!stageOverlayOpen;
+ const stageOverlayOpen=!!((asc&&!asc.hidden)||(mos&&!mos.hidden));
+ const empInlineHidden=!!(emp&&(emp.hidden||emp.style.display==='none'));
+ if(empInlineHidden)forceHomeOverlay=false;
+ const cvShown=!!(cv&&getComputedStyle(cv).display!=='none');
+ const hasDoc=!!((typeof base!=='undefined'&&base)||cvShown);
+ const backBtn=$('v2-home-back-btn');
+ if(backBtn)backBtn.hidden=!(forceHomeOverlay&&hasDoc);
+ const onHome=isV2()&&!!emp&&!stageOverlayOpen&&(forceHomeOverlay||(!empInlineHidden&&!hasDoc));
  document.body.classList.toggle('is-home',onHome);
 }
 
@@ -131,6 +163,7 @@ function setupFileMenu(){
  wrap.innerHTML=`
   <button type="button" id="v2-file-btn" title="Open, New, Sessions, Project &amp; Working Size">File <svg class="hdr-mode-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div id="v2-file-menu" hidden>
+   <button type="button" data-v2f="home"><span>Home &amp; Projects</span></button>
    <button type="button" data-v2f="open"><span>Open photo…</span><kbd>O</kbd></button>
    <button type="button" data-v2f="new"><span>New blank canvas</span></button>
    <button type="button" data-v2f="sessions"><span>Previous sessions</span></button>
@@ -152,6 +185,11 @@ function setupFileMenu(){
   </div>
  `;
  brand.appendChild(wrap);
+ const logo=brand.querySelector('h1');
+ if(logo){
+  logo.title='Go to Home & Projects';
+  logo.addEventListener('click',openV2Home);
+ }
  const btn=$('v2-file-btn'),menu=$('v2-file-menu'),mxMirror=$('v2-mx-mirror');
  if(mxMirror&&$('mx')){
   mxMirror.value=$('mx').value;
@@ -169,7 +207,8 @@ function setupFileMenu(){
   const b=e.target.closest('[data-v2f]');if(!b)return;
   menu.hidden=true;
   const k=b.dataset.v2f;
-  if(k==='open')$('open')?.click();
+  if(k==='home')openV2Home();
+  else if(k==='open')$('open')?.click();
   else if(k==='new')$('new-canvas-open')?.click();
   else if(k==='sessions')$('sessions-open')?.click();
   else if(k==='project')$('project-menu')?.click();
