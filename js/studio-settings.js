@@ -2,18 +2,18 @@
 (function(){
 const STORE_KEY='totone_settings_v1';
 const THEMES=[
- {id:'obsidian-v2',name:'Obsidian',bg:'#0a0a0d',panel:'#14141a',ink:'#f5f5f7',acc:'#f8f8fa',scheme:'dark'},
- {id:'paper',name:'Paper Light',bg:'#eef1f6',panel:'#ffffff',ink:'#0f172a',acc:'#2563eb',scheme:'light'},
- {id:'navy',name:'Totone Navy',bg:'#050c1f',panel:'#0b1736',ink:'#f4f7ff',acc:'#ffffff',scheme:'dark'},
- {id:'oled',name:'Midnight OLED',bg:'#030407',panel:'#0b0e14',ink:'#f1f5f9',acc:'#38bdf8',scheme:'dark'},
- {id:'aero',name:'Frutiger Aero',bg:'#06192c',panel:'#0b2742',ink:'#f0f9ff',acc:'#38e8ff',scheme:'dark'},
- {id:'sakura',name:'Sakura Dusk',bg:'#140813',panel:'#220f21',ink:'#fdf2f8',acc:'#f472b6',scheme:'dark'},
- {id:'cyber',name:'Cybercore Lime',bg:'#040a06',panel:'#0a170e',ink:'#ecfdf5',acc:'#4ade80',scheme:'dark'},
- {id:'amber',name:'Warm Film',bg:'#130f0a',panel:'#211a11',ink:'#fffbeb',acc:'#fbbf24',scheme:'dark'},
- {id:'obsidian',name:'Studio Neutral',bg:'#111215',panel:'#1b1d22',ink:'#f3f4f6',acc:'#e5e7eb',scheme:'dark'}
+ {id:'obsidian-v2',name:'Obsidian',bg:'#0b0b0e',panel:'#15151b',ink:'#f4f4f6',acc:'#ffffff',scheme:'dark'},
+ {id:'paper',name:'Paper Light',bg:'#eceff4',panel:'#ffffff',ink:'#111827',acc:'#1d4ed8',scheme:'light'},
+ {id:'navy',name:'Totone Navy',bg:'#070f24',panel:'#0e1a3a',ink:'#eef2ff',acc:'#60a5fa',scheme:'dark'},
+ {id:'oled',name:'Midnight OLED',bg:'#000000',panel:'#0d0f15',ink:'#f1f5f9',acc:'#38bdf8',scheme:'dark'},
+ {id:'aero',name:'Frutiger Aero',bg:'#071a2c',panel:'#0e2944',ink:'#f0f9ff',acc:'#38bdf8',scheme:'dark'},
+ {id:'sakura',name:'Sakura Dusk',bg:'#140b14',panel:'#211321',ink:'#fdf2f8',acc:'#f472b6',scheme:'dark'},
+ {id:'cyber',name:'Cybercore Lime',bg:'#07110b',panel:'#0f1f15',ink:'#ecfdf5',acc:'#34d399',scheme:'dark'},
+ {id:'amber',name:'Warm Film',bg:'#120f0c',panel:'#1d1813',ink:'#faf5ee',acc:'#f59e0b',scheme:'dark'},
+ {id:'obsidian',name:'Studio Neutral',bg:'#141519',panel:'#1d1f26',ink:'#f3f4f6',acc:'#e5e7eb',scheme:'dark'}
 ];
 const DEFAULTS={
- uiMode:'v2',v2Migrated:true,theme:'obsidian-v2',acc:'#f8f8fa',bg:'#0a0a0d',panel:'#14141a',ink:'#f5f5f7',
+ uiMode:'v2',v2Migrated:true,theme:'obsidian-v2',acc:'#ffffff',bg:'#0b0b0e',panel:'#15151b',ink:'#f4f4f6',
  radius:'10px',density:'normal',font:'Inter',side:'right',panelw:354,
  motion:false,glass:true,pixelated:'smooth',stagebg:'theme',stagebgCustom:'#111827',
  checker:'dark',safezone:'off',dock:true,statusbar:true,floatbar:true,
@@ -51,13 +51,23 @@ function savePrefs(){
 function applyPrefs(){
  const r=document.documentElement.style;
  const isLight=lumaHex(prefs.panel)>0.55;
- const line=mixHex(prefs.panel,prefs.ink,isLight?0.12:0.12);
- const edge=mixHex(prefs.panel,prefs.ink,isLight?0.24:0.27);
- const mute=mixHex(prefs.ink,prefs.panel,isLight?0.44:0.46);
- const accInk=lumaHex(prefs.acc)>0.56?'#0a0a0e':'#ffffff';
+ const line=mixHex(prefs.panel,prefs.ink,isLight?0.11:0.12);
+ const edge=mixHex(prefs.panel,prefs.ink,isLight?0.22:0.25);
+ const mute=mixHex(prefs.ink,prefs.panel,isLight?0.40:0.42);
+ const accInk=lumaHex(prefs.acc)>0.54?'#0a0b0f':'#ffffff';
  const [pr,pg,pb]=hexToRgb(prefs.panel);
+ const [ar,ag,ab]=hexToRgb(prefs.acc);
  const useGlass=!!prefs.glass;
+ const cardCol=isLight?mixHex(prefs.panel,prefs.bg,0.72):mixHex(prefs.panel,prefs.ink,0.06);
+ const cardH=isLight?mixHex(prefs.panel,prefs.bg,1.0):mixHex(prefs.panel,prefs.ink,0.115);
+ const wellCol=isLight?mixHex(prefs.panel,prefs.bg,0.88):mixHex(prefs.bg,prefs.panel,0.36);
+ const ctrlCol=isLight?mixHex(prefs.panel,prefs.bg,0.78):mixHex(prefs.panel,prefs.ink,0.09);
+ const ctrlH=isLight?mixHex(prefs.bg,prefs.ink,0.08):mixHex(prefs.panel,prefs.ink,0.155);
+ const sideCol=isLight?mixHex(prefs.panel,prefs.bg,0.30):mixHex(prefs.bg,prefs.panel,0.58);
+ const ink2Col=mixHex(prefs.ink,prefs.panel,isLight?0.20:0.18);
+ const accH=mixHex(prefs.acc,isLight?'#000000':'#ffffff',0.12);
 
+ // 1. Core Tokens (Classic OG + shared components)
  r.setProperty('--bg',prefs.bg);
  r.setProperty('--panel',prefs.panel);
  r.setProperty('--ink',prefs.ink);
@@ -70,34 +80,51 @@ function applyPrefs(){
  r.setProperty('--panel-w',(prefs.panelw||354)+'px');
  r.setProperty('--stage-bg',prefs.stagebg==='theme'?prefs.bg:prefs.stagebg==='custom'?prefs.stagebgCustom:prefs.stagebg);
 
- // Adaptive Totone 2.0 Tonal Surfaces (100% theme-driven for Dark, Colored & Light modes!)
+ // 2. Studio Pro Tokens (so Studio Pro ALSO adapts 100% to every theme including Paper Light!)
+ r.setProperty('--pro-canvas',prefs.bg);
+ r.setProperty('--pro-bg',sideCol);
+ r.setProperty('--pro-panel',prefs.panel);
+ r.setProperty('--pro-surface',ctrlCol);
+ r.setProperty('--pro-hover',ctrlH);
+ r.setProperty('--pro-active',cardH);
+ r.setProperty('--pro-line',line);
+ r.setProperty('--pro-edge',edge);
+ r.setProperty('--pro-ink',prefs.ink);
+ r.setProperty('--pro-ink-2',ink2Col);
+ r.setProperty('--pro-mute',mute);
+ r.setProperty('--pro-accent',prefs.acc);
+ r.setProperty('--pro-accent-h',accH);
+ r.setProperty('--pro-accent-soft',`rgba(${ar},${ag},${ab},${isLight?0.14:0.18})`);
+ r.setProperty('--pro-shadow',isLight?'0 12px 32px rgba(15,23,42,0.14)':'0 12px 32px rgba(0,0,0,0.45)');
+
+ // 3. Adaptive Totone 2.0 Tonal Surfaces (100% theme-driven for Dark, Colored & Light modes!)
  r.setProperty('--v2-void',prefs.bg);
- r.setProperty('--v2-side',isLight?mixHex(prefs.panel,prefs.bg,0.38):mixHex(prefs.bg,prefs.panel,0.55));
+ r.setProperty('--v2-side',sideCol);
  r.setProperty('--v2-glass-solid',prefs.panel);
- r.setProperty('--v2-glass',`rgba(${pr},${pg},${pb},${useGlass?(isLight?0.90:0.90):0.99})`);
- r.setProperty('--v2-glass-strong',`rgba(${pr},${pg},${pb},${useGlass?(isLight?0.96:0.96):1})`);
- r.setProperty('--v2-card',isLight?mixHex(prefs.panel,prefs.bg,0.52):mixHex(prefs.panel,prefs.ink,0.055));
- r.setProperty('--v2-card-h',isLight?mixHex(prefs.panel,prefs.bg,0.82):mixHex(prefs.panel,prefs.ink,0.105));
- r.setProperty('--v2-well',isLight?mixHex(prefs.panel,prefs.bg,0.68):mixHex(prefs.bg,prefs.panel,0.34));
- r.setProperty('--v2-ctrl',isLight?mixHex(prefs.panel,prefs.bg,0.62):mixHex(prefs.panel,prefs.ink,0.085));
- r.setProperty('--v2-ctrl-h',isLight?mixHex(prefs.panel,prefs.bg,0.92):mixHex(prefs.panel,prefs.ink,0.145));
- r.setProperty('--v2-hover',isLight?'rgba(15,23,42,0.06)':'rgba(255,255,255,0.07)');
- r.setProperty('--v2-hover-2',isLight?'rgba(15,23,42,0.11)':'rgba(255,255,255,0.12)');
- r.setProperty('--v2-track',isLight?'rgba(15,23,42,0.15)':'rgba(255,255,255,0.13)');
- r.setProperty('--v2-ring',isLight?'rgba(15,23,42,0.14)':'rgba(255,255,255,0.09)');
+ r.setProperty('--v2-glass',`rgba(${pr},${pg},${pb},${useGlass?(isLight?0.92:0.90):0.99})`);
+ r.setProperty('--v2-glass-strong',`rgba(${pr},${pg},${pb},${useGlass?(isLight?0.97:0.96):1})`);
+ r.setProperty('--v2-card',cardCol);
+ r.setProperty('--v2-card-h',cardH);
+ r.setProperty('--v2-well',wellCol);
+ r.setProperty('--v2-ctrl',ctrlCol);
+ r.setProperty('--v2-ctrl-h',ctrlH);
+ r.setProperty('--v2-hover',isLight?'rgba(15,23,42,0.065)':'rgba(255,255,255,0.075)');
+ r.setProperty('--v2-hover-2',isLight?'rgba(15,23,42,0.12)':'rgba(255,255,255,0.13)');
+ r.setProperty('--v2-track',isLight?'rgba(15,23,42,0.16)':'rgba(255,255,255,0.14)');
+ r.setProperty('--v2-ring',isLight?'rgba(15,23,42,0.14)':'rgba(255,255,255,0.10)');
  r.setProperty('--v2-ink',prefs.ink);
- r.setProperty('--v2-ink-2',mixHex(prefs.ink,prefs.panel,isLight?0.24:0.20));
+ r.setProperty('--v2-ink-2',ink2Col);
  r.setProperty('--v2-mute',mute);
  r.setProperty('--v2-heading',prefs.ink);
  r.setProperty('--v2-white',prefs.acc);
- r.setProperty('--v2-white-h',mixHex(prefs.acc,isLight?'#000000':'#ffffff',0.12));
+ r.setProperty('--v2-white-h',accH);
  r.setProperty('--v2-white-ink',accInk);
- r.setProperty('--v2-white-ink-sub',mixHex(accInk,prefs.acc,0.32));
+ r.setProperty('--v2-white-ink-sub',mixHex(accInk,prefs.acc,0.28));
  r.setProperty('--v2-knob-off',isLight?'#ffffff':'#dcdce6');
  r.setProperty('--v2-blur',useGlass?'28px':'0px');
  r.setProperty('--v2-backdrop',isLight?'rgba(15,23,42,0.34)':'rgba(4,4,7,0.74)');
- r.setProperty('--v2-float-shadow',isLight?'0 14px 40px rgba(15,23,42,0.12), 0 2px 8px rgba(15,23,42,0.06)':'inset 0 1px 0 rgba(255,255,255,0.045), 0 20px 56px rgba(0,0,0,0.58)');
- r.setProperty('--v2-pill-shadow',isLight?'0 8px 26px rgba(15,23,42,0.10), 0 1px 4px rgba(15,23,42,0.06)':'inset 0 1px 0 rgba(255,255,255,0.05), 0 12px 32px rgba(0,0,0,0.50)');
+ r.setProperty('--v2-float-shadow',isLight?'0 14px 40px rgba(15,23,42,0.13), 0 2px 8px rgba(15,23,42,0.06)':'inset 0 1px 0 rgba(255,255,255,0.045), 0 20px 56px rgba(0,0,0,0.58)');
+ r.setProperty('--v2-pill-shadow',isLight?'0 8px 26px rgba(15,23,42,0.11), 0 1px 4px rgba(15,23,42,0.06)':'inset 0 1px 0 rgba(255,255,255,0.05), 0 12px 32px rgba(0,0,0,0.50)');
  r.setProperty('--v2-canvas-shadow',isLight?'0 18px 50px rgba(15,23,42,0.18)':'0 28px 90px rgba(0,0,0,0.78)');
 
  const fontMap={
@@ -107,8 +134,18 @@ function applyPrefs(){
   'Space Mono':'"Space Mono",ui-monospace,monospace',
   'system-ui':'system-ui,-apple-system,"Segoe UI",sans-serif'
  };
+ const headingFontMap={
+  Archivo:'Archivo,"Helvetica Neue",Arial,sans-serif',
+  Inter:'"Plus Jakarta Sans","Inter",-apple-system,sans-serif',
+  Poppins:'Poppins,system-ui,sans-serif',
+  'Space Mono':'"Space Mono",ui-monospace,monospace',
+  'system-ui':'system-ui,-apple-system,"Segoe UI",sans-serif'
+ };
  r.setProperty('--ui-font',fontMap[prefs.font]||fontMap.Inter);
+ r.setProperty('--ui-heading-font',headingFontMap[prefs.font]||headingFontMap.Inter);
  document.documentElement.style.colorScheme=isLight?'light':'dark';
+ const tc=document.querySelector('meta[name="theme-color"]');
+ if(tc)tc.setAttribute('content',prefs.bg);
 
  const b=document.body.classList;
  const mode=prefs.uiMode||'v2';

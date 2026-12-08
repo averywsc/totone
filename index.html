@@ -30,11 +30,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono&family=Monoton&family=Rubik+Mono+One&family=DM+Serif+Display&family=Cormorant+Garamond&family=Poppins&family=Archivo+Black&family=Shrikhand&family=Satisfy&family=Staatliches&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Black+Ops+One&family=Bungee&family=Special+Elite&family=Yeseva+One&family=Major+Mono+Display&family=Rock+Salt&family=Gloria+Hallelujah&family=Sacramento&family=Great+Vibes&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script>
+(function(){try{
+ var d=document.documentElement;d.setAttribute('data-boot','1');setTimeout(function(){d.removeAttribute('data-boot')},260);
+ var s=JSON.parse(localStorage.getItem('totone_settings_v1')||'null')||{};
+ var bg=s.bg||'#0b0b0e',panel=s.panel||'#15151b',ink=s.ink||'#f4f4f6',acc=s.acc||'#ffffff';
+ var h=function(x){var m=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((x||'').trim());return m?[parseInt(m[1],16),parseInt(m[2],16),parseInt(m[3],16)]:[15,15,20]};
+ var rgb=h(panel),lum=(0.299*rgb[0]+0.587*rgb[1]+0.114*rgb[2])/255,lt=lum>0.55;
+ var ar=h(acc),al=(0.299*ar[0]+0.587*ar[1]+0.114*ar[2])/255,ai=al>0.54?'#0a0b0f':'#ffffff';
+ var st=d.style;
+ st.setProperty('--bg',bg);st.setProperty('--panel',panel);st.setProperty('--ink',ink);st.setProperty('--acc',acc);st.setProperty('--accink',ai);
+ st.setProperty('--v2-void',bg);st.setProperty('--v2-glass-solid',panel);st.setProperty('--v2-ink',ink);st.setProperty('--v2-heading',ink);st.setProperty('--v2-white',acc);st.setProperty('--v2-white-ink',ai);
+ st.colorScheme=lt?'light':'dark';st.background=bg;
+}catch(e){}})();
+</script>
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=53">
-<link rel="stylesheet" href="css/studio-atelier.css?v=1">
-<link rel="stylesheet" href="css/studio-v2.css?v=4">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=54">
+<link rel="stylesheet" href="css/studio-v2.css?v=5">
 </head>
 <body class="ui-v2 is-home">
 <header>
@@ -3621,7 +3634,7 @@ v1.0.0
 <script defer src="js/studio-lightroom.js"></script>
 <script defer src="js/studio-ai.js?v=932"></script>
 <script defer src="js/studio-pro.js"></script>
-<script defer src="js/studio-settings.js?v=152"></script>
+<script defer src="js/studio-settings.js?v=153"></script>
 <script defer src="js/studio-magic.js?v=97"></script>
 <script defer src="js/studio-power.js"></script>
 <script defer src="js/studio-overlays.js"></script>
@@ -3655,7 +3668,7 @@ v1.0.0
 <script defer src="js/studio-modes.js?v=130"></script>
 <script defer src="js/studio-hf-gen.js?v=130"></script>
 <script defer src="js/studio-atelier.js?v=151"></script>
-<script defer src="js/studio-v2.js?v=153"></script>
+<script defer src="js/studio-v2.js?v=154"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>
