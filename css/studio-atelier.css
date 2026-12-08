@@ -1,0 +1,716 @@
+/* ============================================================================
+   TOTONE ATELIER (v14.0.0) — Flagship Ground-Up UI & UX Design System
+   Warm Obsidian · Brushed Graphite · Archival Ivory · Atelier Copper
+   One unified visual language across every surface, panel, dialog, and canvas.
+   ============================================================================ */
+
+/* --- 1. Design Tokens & Typography --- */
+body.ui-atelier{
+ --at-void:#0b0b0d;
+ --at-chrome:#121215;
+ --at-panel:#16161a;
+ --at-card:#1b1b20;
+ --at-well:#101013;
+ --at-ctrl:#212127;
+ --at-ctrl-h:#2a2a32;
+ --at-ctrl-a:#32323c;
+ --at-line:rgba(255,255,255,.065);
+ --at-edge:rgba(255,255,255,.12);
+ --at-edge-h:rgba(255,255,255,.22);
+ --at-ink:#f5f4f0;
+ --at-ink-2:#ceced8;
+ --at-mute:#8e8e9e;
+ --at-ivory:#f2efe9;
+ --at-ivory-ink:#111114;
+ --at-cta:#e06436;
+ --at-cta-h:#ec7346;
+ --at-cta-soft:rgba(224,100,54,.16);
+ --at-shadow:0 20px 56px rgba(0,0,0,.62);
+ --at-pill-shadow:0 10px 30px rgba(0,0,0,.56);
+
+ --bg:var(--at-chrome)!important;
+ --panel:var(--at-panel)!important;
+ --stage-bg:var(--at-void)!important;
+ --ink:var(--at-ink)!important;
+ --mute:var(--at-mute)!important;
+ --line:var(--at-line)!important;
+ --edge:var(--at-edge)!important;
+ --acc:var(--at-cta)!important;
+ --accink:#ffffff!important;
+ --pro-canvas:var(--at-void)!important;
+ --pro-bg:var(--at-chrome)!important;
+ --pro-panel:var(--at-panel)!important;
+ --pro-surface:var(--at-ctrl)!important;
+ --pro-hover:var(--at-ctrl-h)!important;
+ --pro-active:var(--at-ctrl-a)!important;
+ --pro-line:var(--at-line)!important;
+ --pro-edge:var(--at-edge)!important;
+ --pro-ink:var(--at-ink)!important;
+ --pro-ink-2:var(--at-ink-2)!important;
+ --pro-mute:var(--at-mute)!important;
+ --pro-accent:var(--at-cta)!important;
+ --pro-accent-h:var(--at-cta-h)!important;
+ --pro-shadow:var(--at-shadow)!important;
+ --panel-w:372px;
+
+ background:var(--at-void)!important;
+ color:var(--at-ink)!important;
+ font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;
+ font-feature-settings:"cv02","cv03","cv04","cv11";
+ font-size:12.5px;
+ line-height:1.48;
+ letter-spacing:-.006em;
+ -webkit-font-smoothing:antialiased;
+ text-rendering:optimizeLegibility;
+}
+
+/* --- 2. 48px Architectural Titlebar --- */
+body.ui-atelier header{
+ height:48px!important;
+ min-height:48px!important;
+ padding:0 14px!important;
+ gap:8px!important;
+ background:var(--at-chrome)!important;
+ border-bottom:1px solid var(--at-line)!important;
+ box-shadow:none!important;
+}
+body.ui-atelier .hdr-brand{
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+}
+body.ui-atelier .hdr-brand h1{
+ font-size:15px!important;
+ font-weight:700!important;
+ letter-spacing:-.035em!important;
+ color:var(--at-ink)!important;
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ margin:0!important;
+}
+body.ui-atelier .hdr-brand h1::before{
+ content:"";
+ width:7px;
+ height:7px;
+ border-radius:50%;
+ background:var(--at-cta);
+ box-shadow:0 0 0 2.5px rgba(224,100,54,.2);
+ flex:none;
+}
+body.ui-atelier #hdr-mode-btn{
+ height:28px!important;
+ min-height:28px!important;
+ padding:0 10px!important;
+ border-radius:999px!important;
+ background:var(--at-card)!important;
+ border:1px solid var(--at-line)!important;
+ color:var(--at-ink-2)!important;
+ font-size:11.5px!important;
+ font-weight:500!important;
+}
+body.ui-atelier #hdr-mode-btn:hover{
+ background:var(--at-ctrl-h)!important;
+ border-color:var(--at-edge)!important;
+ color:var(--at-ink)!important;
+}
+body.ui-atelier #hdr-mode-btn.is-filtered{
+ background:var(--at-ivory)!important;
+ border-color:transparent!important;
+ color:var(--at-ivory-ink)!important;
+ font-weight:600!important;
+}
+body.ui-atelier .hdr-files{
+ display:inline-flex;
+ align-items:center;
+ gap:2px!important;
+ margin-left:4px;
+}
+body.ui-atelier .hdr-files button{
+ height:30px!important;
+ min-height:30px!important;
+ padding:0 10px!important;
+ border:0!important;
+ border-radius:7px!important;
+ background:transparent!important;
+ color:var(--at-ink-2)!important;
+ font-size:12px!important;
+ font-weight:500!important;
+}
+body.ui-atelier .hdr-files button:hover{
+ background:rgba(255,255,255,.06)!important;
+ color:var(--at-ink)!important;
+}
+body.ui-atelier .hdr-hist{
+ display:inline-flex;
+ align-items:center;
+ gap:3px!important;
+}
+body.ui-atelier .hdr-hist button,
+body.ui-atelier #hdr-more-btn,
+body.ui-atelier #settings-open,
+body.ui-atelier #donate-btn{
+ width:30px!important;
+ height:30px!important;
+ min-height:30px!important;
+ border-radius:7px!important;
+ border:1px solid transparent!important;
+ background:transparent!important;
+ color:var(--at-mute)!important;
+}
+body.ui-atelier .hdr-hist button:hover,
+body.ui-atelier #hdr-more-btn:hover,
+body.ui-atelier #settings-open:hover{
+ background:rgba(255,255,255,.065)!important;
+ color:var(--at-ink)!important;
+}
+body.ui-atelier #donate-btn:hover{
+ background:rgba(248,113,113,.12)!important;
+ color:#f87171!important;
+}
+body.ui-atelier #cmd-open{
+ height:32px!important;
+ min-height:32px!important;
+ padding:0 11px!important;
+ border-radius:8px!important;
+ background:var(--at-well)!important;
+ border:1px solid var(--at-line)!important;
+ color:var(--at-mute)!important;
+ font-size:12px!important;
+ min-width:210px;
+}
+body.ui-atelier #cmd-open:hover{
+ background:#151519!important;
+ border-color:var(--at-edge)!important;
+ color:var(--at-ink-2)!important;
+}
+body.ui-atelier #cmd-open kbd{
+ background:rgba(255,255,255,.06)!important;
+ border:1px solid rgba(255,255,255,.08)!important;
+ color:var(--at-mute)!important;
+ border-radius:5px!important;
+ font-size:10px!important;
+ padding:1px 5px!important;
+}
+body.ui-atelier #top-proj-name{
+ height:28px!important;
+ padding:0 8px!important;
+ border-radius:6px!important;
+ background:transparent!important;
+ border:1px solid transparent!important;
+ color:var(--at-ink-2)!important;
+ font-size:12px!important;
+ font-weight:500!important;
+}
+body.ui-atelier #top-proj-name:hover,
+body.ui-atelier #top-proj-name:focus{
+ background:var(--at-well)!important;
+ border-color:var(--at-edge)!important;
+ color:var(--at-ink)!important;
+}
+body.ui-atelier #split-panel-btn{
+ height:30px!important;
+ min-height:30px!important;
+ padding:0 10px!important;
+ border-radius:7px!important;
+ background:transparent!important;
+ border:1px solid transparent!important;
+ color:var(--at-ink-2)!important;
+ font-size:12px!important;
+ font-weight:500!important;
+}
+body.ui-atelier #split-panel-btn:hover{
+ background:rgba(255,255,255,.065)!important;
+ color:var(--at-ink)!important;
+}
+body.ui-atelier #split-panel-btn.on{
+ background:var(--at-ivory)!important;
+ color:var(--at-ivory-ink)!important;
+ font-weight:600!important;
+}
+body.ui-atelier #split-panel-btn.on #split-panel-count{
+ background:rgba(17,17,20,.14)!important;
+ color:var(--at-ivory-ink)!important;
+}
+body.ui-atelier #export.pri{
+ height:32px!important;
+ min-height:32px!important;
+ padding:0 14px!important;
+ border-radius:8px!important;
+ background:var(--at-cta)!important;
+ border:0!important;
+ color:#ffffff!important;
+ font-size:12.5px!important;
+ font-weight:600!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.2)!important;
+}
+body.ui-atelier #export.pri:hover{
+ background:var(--at-cta-h)!important;
+}
+
+/* --- 3. 50px Curated Left Tool Rail --- */
+body.ui-atelier #tool-dock{
+ width:50px!important;
+ min-width:50px!important;
+ padding:12px 6px!important;
+ gap:5px!important;
+ background:var(--at-chrome)!important;
+ border-right:1px solid var(--at-line)!important;
+}
+body.ui-atelier #tool-dock button{
+ width:36px!important;
+ height:36px!important;
+ border-radius:9px!important;
+ color:var(--at-mute)!important;
+ background:transparent!important;
+ border:1px solid transparent!important;
+ position:relative;
+ transition:background .12s ease,color .12s ease;
+}
+body.ui-atelier #tool-dock button:hover{
+ background:rgba(255,255,255,.065)!important;
+ color:var(--at-ink)!important;
+}
+body.ui-atelier #tool-dock button.on{
+ background:var(--at-card)!important;
+ border-color:var(--at-edge)!important;
+ color:var(--at-ivory)!important;
+}
+body.ui-atelier #tool-dock button.on::before{
+ content:"";
+ position:absolute;
+ left:-6px;
+ top:9px;
+ bottom:9px;
+ width:2.5px;
+ border-radius:0 3px 3px 0;
+ background:var(--at-ivory)!important;
+}
+body.ui-atelier #tool-dock button[data-dock="settings"]{
+ margin-top:auto!important;
+}
+
+/* --- 4. Pure Darkroom Stage & Frosted Floating HUD --- */
+body.ui-atelier #stage{
+ background-color:var(--at-void)!important;
+ background-image:radial-gradient(rgba(255,255,255,.036) 1px,transparent 1px)!important;
+ background-size:20px 20px!important;
+}
+body.ui-atelier #stage-hud{
+ background:rgba(20,20,24,.92)!important;
+ backdrop-filter:blur(16px)!important;
+ border:1px solid rgba(255,255,255,.1)!important;
+ border-radius:999px!important;
+ padding:4px 6px!important;
+ gap:2px!important;
+ box-shadow:var(--at-pill-shadow)!important;
+}
+body.ui-atelier #stage-hud button{
+ height:27px!important;
+ min-height:27px!important;
+ padding:0 10px!important;
+ border-radius:999px!important;
+ border:0!important;
+ background:transparent!important;
+ color:var(--at-ink-2)!important;
+ font-size:11.5px!important;
+ font-weight:500!important;
+}
+body.ui-atelier #stage-hud button:hover{
+ background:rgba(255,255,255,.08)!important;
+ color:var(--at-ink)!important;
+}
+body.ui-atelier #stage-hud button.on,
+body.ui-atelier #hud-cmgrid.on{
+ background:var(--at-ivory)!important;
+ color:var(--at-ivory-ink)!important;
+ font-weight:600!important;
+}
+
+/* --- 5. Editorial Minimal Homepage (Continue Editing First!) --- */
+body.ui-atelier #empty.studio-home{
+ width:min(980px,94%)!important;
+ max-width:980px!important;
+ padding:28px 32px 24px!important;
+ gap:22px!important;
+ background:var(--at-panel)!important;
+ border:1px solid var(--at-line)!important;
+ border-radius:16px!important;
+ box-shadow:var(--at-shadow)!important;
+}
+body.ui-atelier .home-topbar{
+ padding-bottom:18px!important;
+ border-bottom:1px solid var(--at-line)!important;
+}
+body.ui-atelier #empty.studio-home .empty-title{
+ font-size:24px!important;
+ font-weight:700!important;
+ letter-spacing:-.04em!important;
+ color:var(--at-ink)!important;
+}
+body.ui-atelier #empty.studio-home .empty-sub{
+ font-size:13px!important;
+ color:var(--at-mute)!important;
+}
+body.ui-atelier .home-top-cta{
+ height:34px!important;
+ min-height:34px!important;
+ padding:0 14px!important;
+ border-radius:8px!important;
+ background:var(--at-ctrl)!important;
+ border:1px solid var(--at-line)!important;
+ color:var(--at-ink)!important;
+ font-size:12.5px!important;
+ font-weight:500!important;
+}
+body.ui-atelier .home-top-cta:hover{
+ background:var(--at-ctrl-h)!important;
+ border-color:var(--at-edge)!important;
+}
+body.ui-atelier .home-top-cta.pri{
+ background:var(--at-cta)!important;
+ border-color:transparent!important;
+ color:#ffffff!important;
+ font-weight:600!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.2)!important;
+}
+body.ui-atelier .home-top-cta.pri:hover{
+ background:var(--at-cta-h)!important;
+}
+body.ui-atelier .home-shelf-head h2{
+ font-size:12px!important;
+ font-weight:600!important;
+ text-transform:uppercase!important;
+ letter-spacing:.06em!important;
+ color:var(--at-mute)!important;
+}
+body.ui-atelier .home-ses-card{
+ border-radius:11px!important;
+ background:var(--at-card)!important;
+ border:1px solid var(--at-line)!important;
+ overflow:hidden;
+ transition:border-color .14s ease,transform .14s ease,background .14s ease;
+}
+body.ui-atelier .home-ses-card:hover{
+ border-color:var(--at-edge-h)!important;
+ background:var(--at-ctrl)!important;
+ transform:translateY(-2px);
+}
+body.ui-atelier .home-ses-empty{
+ border-radius:11px!important;
+ background:var(--at-well)!important;
+ border:1px dashed rgba(255,255,255,.09)!important;
+ color:var(--at-mute)!important;
+ padding:22px 16px!important;
+ font-size:12.5px!important;
+}
+body.ui-atelier .hsm-pill{
+ height:32px!important;
+ padding:0 13px!important;
+ border-radius:999px!important;
+ background:var(--at-card)!important;
+ border:1px solid var(--at-line)!important;
+ color:var(--at-ink-2)!important;
+ font-size:12px!important;
+ font-weight:500!important;
+}
+body.ui-atelier .hsm-pill:hover{
+ background:var(--at-ctrl-h)!important;
+ border-color:var(--at-edge)!important;
+ color:var(--at-ink)!important;
+}
+body.ui-atelier .hsm-pill.on{
+ background:var(--at-ivory)!important;
+ border-color:transparent!important;
+ color:var(--at-ivory-ink)!important;
+ font-weight:600!important;
+}
+body.ui-atelier .home-actions .home-act,
+body.ui-atelier .empty-presets button{
+ background:var(--at-card)!important;
+ border:1px solid var(--at-line)!important;
+ border-radius:9px!important;
+ color:var(--at-ink-2)!important;
+}
+body.ui-atelier .home-actions .home-act:hover,
+body.ui-atelier .empty-presets button:hover{
+ background:var(--at-ctrl-h)!important;
+ border-color:var(--at-edge)!important;
+ color:var(--at-ink)!important;
+}
+
+/* --- 6. Structured Calm Right Inspector & Split Dock --- */
+body.ui-atelier aside,
+body.ui-atelier .mdock-col{
+ background:var(--at-panel)!important;
+ border-left:1px solid var(--at-line)!important;
+}
+body.ui-atelier #aside-mode-banner{
+ background:var(--at-well)!important;
+ border-bottom:1px solid var(--at-line)!important;
+ padding:7px 14px!important;
+}
+body.ui-atelier .amb-dot{
+ background:var(--at-cta)!important;
+}
+body.ui-atelier #cat-tabs{
+ padding:10px 12px 6px!important;
+ gap:3px!important;
+ background:var(--at-panel)!important;
+}
+body.ui-atelier #cat-tabs button{
+ height:30px!important;
+ min-height:30px!important;
+ border-radius:8px!important;
+ color:var(--at-mute)!important;
+ font-size:12px!important;
+ font-weight:500!important;
+}
+body.ui-atelier #cat-tabs button:hover{
+ background:rgba(255,255,255,.05)!important;
+ color:var(--at-ink)!important;
+}
+body.ui-atelier #cat-tabs button.on{
+ background:var(--at-ivory)!important;
+ color:var(--at-ivory-ink)!important;
+ font-weight:600!important;
+}
+body.ui-atelier aside .tabs{
+ padding:2px 14px 0!important;
+ gap:18px!important;
+ border-bottom:1px solid var(--at-line)!important;
+}
+body.ui-atelier aside .tabs button{
+ padding:9px 0 9px!important;
+ font-size:12.5px!important;
+ color:var(--at-mute)!important;
+ border-bottom:2px solid transparent!important;
+}
+body.ui-atelier aside .tabs button:hover{
+ color:var(--at-ink)!important;
+}
+body.ui-atelier aside .tabs button.on{
+ color:var(--at-ivory)!important;
+ border-bottom-color:var(--at-ivory)!important;
+ font-weight:600!important;
+}
+
+/* Clean Elevated Section Cards Inside Inspector */
+body.ui-atelier aside .pn,
+body.ui-atelier .mdock-body > .pn.is-popped-pn{
+ padding:16px 16px 36px!important;
+}
+body.ui-atelier aside details,
+body.ui-atelier .mdock-body details{
+ padding:4px 10px 6px!important;
+ margin:0 -4px 8px!important;
+ border-radius:10px!important;
+ border:1px solid transparent!important;
+ border-bottom:1px solid var(--at-line)!important;
+ background:transparent!important;
+ transition:background .14s ease,border-color .14s ease;
+}
+body.ui-atelier aside details[open],
+body.ui-atelier .mdock-body details[open]{
+ background:var(--at-card)!important;
+ border:1px solid var(--at-line)!important;
+ padding:6px 12px 14px!important;
+ margin:0 -4px 10px!important;
+}
+body.ui-atelier aside details > summary,
+body.ui-atelier .mdock-body details > summary{
+ padding:8px 2px!important;
+ margin:0!important;
+ font-size:12.5px!important;
+ font-weight:600!important;
+ color:var(--at-ink-2)!important;
+}
+body.ui-atelier aside details[open] > summary,
+body.ui-atelier .mdock-body details[open] > summary{
+ color:var(--at-ink)!important;
+ margin-bottom:6px!important;
+}
+body.ui-atelier aside .bg-rm-box{
+ background:var(--at-card)!important;
+ border:1px solid var(--at-line)!important;
+ border-radius:11px!important;
+ padding:13px 13px 14px!important;
+ margin:0 0 12px!important;
+}
+body.ui-atelier aside .bg-rm-box h4{
+ font-size:13px!important;
+ font-weight:600!important;
+ color:var(--at-ink)!important;
+ letter-spacing:-.015em;
+}
+
+/* --- 7. Unified Tactile Controls (Buttons, Inputs, Chips, Sliders) --- */
+body.ui-atelier aside button:not(.pri):not(.on):not(.asc-sw):not(.y2k-chip):not([data-fx]):not(.lr-pb-card),
+body.ui-atelier .mdock-body button:not(.pri):not(.on):not(.asc-sw):not(.y2k-chip):not([data-fx]):not(.lr-pb-card),
+body.ui-atelier dialog button:not(.pri):not(.on):not(.cmd-item){
+ background:var(--at-ctrl)!important;
+ border:1px solid var(--at-line)!important;
+ border-radius:7px!important;
+ color:var(--at-ink-2)!important;
+ font-size:12px!important;
+ font-weight:500!important;
+ min-height:31px;
+ transition:background .12s ease,border-color .12s ease,color .12s ease,transform .08s ease;
+}
+body.ui-atelier aside button:not(.pri):not(.on):not(.asc-sw):not(.y2k-chip):not([data-fx]):not(.lr-pb-card):hover,
+body.ui-atelier .mdock-body button:not(.pri):not(.on):not(.asc-sw):not(.y2k-chip):not([data-fx]):not(.lr-pb-card):hover,
+body.ui-atelier dialog button:not(.pri):not(.on):not(.cmd-item):hover{
+ background:var(--at-ctrl-h)!important;
+ border-color:var(--at-edge)!important;
+ color:var(--at-ink)!important;
+}
+body.ui-atelier button.pri{
+ background:var(--at-cta)!important;
+ border:0!important;
+ border-radius:7px!important;
+ color:#ffffff!important;
+ font-weight:600!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+body.ui-atelier button.pri:hover{
+ background:var(--at-cta-h)!important;
+}
+body.ui-atelier .chips button,
+body.ui-atelier .el-chips button{
+ background:var(--at-well)!important;
+ border:1px solid var(--at-line)!important;
+ color:var(--at-ink-2)!important;
+ border-radius:999px!important;
+ height:27px!important;
+ min-height:27px!important;
+ padding:0 11px!important;
+ font-size:11.5px!important;
+}
+body.ui-atelier .chips button:hover,
+body.ui-atelier .el-chips button:hover{
+ background:var(--at-ctrl-h)!important;
+ color:var(--at-ink)!important;
+}
+body.ui-atelier .chips button.on,
+body.ui-atelier .el-chips button.on,
+body.ui-atelier .tgrid button.on,
+body.ui-atelier .asc-seg button.on,
+body.ui-atelier .asc-grid-3 button.on,
+body.ui-atelier .asc-grid-2 button.on{
+ background:var(--at-ivory)!important;
+ border-color:transparent!important;
+ color:var(--at-ivory-ink)!important;
+ font-weight:600!important;
+}
+body.ui-atelier input[type="range"]:not(.lr-track){
+ height:3px!important;
+ background:linear-gradient(
+  to right,
+  rgba(255,255,255,.10) 0%,
+  rgba(255,255,255,.10) var(--s-a,0%),
+  var(--at-ivory) var(--s-a,0%),
+  var(--at-ivory) var(--s-b,0%),
+  rgba(255,255,255,.10) var(--s-b,0%),
+  rgba(255,255,255,.10) 100%
+ )!important;
+}
+body.ui-atelier input[type="range"]:not(.lr-track)::-webkit-slider-thumb{
+ width:13px!important;
+ height:13px!important;
+ background:var(--at-ivory)!important;
+ border:1.5px solid var(--at-panel)!important;
+ box-shadow:0 1px 5px rgba(0,0,0,.6)!important;
+}
+body.ui-atelier aside select,
+body.ui-atelier aside input[type="search"],
+body.ui-atelier aside input[type="text"],
+body.ui-atelier aside input[type="number"],
+body.ui-atelier dialog select,
+body.ui-atelier dialog input[type="search"],
+body.ui-atelier dialog input[type="text"],
+body.ui-atelier dialog input[type="number"]{
+ background:var(--at-well)!important;
+ border:1px solid var(--at-line)!important;
+ border-radius:7px!important;
+ color:var(--at-ink)!important;
+ min-height:31px;
+}
+body.ui-atelier aside select:focus,
+body.ui-atelier aside input:focus,
+body.ui-atelier dialog select:focus,
+body.ui-atelier dialog input:focus{
+ border-color:rgba(242,239,233,.48)!important;
+ outline:none!important;
+}
+
+/* --- 8. Pop-Out Presets, Filter Previews, Layer Rows & Dialogs --- */
+body.ui-atelier .lr-pb-head,
+body.ui-atelier .mdock-head{
+ background:var(--at-chrome)!important;
+ border-bottom:1px solid var(--at-line)!important;
+}
+body.ui-atelier .lr-pb-tabs button.on{
+ color:var(--at-ivory)!important;
+ border-bottom-color:var(--at-ivory)!important;
+}
+body.ui-atelier .lr-pb-card.on .lr-pb-thumb,
+body.ui-atelier #psfx-grid button[data-fx].on canvas.fx-thumb{
+ border-color:var(--at-ivory)!important;
+ box-shadow:0 0 0 1.5px var(--at-ivory)!important;
+}
+body.ui-atelier .lrow{
+ background:var(--at-card)!important;
+ border:1px solid var(--at-line)!important;
+ border-radius:9px!important;
+ padding:7px 9px!important;
+}
+body.ui-atelier .lrow.on{
+ background:var(--at-ctrl-h)!important;
+ border-color:rgba(242,239,233,.52)!important;
+ box-shadow:inset 0 0 0 1px rgba(242,239,233,.2)!important;
+}
+body.ui-atelier .lyr-blend-card{
+ background:var(--at-well)!important;
+ border:1px solid var(--at-line)!important;
+ border-radius:10px!important;
+}
+body.ui-atelier dialog.studio-dialog{
+ background:var(--at-panel)!important;
+ border:1px solid var(--at-edge)!important;
+ border-radius:14px!important;
+ box-shadow:var(--at-shadow)!important;
+}
+body.ui-atelier dialog.studio-dialog::backdrop{
+ background:rgba(6,6,9,.72)!important;
+ backdrop-filter:blur(6px)!important;
+}
+body.ui-atelier #cmd-list .cmd-item.on,
+body.ui-atelier #cmd-list .cmd-item:hover{
+ background:var(--at-ivory)!important;
+ color:var(--at-ivory-ink)!important;
+}
+body.ui-atelier .ui-mode-seg{
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+}
+body.ui-atelier .ui-mode-seg button.on{
+ background:var(--at-ivory)!important;
+ border-color:transparent!important;
+ color:var(--at-ivory-ink)!important;
+}
+body.ui-atelier .ui-mode-seg button.on small{
+ color:#464652!important;
+}
+
+/* --- 9. Quiet Bottom Status Bar --- */
+body.ui-atelier #status-bar{
+ background:var(--at-chrome)!important;
+ border-top:1px solid var(--at-line)!important;
+ color:var(--at-mute)!important;
+ font-variant-numeric:tabular-nums;
+ min-height:26px!important;
+ padding:2px 14px!important;
+}
+body.ui-atelier #status-bar .sb-pill:hover{
+ background:rgba(255,255,255,.07)!important;
+ color:var(--at-ink)!important;
+}

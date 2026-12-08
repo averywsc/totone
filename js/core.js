@@ -144,6 +144,7 @@ async function load(f){
   W=Math.max(1,Math.round(bmp.width*s));H=Math.max(1,Math.round(bmp.height*s));c.width=W;c.height=H;
   ctx.drawImage(bmp,0,0,W,H);bmp.close();base=ctx.getImageData(0,0,W,H);orig=new ImageData(new Uint8ClampedArray(base.data),W,H);
   window._totoneInitialStart={W,H,data:new Uint8ClampedArray(base.data)};
+  window._totoneFirstUpload={W,H,data:new Uint8ClampedArray(base.data),name:f?.name||'Image'};
   versions=[];resetCorrectionTools();projectTitle=(f.name||'Totone').replace(/\.[^.]+$/,'');cancelPathInput();film?.reset(true,firstPhoto);$('zoom').value='0';$('zoom').onchange();
   lasso=[];cropSrc=null;updCropRestoreUI();CR=tab==='crop'?cropInit():null;if(CR)cropInfo();
   setTypeDrawing(false);undoStack=[];redoS=[];edits=[];maskIdx=-1;sel=null;layers=[];active=null;refreshLayers();drawEdits();updInfo();c.style.display='block';$('empty').style.display='none';extract();film?.afterOpen();showP($('q').value.toLowerCase());draw();syncActionStates();if(typeof showToast==='function')showToast(`Opened ${W} × ${H} px`,1600);return true;
@@ -543,10 +544,10 @@ function syncActionStates(){
   const has=!!base;
   $('undo').disabled=!undoStack.length;$('undo').title=undoStack.length?`Undo (${undoStack.length}) · Ctrl+Z`:'Nothing to undo';
   $('redo').disabled=!redoS.length;$('redo').title=redoS.length?`Redo (${redoS.length}) · Ctrl+Y`:'Nothing to redo';
-  for(const id of ['cmp','reset','rlook','export','version-open','toolbar-border','htxt','type-draw','zoom','spl','spr']){const el=$(id);if(el)el.disabled=!has}
+  for(const id of ['cmp','reset','rlook','hdr-reset-look','export','version-open','toolbar-border','htxt','type-draw','zoom','spl','spr']){const el=$(id);if(el)el.disabled=!has}
   const up=$('upscale-open');if(up)up.disabled=!has;
 }
-const pushU=f=>{if(suiteReady)queueDraft();undoStack.push(f);if(undoStack.length>25)undoStack.shift();redoS=[];syncActionStates()};
+const pushU=f=>{if(suiteReady)queueDraft();undoStack.push(f);if(undoStack.length>60)undoStack.shift();redoS=[];syncActionStates()};
 $('undo').onclick=()=>{if(!undoStack.length)return;textEdit=null;const u=undoStack.pop();if(u){redoS.push(u());queueDraft();extract();refreshLayers();draw();syncActionStates();if(typeof showToast==='function')showToast('Undid last change',1200)}};
 $('redo').onclick=()=>{if(!redoS.length)return;textEdit=null;const u=redoS.pop();if(u){undoStack.push(u());queueDraft();extract();refreshLayers();draw();syncActionStates();if(typeof showToast==='function')showToast('Redid change',1200)}};
 $('reset').onclick=()=>{if(base){pushU(mkSnap('all'));base.data.set(orig.data);layers.forEach(l=>{if(l.o){l.d.data.set(l.o.data);syncL(l)}});extract();draw();if(typeof showToast==='function')showToast('Warp reset')}} ;
