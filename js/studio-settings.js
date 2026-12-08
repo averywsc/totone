@@ -2,18 +2,19 @@
 (function(){
 const STORE_KEY='totone_settings_v1';
 const THEMES=[
- {id:'navy',name:'Totone Navy',bg:'#050c1f',panel:'#091534',ink:'#f4f7ff',acc:'#ffffff',scheme:'dark'},
+ {id:'obsidian-v2',name:'Obsidian',bg:'#0a0a0d',panel:'#14141a',ink:'#f5f5f7',acc:'#f8f8fa',scheme:'dark'},
+ {id:'paper',name:'Paper Light',bg:'#eef1f6',panel:'#ffffff',ink:'#0f172a',acc:'#2563eb',scheme:'light'},
+ {id:'navy',name:'Totone Navy',bg:'#050c1f',panel:'#0b1736',ink:'#f4f7ff',acc:'#ffffff',scheme:'dark'},
  {id:'oled',name:'Midnight OLED',bg:'#030407',panel:'#0b0e14',ink:'#f1f5f9',acc:'#38bdf8',scheme:'dark'},
- {id:'cyber',name:'Cybercore Lime',bg:'#040a06',panel:'#0a170e',ink:'#ecfdf5',acc:'#4ade80',scheme:'dark'},
  {id:'aero',name:'Frutiger Aero',bg:'#06192c',panel:'#0b2742',ink:'#f0f9ff',acc:'#38e8ff',scheme:'dark'},
  {id:'sakura',name:'Sakura Dusk',bg:'#140813',panel:'#220f21',ink:'#fdf2f8',acc:'#f472b6',scheme:'dark'},
- {id:'obsidian',name:'Studio Neutral',bg:'#111215',panel:'#1b1d22',ink:'#f3f4f6',acc:'#e5e7eb',scheme:'dark'},
+ {id:'cyber',name:'Cybercore Lime',bg:'#040a06',panel:'#0a170e',ink:'#ecfdf5',acc:'#4ade80',scheme:'dark'},
  {id:'amber',name:'Warm Film',bg:'#130f0a',panel:'#211a11',ink:'#fffbeb',acc:'#fbbf24',scheme:'dark'},
- {id:'paper',name:'Paper Light',bg:'#e8edf5',panel:'#ffffff',ink:'#0f172a',acc:'#2563eb',scheme:'light'}
+ {id:'obsidian',name:'Studio Neutral',bg:'#111215',panel:'#1b1d22',ink:'#f3f4f6',acc:'#e5e7eb',scheme:'dark'}
 ];
 const DEFAULTS={
- uiMode:'v2',v2Migrated:true,theme:'navy',acc:'#ffffff',bg:'#050c1f',panel:'#091534',ink:'#f4f7ff',
- radius:'4px',density:'normal',font:'Inter',side:'right',panelw:352,
+ uiMode:'v2',v2Migrated:true,theme:'obsidian-v2',acc:'#f8f8fa',bg:'#0a0a0d',panel:'#14141a',ink:'#f5f5f7',
+ radius:'10px',density:'normal',font:'Inter',side:'right',panelw:354,
  motion:false,glass:true,pixelated:'smooth',stagebg:'theme',stagebgCustom:'#111827',
  checker:'dark',safezone:'off',dock:true,statusbar:true,floatbar:true,
  hist:false,border:true,donate:true,wheel:'zoom',paste:'layer',prefix:'totone-',toast:2600
@@ -50,10 +51,13 @@ function savePrefs(){
 function applyPrefs(){
  const r=document.documentElement.style;
  const isLight=lumaHex(prefs.panel)>0.55;
- const line=mixHex(prefs.panel,prefs.ink,isLight?0.14:0.12);
- const edge=mixHex(prefs.panel,prefs.ink,isLight?0.28:0.27);
- const mute=mixHex(prefs.ink,prefs.panel,isLight?0.42:0.44);
- const accInk=lumaHex(prefs.acc)>0.56?'#050c1f':'#ffffff';
+ const line=mixHex(prefs.panel,prefs.ink,isLight?0.12:0.12);
+ const edge=mixHex(prefs.panel,prefs.ink,isLight?0.24:0.27);
+ const mute=mixHex(prefs.ink,prefs.panel,isLight?0.44:0.46);
+ const accInk=lumaHex(prefs.acc)>0.56?'#0a0a0e':'#ffffff';
+ const [pr,pg,pb]=hexToRgb(prefs.panel);
+ const useGlass=!!prefs.glass;
+
  r.setProperty('--bg',prefs.bg);
  r.setProperty('--panel',prefs.panel);
  r.setProperty('--ink',prefs.ink);
@@ -62,17 +66,48 @@ function applyPrefs(){
  r.setProperty('--edge',edge);
  r.setProperty('--acc',prefs.acc);
  r.setProperty('--accink',accInk);
- r.setProperty('--ui-radius',prefs.radius||'4px');
- r.setProperty('--panel-w',(prefs.panelw||360)+'px');
+ r.setProperty('--ui-radius',prefs.radius||'10px');
+ r.setProperty('--panel-w',(prefs.panelw||354)+'px');
  r.setProperty('--stage-bg',prefs.stagebg==='theme'?prefs.bg:prefs.stagebg==='custom'?prefs.stagebgCustom:prefs.stagebg);
+
+ // Adaptive Totone 2.0 Tonal Surfaces (100% theme-driven for Dark, Colored & Light modes!)
+ r.setProperty('--v2-void',prefs.bg);
+ r.setProperty('--v2-side',isLight?mixHex(prefs.panel,prefs.bg,0.38):mixHex(prefs.bg,prefs.panel,0.55));
+ r.setProperty('--v2-glass-solid',prefs.panel);
+ r.setProperty('--v2-glass',`rgba(${pr},${pg},${pb},${useGlass?(isLight?0.90:0.90):0.99})`);
+ r.setProperty('--v2-glass-strong',`rgba(${pr},${pg},${pb},${useGlass?(isLight?0.96:0.96):1})`);
+ r.setProperty('--v2-card',isLight?mixHex(prefs.panel,prefs.bg,0.52):mixHex(prefs.panel,prefs.ink,0.055));
+ r.setProperty('--v2-card-h',isLight?mixHex(prefs.panel,prefs.bg,0.82):mixHex(prefs.panel,prefs.ink,0.105));
+ r.setProperty('--v2-well',isLight?mixHex(prefs.panel,prefs.bg,0.68):mixHex(prefs.bg,prefs.panel,0.34));
+ r.setProperty('--v2-ctrl',isLight?mixHex(prefs.panel,prefs.bg,0.62):mixHex(prefs.panel,prefs.ink,0.085));
+ r.setProperty('--v2-ctrl-h',isLight?mixHex(prefs.panel,prefs.bg,0.92):mixHex(prefs.panel,prefs.ink,0.145));
+ r.setProperty('--v2-hover',isLight?'rgba(15,23,42,0.06)':'rgba(255,255,255,0.07)');
+ r.setProperty('--v2-hover-2',isLight?'rgba(15,23,42,0.11)':'rgba(255,255,255,0.12)');
+ r.setProperty('--v2-track',isLight?'rgba(15,23,42,0.15)':'rgba(255,255,255,0.13)');
+ r.setProperty('--v2-ring',isLight?'rgba(15,23,42,0.14)':'rgba(255,255,255,0.09)');
+ r.setProperty('--v2-ink',prefs.ink);
+ r.setProperty('--v2-ink-2',mixHex(prefs.ink,prefs.panel,isLight?0.24:0.20));
+ r.setProperty('--v2-mute',mute);
+ r.setProperty('--v2-heading',prefs.ink);
+ r.setProperty('--v2-white',prefs.acc);
+ r.setProperty('--v2-white-h',mixHex(prefs.acc,isLight?'#000000':'#ffffff',0.12));
+ r.setProperty('--v2-white-ink',accInk);
+ r.setProperty('--v2-white-ink-sub',mixHex(accInk,prefs.acc,0.32));
+ r.setProperty('--v2-knob-off',isLight?'#ffffff':'#dcdce6');
+ r.setProperty('--v2-blur',useGlass?'28px':'0px');
+ r.setProperty('--v2-backdrop',isLight?'rgba(15,23,42,0.34)':'rgba(4,4,7,0.74)');
+ r.setProperty('--v2-float-shadow',isLight?'0 14px 40px rgba(15,23,42,0.12), 0 2px 8px rgba(15,23,42,0.06)':'inset 0 1px 0 rgba(255,255,255,0.045), 0 20px 56px rgba(0,0,0,0.58)');
+ r.setProperty('--v2-pill-shadow',isLight?'0 8px 26px rgba(15,23,42,0.10), 0 1px 4px rgba(15,23,42,0.06)':'inset 0 1px 0 rgba(255,255,255,0.05), 0 12px 32px rgba(0,0,0,0.50)');
+ r.setProperty('--v2-canvas-shadow',isLight?'0 18px 50px rgba(15,23,42,0.18)':'0 28px 90px rgba(0,0,0,0.78)');
+
  const fontMap={
   Archivo:'Archivo,"Helvetica Neue",Arial,sans-serif',
-  Inter:'Inter,system-ui,sans-serif',
+  Inter:'"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
   Poppins:'Poppins,system-ui,sans-serif',
   'Space Mono':'"Space Mono",ui-monospace,monospace',
   'system-ui':'system-ui,-apple-system,"Segoe UI",sans-serif'
  };
- r.setProperty('--ui-font',fontMap[prefs.font]||fontMap.Archivo);
+ r.setProperty('--ui-font',fontMap[prefs.font]||fontMap.Inter);
  document.documentElement.style.colorScheme=isLight?'light':'dark';
 
  const b=document.body.classList;
@@ -82,7 +117,8 @@ function applyPrefs(){
  b.toggle('ui-v2',isV2);
  b.toggle('ui-pro',isPro);
  b.toggle('ui-atelier',false);
- b.toggle('ui-pro-palette',isPro&&prefs.theme==='navy');
+ b.toggle('ui-pro-palette',false);
+ b.toggle('theme-light',isLight);
  b.toggle('density-compact',prefs.density==='compact');
  b.toggle('density-cozy',prefs.density==='cozy');
  b.toggle('sidebar-left',prefs.side==='left');
