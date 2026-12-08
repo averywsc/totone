@@ -5964,3 +5964,462 @@ body.zen-view #stage{
 @media (max-width:520px){
  .smm-grid{grid-template-columns:1fr!important}
 }
+
+/* ============================================================
+   v13.0.0 Flagship Minimal Homepage (Continue Editing First),
+   Curated Left Rail, 2-Col Live Filter Previews & Local HF Gen
+   ============================================================ */
+
+/* 1. Editorial Minimal Homepage (Zero Card-Soup, Continue Editing at TOP!) */
+body.ui-pro #empty.studio-home{
+ width:min(960px,95%)!important;
+ max-width:960px!important;
+ padding:26px 28px 22px!important;
+ gap:20px!important;
+ background:#151518!important;
+ border:1px solid rgba(255,255,255,.07)!important;
+ border-radius:14px!important;
+ box-shadow:0 24px 64px rgba(0,0,0,.55)!important;
+}
+.home-topbar{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:16px;
+ flex-wrap:wrap;
+ padding-bottom:16px;
+ border-bottom:1px solid rgba(255,255,255,.065);
+}
+.home-brand-copy{
+ display:flex;
+ flex-direction:column;
+ gap:2px;
+}
+body.ui-pro #empty.studio-home .empty-title{
+ font-size:22px!important;
+ font-weight:650!important;
+ letter-spacing:-.03em!important;
+ margin:0!important;
+ color:#f5f5f8!important;
+}
+body.ui-pro #empty.studio-home .empty-sub{
+ font-size:12.5px!important;
+ color:#9494a4!important;
+ margin:0!important;
+}
+.home-top-right{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ flex-wrap:wrap;
+}
+.home-topbar .home-search-wrap{
+ width:220px!important;
+ margin:0!important;
+}
+.home-topbar .home-search-wrap input{
+ height:33px!important;
+ border-radius:8px!important;
+ padding:0 10px 0 32px!important;
+ font-size:12px!important;
+ background:#101014!important;
+ border:1px solid rgba(255,255,255,.085)!important;
+}
+.home-topbar .home-search-wrap svg{
+ left:10px!important;
+ width:14px!important;
+ height:14px!important;
+}
+.home-top-cta{
+ height:33px!important;
+ min-height:33px!important;
+ padding:0 13px!important;
+ border-radius:8px!important;
+ background:#222229!important;
+ border:1px solid rgba(255,255,255,.085)!important;
+ color:#e8e8f0!important;
+ font-size:12.5px!important;
+ font-weight:500!important;
+ cursor:pointer;
+ white-space:nowrap;
+ transition:background .12s ease,border-color .12s ease,color .12s ease;
+}
+.home-top-cta:hover{
+ background:#2c2c35!important;
+ border-color:rgba(255,255,255,.16)!important;
+ color:#ffffff!important;
+}
+.home-top-cta.pri{
+ background:#2f7cf6!important;
+ border-color:transparent!important;
+ color:#ffffff!important;
+ font-weight:600!important;
+}
+.home-top-cta.pri:hover{
+ background:#3c86ff!important;
+}
+.home-shelf-acts{
+ display:inline-flex;
+ align-items:center;
+ gap:10px;
+}
+.home-shelf-acts .home-mode-tabs{
+ margin:0!important;
+ padding:2px!important;
+ border-radius:7px!important;
+ background:#101014!important;
+}
+.home-shelf-acts .home-mode-tabs button{
+ min-height:24px!important;
+ padding:2px 10px!important;
+ font-size:11.5px!important;
+ border-radius:5px!important;
+}
+
+/* Compact Single-Row Workspace Mode Pills on Homepage */
+body.ui-pro .home-modes-sec{
+ max-width:none!important;
+ margin:0!important;
+}
+body.ui-pro .home-studio-modes{
+ display:flex!important;
+ flex-wrap:wrap!important;
+ gap:6px!important;
+}
+.hsm-pill{
+ display:inline-flex!important;
+ align-items:center!important;
+ gap:6px!important;
+ height:32px!important;
+ min-height:32px!important;
+ padding:0 12px!important;
+ border-radius:999px!important;
+ background:#1d1d23!important;
+ border:1px solid rgba(255,255,255,.075)!important;
+ color:#c4c4d2!important;
+ font-size:12px!important;
+ font-weight:500!important;
+ cursor:pointer;
+ transition:background .12s ease,border-color .12s ease,color .12s ease;
+}
+.hsm-pill svg{
+ width:13px;
+ height:13px;
+ stroke:currentColor;
+ fill:none;
+ stroke-width:1.85;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+ opacity:.8;
+}
+.hsm-pill:hover{
+ background:#26262f!important;
+ border-color:rgba(255,255,255,.15)!important;
+ color:#ffffff!important;
+}
+.hsm-pill.on{
+ background:#f0f0f4!important;
+ border-color:transparent!important;
+ color:#121215!important;
+ font-weight:600!important;
+}
+.hsm-pill.on svg{opacity:1}
+
+/* Clean Minimal Quick Start Row (No Giant Round Icon Circles) */
+body.ui-pro .home-quick-sec{
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+}
+body.ui-pro .home-actions{
+ display:flex!important;
+ flex-wrap:wrap!important;
+ gap:6px!important;
+}
+body.ui-pro .home-actions .home-act{
+ flex:0 0 auto!important;
+ flex-direction:row!important;
+ padding:0 12px!important;
+ height:31px!important;
+ min-height:31px!important;
+ border-radius:8px!important;
+ background:#1c1c22!important;
+ border:1px solid rgba(255,255,255,.07)!important;
+ color:#d0d0dc!important;
+ font-size:12px!important;
+ font-weight:500!important;
+}
+body.ui-pro .home-actions .home-act:hover{
+ background:#25252e!important;
+ border-color:rgba(255,255,255,.15)!important;
+ color:#ffffff!important;
+ transform:none!important;
+}
+.home-foot-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ flex-wrap:wrap;
+ padding-top:8px;
+ border-top:1px solid rgba(255,255,255,.05);
+}
+body.ui-pro #empty.studio-home .empty-tip{
+ text-align:left!important;
+ margin:0!important;
+ font-size:11.5px!important;
+ color:#848494!important;
+}
+body.ui-pro #empty.studio-home .empty-seo-links{
+ margin:0!important;
+ justify-content:flex-end!important;
+ gap:10px!important;
+}
+
+/* 2. Curated Clean 10-Icon Left Tool Dock (Hide Cluttered Redundant Icons) */
+body.ui-pro #tool-dock button[data-dock="warp"],
+body.ui-pro #tool-dock button[data-dock="layerfx"],
+body.ui-pro #tool-dock button[data-dock="redact"],
+body.ui-pro #tool-dock button[data-dock="eraser"],
+body.ui-pro #tool-dock button[data-dock="liquify"],
+body.ui-pro #tool-dock button[data-dock="trim"],
+body.ui-pro #tool-dock button[data-dock="elements"],
+body.ui-pro #tool-dock button[data-dock="upscale"],
+body.ui-pro #tool-dock button[data-dock="pro"],
+body.ui-pro #tool-dock button[data-dock="extras"],
+body.ui-pro #tool-dock button[data-dock="lab10"],
+body.ui-pro #tool-dock button[data-dock="palette"],
+body.ui-pro #tool-dock button[data-dock="ba"],
+body.ui-pro #tool-dock button[data-dock="hist"],
+body.ui-pro #tool-dock button[data-dock="grid"],
+body.ui-pro #tool-dock button[data-dock="border"],
+body.ui-pro #tool-dock button[data-dock="history"],
+body.ui-pro #tool-dock button[data-dock="auto"],
+body.ui-pro #tool-dock .dock-sep{
+ display:none!important;
+}
+body.ui-pro #tool-dock{
+ padding:10px 4px!important;
+ gap:4px!important;
+ background:#16161a!important;
+ border-right:1px solid rgba(255,255,255,.055)!important;
+}
+body.ui-pro #tool-dock button{
+ width:34px!important;
+ height:34px!important;
+ border-radius:8px!important;
+}
+
+/* 3. Visual 2-Column Live Filter Preview Cards (#psfx-grid) */
+body.ui-pro #psfx-grid.fx-btn-grid{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:10px 8px!important;
+ margin:10px 0 12px!important;
+}
+body.ui-pro #psfx-grid button[data-fx]{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:5px!important;
+ padding:0!important;
+ min-height:0!important;
+ border:0!important;
+ border-radius:8px!important;
+ background:transparent!important;
+ text-align:left!important;
+ overflow:visible!important;
+ cursor:pointer;
+}
+body.ui-pro #psfx-grid button[data-fx][hidden]{display:none!important}
+body.ui-pro #psfx-grid canvas.fx-thumb{
+ display:block!important;
+ width:100%!important;
+ aspect-ratio:16/10;
+ height:auto!important;
+ border-radius:8px;
+ background:#101014;
+ border:1.5px solid rgba(255,255,255,.07);
+ object-fit:cover;
+ transition:transform .16s ease,border-color .14s ease,box-shadow .14s ease;
+}
+body.ui-pro #psfx-grid button[data-fx]:hover canvas.fx-thumb{
+ border-color:rgba(255,255,255,.32);
+ transform:scale(1.02);
+}
+body.ui-pro #psfx-grid button[data-fx].on canvas.fx-thumb{
+ border-color:#ffffff!important;
+ box-shadow:0 0 0 1px #ffffff!important;
+}
+body.ui-pro #psfx-grid .fx-lbl{
+ font-size:11.5px;
+ font-weight:500;
+ color:#c4c4d0;
+ padding:0 2px;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+body.ui-pro #psfx-grid button[data-fx].on .fx-lbl{
+ color:#ffffff!important;
+ font-weight:600;
+}
+
+/* 4. Local Hugging Face AI Image Generator Dialog (#hfgen-dialog) */
+.hfgen-dialog{
+ width:min(880px,94vw)!important;
+ max-width:880px!important;
+ padding:18px 20px!important;
+}
+.hfgen-head{
+ display:flex;
+ align-items:flex-start;
+ justify-content:space-between;
+ gap:12px;
+ padding-bottom:14px;
+ margin-bottom:14px;
+ border-bottom:1px solid rgba(255,255,255,.07);
+}
+.hfgen-head-r{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ flex:none;
+}
+.hfgen-hw{
+ font-size:11px;
+ font-weight:600;
+ padding:3px 9px;
+ border-radius:999px;
+ background:rgba(255,255,255,.07);
+ color:#b8b8c8;
+}
+.hfgen-hw.is-ok{
+ background:rgba(34,197,94,.14);
+ color:#86efac;
+}
+.hfgen-layout{
+ display:grid;
+ grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr);
+ gap:18px;
+ align-items:start;
+}
+.hfgen-left,
+.hfgen-right{
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+ min-width:0;
+}
+.hfgen-lbl{
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+ font-size:12px;
+ font-weight:500;
+ color:#d4d4e0;
+}
+.hfgen-lbl textarea{
+ width:100%;
+ resize:vertical;
+ min-height:86px;
+ padding:10px 11px;
+ border-radius:9px;
+ background:#111115;
+ border:1px solid rgba(255,255,255,.1);
+ color:#f4f4f8;
+ font:inherit;
+ line-height:1.45;
+}
+.hfgen-lbl textarea:focus{
+ border-color:rgba(242,242,246,.45);
+ outline:none;
+}
+.hfgen-starters{
+ display:flex;
+ flex-wrap:wrap;
+ gap:5px;
+}
+.hfgen-starters button{
+ min-height:24px!important;
+ padding:2px 8px!important;
+ border-radius:999px!important;
+ background:rgba(255,255,255,.045)!important;
+ border:1px solid rgba(255,255,255,.07)!important;
+ color:#a8a8b8!important;
+ font-size:11px!important;
+ cursor:pointer;
+}
+.hfgen-starters button:hover{
+ background:rgba(255,255,255,.09)!important;
+ color:#ffffff!important;
+}
+.hfgen-row-2{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+}
+.hfgen-row-2 label{
+ display:flex;
+ flex-direction:column;
+ gap:4px;
+ margin:0!important;
+ font-size:12px;
+ color:#c8c8d6;
+}
+.hfgen-adv{
+ padding:6px 10px;
+ border-radius:8px;
+ background:#131317;
+ border:1px solid rgba(255,255,255,.065);
+}
+.hfgen-adv summary{
+ font-size:12px;
+ font-weight:500;
+ color:#b8b8c8;
+ cursor:pointer;
+}
+.hfgen-preview-box{
+ width:100%;
+ aspect-ratio:1/1;
+ border-radius:10px;
+ background:#0e0e12;
+ border:1px solid rgba(255,255,255,.08);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+}
+.hfgen-preview-box img{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ display:block;
+}
+.hfgen-empty{
+ padding:24px;
+ text-align:center;
+ font-size:12.5px;
+ color:#888898;
+}
+.hfgen-history{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:6px;
+}
+.hfgen-hcard{
+ padding:0!important;
+ border-radius:7px!important;
+ overflow:hidden;
+ border:1px solid rgba(255,255,255,.1)!important;
+ background:#0e0e12!important;
+ aspect-ratio:1/1;
+ cursor:pointer;
+}
+.hfgen-hcard img{width:100%;height:100%;object-fit:cover;display:block}
+.hfgen-hcard:hover{border-color:#ffffff!important}
+
+@media (max-width:740px){
+ .hfgen-layout{grid-template-columns:1fr}
+ .home-topbar .home-search-wrap{width:100%!important}
+}

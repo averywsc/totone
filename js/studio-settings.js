@@ -472,6 +472,7 @@ function buildCommandItems(){
   {label:'Toggle Interactive Canvas Rulers & Drag-Out Guides (Shift+R)',cat:'View',run:()=>window._totoneToggleRulers?.()},
   {label:'1-Click Smart Auto Enhance',cat:'AI / Color',run:()=>document.querySelector('[data-dock="auto"]')?.click()},
   {label:'AI Remove Background (RMBG-1.4)',cat:'AI',run:()=>document.querySelector('[data-dock="rmbg"]')?.click()},
+  {label:'Local AI Image Generator (Hugging Face Janus-Pro WebGPU)',cat:'AI',run:()=>window.openTotoneLocalGen?.()},
   {label:'AI Image Upscaler (ESRGAN 2x / 4x)',cat:'AI',run:()=>$('upscale-open')?.click()},
   {label:'Web Elements Search (PNGs / Icons / Pinterest)',cat:'Design',run:()=>$('elements-open')?.click()},
   {label:'New Blank Design / Magic Resize',cat:'Design',run:()=>$('new-canvas-open')?.click()},

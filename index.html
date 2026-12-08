@@ -32,7 +32,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=51">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=52">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
@@ -121,51 +121,55 @@
 <button type="button" data-dock="settings" title="Settings &amp; UI Theme Customizer (Ctrl+,)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </nav>
 <section id="stage"><div id="empty" class="studio-home">
-<div class="home-hero">
-<div class="empty-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-6 6-3-3-4 4"/></svg></div>
-<h1 class="empty-title">Start editing</h1>
+<div class="home-topbar">
+<div class="home-brand-copy">
+<h1 class="empty-title">Totone</h1>
 <p class="empty-sub">Photo editor, color grader, and design studio.</p>
-<div class="home-mode-tabs" id="home-mode-tabs" role="tablist" aria-label="Home view">
-<button type="button" class="on" data-hm="all">Home</button>
-<button type="button" data-hm="recent">Recent Projects</button>
-<button type="button" data-hm="sizes">Canvas Sizes</button>
 </div>
+<div class="home-top-right">
 <div class="home-search-wrap">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-<input type="search" id="home-search" placeholder="Search recent projects, or press Enter to find any tool" aria-label="Search recent projects and tools">
+<input type="search" id="home-search" placeholder="Search projects or tools…" aria-label="Search recent projects and tools">
 </div>
+<button type="button" id="empty-open" class="home-top-cta pri">Open photo</button>
+<button type="button" id="empty-new" class="home-top-cta">New canvas</button>
+<button type="button" id="home-act-aigen" class="home-top-cta">AI Generate</button>
 </div>
-<div class="home-modes-sec">
-<div class="home-shelf-head"><h2>Workspace Mode</h2><span class="home-modes-meta"><small class="home-modes-hint" id="home-modes-active">Pick a focused mode or use every tool</small><button type="button" id="home-modes-reset" class="home-see-all" hidden>Show all</button></span></div>
-<div class="home-studio-modes" id="home-studio-modes" role="group" aria-label="Workspace modes"></div>
-</div>
-<div class="home-actions" aria-label="Quick start actions">
-<button type="button" id="empty-open" class="home-act pri"><span class="ha-ic ic-open"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span class="ha-lbl">Open photo</span></button>
-<button type="button" id="empty-new" class="home-act"><span class="ha-ic ic-blank"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span><span class="ha-lbl">Blank canvas</span></button>
-<button type="button" id="home-act-moodboard" class="home-act"><span class="ha-ic ic-board"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="10.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="6.5" rx="1.8"/><rect x="13.5" y="12.5" width="7.5" height="8.5" rx="1.8"/><rect x="3" y="16" width="7.5" height="5" rx="1.8"/></svg></span><span class="ha-lbl">Mood boards</span></button>
-<button type="button" id="home-act-polaroid" class="home-act"><span class="ha-ic ic-photo"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2"/><rect x="6.5" y="5" width="11" height="10" rx="1"/><circle cx="10" cy="8.8" r="1.2"/><path d="M6.5 13.5l3-2.5 2.5 2 2-1.8 3.5 3.3"/></svg></span><span class="ha-lbl">Photo board</span></button>
-<button type="button" id="empty-sessions" class="home-act"><span class="ha-ic ic-proj"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4.2l1.8 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16.5h5"/></svg></span><span class="ha-lbl">All projects</span></button>
-<button type="button" id="empty-elements" class="home-act"><span class="ha-ic ic-elem"><svg viewBox="0 0 24 24"><circle cx="8.5" cy="8.5" r="4.5"/><rect x="12" y="12" width="8.5" height="8.5" rx="2"/><path d="M16.5 3.5l3.5 6h-7z"/></svg></span><span class="ha-lbl">Elements</span></button>
-<button type="button" id="home-act-rmbg" class="home-act"><span class="ha-ic ic-ai"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></span><span class="ha-lbl">Remove BG</span></button>
-<button type="button" id="home-act-custom" class="home-act"><span class="ha-ic ic-size"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M9 12h6M12 9v6"/></svg></span><span class="ha-lbl">Custom size</span></button>
-<button id="empty-sample" hidden>Sample photo</button>
-</div>
-<div class="empty-custom-dim" id="empty-custom-dim" aria-label="Custom canvas dimensions" hidden>
-<span class="ec-x" style="font-size:11px">H</span><input type="number" id="ec-h" min="0.1" max="8192" step="any" value="6" aria-label="Custom height (H)"><span class="ec-x">×</span><span class="ec-x" style="font-size:11px">W</span><input type="number" id="ec-w" min="0.1" max="8192" step="any" value="4" aria-label="Custom width (W)"><select id="ec-unit" aria-label="Dimension unit"><option value="in" selected>in (300dpi)</option><option value="cm">cm (300dpi)</option><option value="px">px</option><option value="ratio">ratio</option></select><button type="button" id="ec-create" class="pri">Create</button>
 </div>
 <button id="recover-empty" hidden>Recover last session</button>
 <div id="home-recent-sec" class="home-shelf-sec">
-<div class="home-shelf-head"><h2>Continue editing</h2><button type="button" class="home-see-all" id="home-see-sessions">See all</button></div>
+<div class="home-shelf-head"><h2>Continue editing</h2><div class="home-shelf-acts"><div class="home-mode-tabs" id="home-mode-tabs" role="tablist" aria-label="Home view"><button type="button" class="on" data-hm="all">All</button><button type="button" data-hm="recent">Recent</button><button type="button" data-hm="sizes">Sizes</button></div><button type="button" class="home-see-all" id="home-see-sessions">See all</button></div></div>
 <div class="home-ses-grid" id="home-recent-row">
 <div class="home-ses-empty">Your saved local projects and auto-saved sessions will appear here automatically.</div>
 </div>
 </div>
-<div id="home-sizes-sec" class="home-shelf-sec">
-<div class="home-shelf-head"><h2>Quick Start Canvas Sizes</h2></div>
-<div class="empty-presets" aria-label="Quick start canvas sizes"><button type="button" data-qphys="p10x15"><strong>6x4 in</strong><small>6 (H) x 4 (W) in</small></button><button type="button" data-qphys="a4"><strong>A4</strong><small>29.7 (H) x 21 (W) cm</small></button><button type="button" data-qphys="a5"><strong>A5</strong><small>21 (H) x 14.8 (W) cm</small></button><button type="button" data-qphys="a3"><strong>A3</strong><small>42 (H) x 29.7 (W) cm</small></button><button type="button" data-qphys="letter"><strong>US Letter</strong><small>11 (H) x 8.5 (W) in</small></button><button type="button" data-qphys="slide16x9"><strong>16:9 Slide</strong><small>Presentation</small></button><button type="button" data-qsize="1080x1080"><strong>1:1</strong><small>Square</small></button><button type="button" data-qsize="1080x1350"><strong>4:5</strong><small>Portrait</small></button><button type="button" data-qsize="1080x1920"><strong>9:16</strong><small>Story</small></button></div>
+<div class="home-modes-sec">
+<div class="home-shelf-head"><h2>Workspace mode</h2><span class="home-modes-meta"><small class="home-modes-hint" id="home-modes-active">All tools enabled</small><button type="button" id="home-modes-reset" class="home-see-all" hidden>Reset</button></span></div>
+<div class="home-studio-modes" id="home-studio-modes" role="group" aria-label="Workspace modes"></div>
 </div>
-<small class="empty-tip">Drop an image anywhere, paste with Ctrl+V, or press Ctrl+K to jump to any tool.</small>
-<nav class="empty-seo-links" aria-label="Quick tools"><a href="bulk-remove-bg/">Bulk Remove BG</a><a href="video-frame-extractor/">Video Frame Sheet</a><a href="discord-image-compressor/">Discord 10MB Compressor</a><a href="fix-concert-lighting/">Fix Concert Lighting</a><a href="open-psd-online/">Open PSD</a><a href="ai-background-remover/">AI Remove BG</a><a href="strip-exif-data/">Strip EXIF</a></nav>
+<div class="home-quick-sec">
+<div class="home-shelf-head"><h2>Quick start</h2></div>
+<div class="home-actions" aria-label="Quick start actions">
+<button type="button" id="home-act-moodboard" class="home-act"><span class="ha-lbl">Mood boards</span></button>
+<button type="button" id="home-act-polaroid" class="home-act"><span class="ha-lbl">Photo board</span></button>
+<button type="button" id="home-act-rmbg" class="home-act"><span class="ha-lbl">Remove BG</span></button>
+<button type="button" id="empty-elements" class="home-act"><span class="ha-lbl">Elements</span></button>
+<button type="button" id="empty-sessions" class="home-act"><span class="ha-lbl">All projects</span></button>
+<button type="button" id="home-act-custom" class="home-act"><span class="ha-lbl">Custom size</span></button>
+<button id="empty-sample" hidden>Sample photo</button>
+</div>
+</div>
+<div class="empty-custom-dim" id="empty-custom-dim" aria-label="Custom canvas dimensions" hidden>
+<span class="ec-x" style="font-size:11px">H</span><input type="number" id="ec-h" min="0.1" max="8192" step="any" value="6" aria-label="Custom height (H)"><span class="ec-x">×</span><span class="ec-x" style="font-size:11px">W</span><input type="number" id="ec-w" min="0.1" max="8192" step="any" value="4" aria-label="Custom width (W)"><select id="ec-unit" aria-label="Dimension unit"><option value="in" selected>in (300dpi)</option><option value="cm">cm (300dpi)</option><option value="px">px</option><option value="ratio">ratio</option></select><button type="button" id="ec-create" class="pri">Create</button>
+</div>
+<div id="home-sizes-sec" class="home-shelf-sec">
+<div class="home-shelf-head"><h2>Canvas sizes</h2></div>
+<div class="empty-presets" aria-label="Quick start canvas sizes"><button type="button" data-qphys="p10x15"><strong>6x4 in</strong><small>Photo</small></button><button type="button" data-qphys="a4"><strong>A4</strong><small>29.7 x 21 cm</small></button><button type="button" data-qphys="a5"><strong>A5</strong><small>21 x 14.8 cm</small></button><button type="button" data-qphys="a3"><strong>A3</strong><small>42 x 29.7 cm</small></button><button type="button" data-qphys="letter"><strong>US Letter</strong><small>11 x 8.5 in</small></button><button type="button" data-qphys="slide16x9"><strong>16:9</strong><small>Slide</small></button><button type="button" data-qsize="1080x1080"><strong>1:1</strong><small>Square</small></button><button type="button" data-qsize="1080x1350"><strong>4:5</strong><small>Portrait</small></button><button type="button" data-qsize="1080x1920"><strong>9:16</strong><small>Story</small></button></div>
+</div>
+<div class="home-foot-row">
+<small class="empty-tip">Drop an image anywhere, paste with Ctrl+V, or press Ctrl+K to find any tool.</small>
+<nav class="empty-seo-links" aria-label="Quick tools"><a href="bulk-remove-bg/">Bulk Remove BG</a><a href="video-frame-extractor/">Video Frames</a><a href="discord-image-compressor/">10MB Compressor</a><a href="fix-concert-lighting/">Concert Fix</a><a href="open-psd-online/">Open PSD</a><a href="ai-background-remover/">Remove BG</a><a href="strip-exif-data/">Strip EXIF</a></nav>
+</div>
 </div><canvas id="c" aria-label="Image preview"></canvas><canvas id="stage-guides" aria-hidden="true"></canvas><div id="hist-hud" hidden aria-label="Live RGB Histogram"><div class="hud-head"><span>RGB Histogram</span><button type="button" id="hist-hud-close" title="Hide histogram">✕</button></div><canvas id="hist-hud-canvas" width="210" height="78"></canvas></div><div id="nav-minimap" hidden aria-label="Zoom Navigator"><canvas id="nav-mini-cv" width="144" height="108"></canvas><div id="nav-mini-box"></div></div><div id="split-handle" hidden title="Drag left/right to compare before &amp; after"><span>Split</span></div><div id="ring"></div><div id="eyedrop-loupe" aria-hidden="true"><i></i><span>#ffffff</span></div><div id="layer-float-bar" role="toolbar" aria-label="Quick layer actions" hidden><button type="button" data-fl="warp" title="Warp this shape" hidden>Warp</button><button type="button" data-fl="crop" title="Crop this layer">Crop</button><button type="button" data-fl="smooth" title="Smooth layer edges brush">Smooth</button><button type="button" data-fl="dup" title="Duplicate layer (Ctrl+J)">Duplicate</button><button type="button" data-fl="flip" title="Flip horizontally">Flip</button><button type="button" data-fl="center" title="Centre on canvas">⊕</button><button type="button" data-fl="up" title="Bring forward">Up</button><button type="button" data-fl="down" title="Send backward">Down</button><span class="fl-sep"></span><input id="fl-op" type="range" min="0" max="100" value="100" title="Layer opacity" aria-label="Quick layer opacity"><span class="fl-sep"></span><button type="button" data-fl="rmbg" title="Remove background from layer">Remove BG</button><button type="button" data-fl="frame" title="Mask layer into a Canva frame">Frame</button><button type="button" data-fl="lock" title="Lock or unlock layer">Lock</button><button type="button" data-fl="del" title="Delete layer">✕</button></div><div id="drop-hint" aria-hidden="true">Drop image, layer, or .totone project</div><div id="ai-busy-overlay" hidden role="status" aria-live="polite"><div class="ai-busy-card"><div class="ai-spinner" aria-hidden="true"></div><strong id="ai-busy-title">Removing Background Locally…</strong><p id="ai-busy-msg">Running on-device AI in your browser.</p><div class="mini-prog"><div id="ai-busy-bar"></div></div></div></div><div id="brush-exit-bar" hidden role="status"><span id="brush-exit-lbl">Smooth edges brush</span><button type="button" id="brush-exit-btn" class="pri">Done (Esc)</button></div><button type="button" id="all-layers-btn" aria-expanded="false" aria-controls="all-layers-drawer" title="Show all layers in full">All Layers <b id="all-layers-count">0</b></button><div id="all-layers-drawer" hidden aria-label="All Layers"><div class="al-head"><strong>All Layers</strong><button type="button" id="all-layers-close" aria-label="Close">✕</button></div><div id="all-layers-list"></div></div><button type="button" id="all-masks-btn" aria-expanded="false" aria-controls="all-masks-drawer" title="View all masks as a stack (Lightroom Mask Layers)" hidden>Masks <b id="all-masks-count">0</b></button><div id="all-masks-drawer" hidden aria-label="All Masks Stack"><div class="al-head"><strong>Mask Stack</strong><div style="display:flex;gap:4px"><button type="button" id="all-masks-new" title="Open Masking tab">+ New</button><button type="button" id="all-masks-close" aria-label="Close">✕</button></div></div><div id="all-masks-list"></div></div><div id="mos-stage-overlay" hidden aria-label="Live Mosaic Preview"><div class="mos-stage-bar"><span class="mos-stage-pill">Preview</span><span id="mos-stage-stats" class="mos-stage-stats"></span><span class="sp"></span><button type="button" id="mos-stage-apply" class="pri">Apply</button><button type="button" id="mos-stage-fill">Fill Canvas</button><button type="button" id="mos-stage-hide" title="Hide preview">✕</button></div><div class="mos-stage-body"><canvas id="mos-preview"></canvas></div></div><div id="asc-stage-overlay" hidden aria-label="Live ASCII Studio Preview"><div class="asc-stage-bar"><span class="asc-stage-pill">ASCII Live</span><span id="asc-stage-stats" class="asc-stage-stats"></span><span class="sp"></span><button type="button" id="asc-stage-fit" title="Toggle Cover / Contain fit">Fit: Cover</button><button type="button" id="asc-rec-btn" hidden title="Record live ASCII video (.webm)">Record Video</button><button type="button" id="asc-stage-apply" class="pri">Apply Layer</button><button type="button" id="asc-stage-fill">Fill Canvas</button><button type="button" id="asc-exp-png" title="Download high-res PNG">PNG</button><button type="button" id="asc-exp-svg" title="Download scalable vector SVG">SVG</button><button type="button" id="asc-exp-txt" title="Download plain text .TXT">TXT</button><button type="button" id="asc-exp-copy" title="Copy ASCII text to clipboard">Copy</button><button type="button" id="asc-exp-html" title="Download styled HTML file">HTML</button><button type="button" id="asc-stage-hide" title="Hide ASCII preview">✕</button></div><div class="asc-stage-body"><canvas id="asc-preview"></canvas></div></div><div id="stage-hud" role="toolbar" aria-label="Canvas quick controls" hidden><button type="button" id="hud-zout" title="Zoom out (−)">−</button><button type="button" id="hud-zoom-val" title="Fit to screen (Ctrl+0)">Fit</button><button type="button" id="hud-zin" title="Zoom in (+)">+</button><button type="button" id="hud-actual" title="View at 1:1 physical paper size on your screen">1:1 Size</button><button type="button" id="hud-cmgrid" aria-pressed="false" title="Toggle cm / inch measuring ruler grid on canvas">cm Grid</button><button type="button" id="hud-zlock" aria-pressed="false" title="Lock scroll wheel zoom">Lock Zoom</button><span class="hud-sep"></span><button type="button" id="hud-cmp" title="Click to toggle original (\)">Compare</button><button type="button" id="hud-split" title="Toggle before / after split">Split</button><button type="button" id="hud-zen" aria-pressed="false" title="Clean View - hide panels to view image full-width (Tab)">Clean View</button></div></section>
 <aside>
 <button id="panel-height" aria-label="Change editing panel height">Panel height</button>
@@ -249,6 +253,11 @@
 </div>
 
 <div class="pn" id="p-ai">
+<div class="bg-rm-box">
+<h4>Local AI Image Generator (Hugging Face)</h4>
+<p class="note">Generate images from text 100% locally on your GPU via Hugging Face WebGPU (Janus-Pro-1B ONNX). Zero login or API keys.</p>
+<div class="bar"><button type="button" id="ai-open-local-gen" class="pri" style="flex:1">Open Local AI Image Generator</button></div>
+</div>
 <div class="bg-rm-box ai-hero-card">
 <h4>AI Background Remover</h4>
 <p class="note">Remove backgrounds locally and output an editable layer mask.</p>
@@ -1410,7 +1419,10 @@
 <div class="pn" id="p-filters">
 <h3>Filter Studio (52 Live FX)</h3>
 <label>Apply filter to <select id="psfx-target"><option value="all-layer" selected>Everything - New FX layer (keeps layers)</option><option value="all-flat">Everything - Flatten &amp; bake</option><option value="layer">Selected layer only</option><option value="base">Base photo only</option></select></label>
-<label><span><input type="checkbox" id="psfx-live" checked> Live preview while adjusting</span></label>
+<div class="bar" style="align-items:center;justify-content:space-between;margin:4px 0">
+<label style="margin:0"><span><input type="checkbox" id="psfx-live" checked> Live preview</span></label>
+<label style="margin:0"><span><input type="checkbox" id="psfx-hover" checked> Hover preview</span></label>
+</div>
 <div class="bar" style="align-items:center">
 <label style="margin:0;flex:1">FX accent colour <input type="color" id="psfx-col" value="#2b6cff"></label>
 <button type="button" class="y2k-chip" data-fc="#22ff44" title="Xbox Green" style="background:#22ff44"></button>
@@ -1487,19 +1499,24 @@
 <div class="bar"><button id="psfx-apply" class="pri">Apply filter</button><button id="psfx-cancel" hidden>Cancel preview</button></div>
 <p class="note" id="psfx-status" role="status">Every filter is 100% undoable (Ctrl+Z).</p>
 <details id="fisheye-studio" class="fe-studio-box">
-<summary>Optical Fisheye Lens Studio (8mm / 180° / Dome)</summary>
-<p class="note">True spherical circular fisheye with black lens barrel, dome curvature, and optical edge chromatic aberration.</p>
+<summary>Optical Fisheye Lens Studio (8mm / VX1000 / 15mm / Orb)</summary>
+<p class="note">True spherical fisheye optics with live preview, VX1000 skate corners, movable center, barrel softness, and radial glass chromatic aberration.</p>
 <div class="el-chips" id="fe-presets">
 <button type="button" class="on" data-fe="circular8">8mm Circular</button>
-<button type="button" data-fe="skate180">180° Skate</button>
+<button type="button" data-fe="skate180">VX1000 Skate</button>
 <button type="button" data-fe="full15">15mm Full</button>
-<button type="button" data-fe="globe">Dome Orb</button>
+<button type="button" data-fe="globe">Crystal Orb</button>
+<button type="button" data-fe="peephole">Peephole</button>
 <button type="button" data-fe="defish">Defish</button>
 </div>
-<label>Curvature <input type="range" id="fe-str" min="5" max="130" value="78"><output>78%</output></label>
-<label>Lens circle size <input type="range" id="fe-rad" min="48" max="115" value="92"><output>92%</output></label>
-<label>Edge prism CA <input type="range" id="fe-ca" min="0" max="100" value="35"><output>35%</output></label>
-<label>Rim vignette <input type="range" id="fe-vig" min="0" max="100" value="48"><output>48%</output></label>
+<label>Curvature / FOV <input type="range" id="fe-str" min="10" max="130" value="82"><output>82%</output></label>
+<label>Zoom / Fill <input type="range" id="fe-zoom" min="55" max="160" value="100"><output>100%</output></label>
+<label>Lens circle size <input type="range" id="fe-rad" min="50" max="135" value="96"><output>96%</output></label>
+<label>Barrel softness <input type="range" id="fe-soft" min="0" max="100" value="22"><output>22%</output></label>
+<label>Center X <input type="range" id="fe-cx" min="20" max="80" value="50"><output>50%</output></label>
+<label>Center Y <input type="range" id="fe-cy" min="20" max="80" value="50"><output>50%</output></label>
+<label>Edge prism CA <input type="range" id="fe-ca" min="0" max="100" value="40"><output>40%</output></label>
+<label>Rim vignette <input type="range" id="fe-vig" min="0" max="100" value="52"><output>52%</output></label>
 <label>Outer frame <select id="fe-bg"><option value="black" selected>Black Lens Barrel</option><option value="white">White Frame</option><option value="transparent">Transparent PNG</option></select></label>
 <div class="bar"><button type="button" id="fe-apply" class="pri" style="flex:1">Apply Optical Fisheye</button><button type="button" id="fe-reset">Reset</button></div>
 </details>
@@ -2398,7 +2415,19 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v12.4.0
+<pre id="patch-notes-text" class="patch-notes-pre">v13.0.0
+- Local AI Image Generator (Hugging Face WebGPU):
+  - Generate images from text 100% locally in your browser using Hugging Face onnx-community/Janus-Pro-1B-ONNX via Transformers.js &amp; WebGPU (runs in a dedicated Web Worker with live per-file download progress, token counter, style presets, CFG/Temperature controls, session gallery, and 1-click Open in Editor / Add as Layer / Save PNG)
+- Flagship Minimal Homepage &amp; Cleaner Workspace Redesign:
+  - Moved Continue Editing straight to the top of the homepage so your recent projects are immediately front and center
+  - Replaced bulky stacked icon/mode card grids with a clean editorial top bar (Open photo, New canvas, AI Generate, Search), a compact single-row Workspace Mode pill strip, and minimal flat Quick Start &amp; Canvas Size chips
+  - Curated the left tool rail down to the 10 essential pro tools for a cleaner, calmer workspace
+- 2-Column Live Visual Filter Previews (FX / Filters):
+  - All 52 filters now render real live filtered thumbnail previews of your currently open photo right inside FX / Filters, with instant hover-to-preview on canvas and click-again to turn off
+- Cinema-Grade Optical Fisheye Lens Studio:
+  - Rebuilt fisheye projection math for authentic wide-angle center magnification &amp; spherical edge wrap, added true Sony VX1000 Skate corner-vignette lens, Crystal Orb specular glass rim, Peephole &amp; Defish presets, plus Zoom/Fill, Movable Center X/Y, Barrel Softness, radial Edge Prism CA, Cos4 Vignette, and non-destructive live composite preview
+
+v12.4.0
 - Cleaner Typography &amp; Effortless Readability:
   - Loaded Inter eagerly with crisp optical kerning (cv02/cv03/cv04/cv11 alternates) and bumped body/label typography to a comfortable 12.5px scale with higher-contrast WCAG AA+ darkroom text tokens
   - Added 1-click Clean View (Tab or bottom HUD button) to hide sidebar panels &amp; tool dock for full-width distraction-free photo viewing
@@ -3492,6 +3521,55 @@ v1.0.0
 <div style="margin:6px 0"><div id="ps-cal-card" class="ps-cal-card">Credit Card Width (8.56 cm)</div></div>
 <label>Fine-tune <input type="range" id="ps-cal-slider" min="20" max="90" step="0.2" value="37.8"><output id="ps-cal-val">96 PPI</output></label>
 </dialog>
+<dialog id="hfgen-dialog" class="studio-dialog hfgen-dialog" aria-label="Local AI Image Generator">
+<div class="hfgen-head">
+<div>
+<h2 style="margin:0">Local AI Image Generator</h2>
+<p class="note" style="margin:2px 0 0">Runs Hugging Face <code>onnx-community/Janus-Pro-1B-ONNX</code> locally in your browser via WebGPU. Cached after first download.</p>
+</div>
+<div class="hfgen-head-r">
+<span id="hfgen-hw" class="hfgen-hw">Checking GPU…</span>
+<button type="button" id="hfgen-close" aria-label="Close">✕</button>
+</div>
+</div>
+<div class="hfgen-layout">
+<div class="hfgen-left">
+<label class="hfgen-lbl">Prompt <textarea id="hfgen-prompt" rows="4" placeholder="Describe the image you want to generate locally… (Ctrl+Enter to run)"></textarea></label>
+<div class="hfgen-starters" id="hfgen-starters" aria-label="Starter prompts"></div>
+<div class="hfgen-row-2">
+<label>Style <select id="hfgen-style"><option value="none" selected>Natural / None</option><option value="photo">35mm Photography</option><option value="film">Kodak Portra Film</option><option value="editorial">Editorial Studio</option><option value="anime">Anime Illustration</option><option value="oil">Oil Painting</option><option value="y2k">Y2K Chrome</option><option value="minimal">Minimalist</option><option value="cyber">Cyberpunk Night</option></select></label>
+<label>Hardware <select id="hfgen-device"><option value="webgpu" selected>WebGPU (Fast GPU)</option><option value="wasm">WASM (CPU Fallback)</option></select></label>
+</div>
+<div class="hfgen-row-2">
+<label>Guidance (CFG) <input type="range" id="hfgen-cfg" min="1" max="10" step="0.5" value="5"><output>5</output></label>
+<label>Temperature <input type="range" id="hfgen-temp" min="0.5" max="1.5" step="0.05" value="1"><output>1</output></label>
+</div>
+<details class="hfgen-adv">
+<summary>Model settings (Hugging Face ONNX)</summary>
+<label>Hugging Face repo <input type="text" id="hfgen-model" value="onnx-community/Janus-Pro-1B-ONNX" spellcheck="false"></label>
+<p class="note">First run downloads ~1.3 GB of quantized ONNX weights directly from Hugging Face and caches them locally in your browser.</p>
+</details>
+<div id="hfgen-prog-wrap" class="mini-prog" hidden><div id="hfgen-prog-bar"></div></div>
+<p class="note" id="hfgen-status" role="status">Ready. Type a prompt and click Generate.</p>
+<div class="bar">
+<button type="button" id="hfgen-run" class="pri" style="flex:1">Generate Locally</button>
+<button type="button" id="hfgen-stop" hidden>Stop</button>
+</div>
+</div>
+<div class="hfgen-right">
+<div class="hfgen-preview-box">
+<div id="hfgen-empty" class="hfgen-empty">Your locally generated image will appear here.</div>
+<img id="hfgen-img" alt="Locally generated AI image" hidden>
+</div>
+<div class="bar">
+<button type="button" id="hfgen-open" class="pri" disabled style="flex:1">Open in Editor</button>
+<button type="button" id="hfgen-layer" disabled>Add as Layer</button>
+<button type="button" id="hfgen-dl" disabled>Save PNG</button>
+</div>
+<div id="hfgen-history" class="hfgen-history" hidden aria-label="Session generations"></div>
+</div>
+</div>
+</dialog>
 <dialog id="cmd-dialog" class="studio-dialog" aria-label="Command Palette">
 <input type="search" id="cmd-input" placeholder="Type any tool, filter, theme, safe-zone, export, or action…" autocomplete="off">
 <div id="cmd-list" role="listbox"></div>
@@ -3509,12 +3587,12 @@ v1.0.0
 </div>
 <script defer src="js/core.js?v=102"></script>
 <script defer src="js/studio-canva.js?v=98"></script>
-<script defer src="js/studio-ps.js?v=118"></script>
+<script defer src="js/studio-ps.js?v=130"></script>
 <script defer src="js/studio-ux.js?v=122"></script>
 <script defer src="js/studio-lightroom.js"></script>
 <script defer src="js/studio-ai.js?v=932"></script>
 <script defer src="js/studio-pro.js"></script>
-<script defer src="js/studio-settings.js?v=124"></script>
+<script defer src="js/studio-settings.js?v=130"></script>
 <script defer src="js/studio-magic.js?v=97"></script>
 <script defer src="js/studio-power.js"></script>
 <script defer src="js/studio-overlays.js"></script>
@@ -3545,7 +3623,8 @@ v1.0.0
 <script defer src="js/studio-mosaic.js?v=103"></script>
 <script defer src="js/studio-workspace.js?v=120"></script>
 <script defer src="js/studio-ascii.js?v=120"></script>
-<script defer src="js/studio-modes.js?v=124"></script>
+<script defer src="js/studio-modes.js?v=130"></script>
+<script defer src="js/studio-hf-gen.js?v=130"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

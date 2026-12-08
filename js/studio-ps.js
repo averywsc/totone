@@ -965,19 +965,36 @@ function applyPsFilterToImageData(im,kind,amt,angleDeg,accentHex='#2b6cff'){
  }
 
  function applyOpticalFisheyeToImageData(src,dst,w,h,opts){
-  const style=opts.style||'circular8'; // circular8 | skate180 | full15 | globe | defish
-  const str=Math.max(0,Math.min(1.5,(opts.strength??75)/100));
-  const radiusScale=Math.max(0.4,Math.min(1.25,(opts.circleSize??92)/100));
-  const caAmt=(opts.ca??35)/100;
-  const vigAmt=(opts.vignette??45)/100;
-  const bgMode=opts.bg||'black'; // black | white | transparent
-  const cx=w/2,cy=h/2;
-  const minHalf=Math.min(cx,cy);
-  const circR=minHalf*radiusScale;
-  const diagR=Math.sqrt(cx*cx+cy*cy);
-  const isCircular=style==='circular8'||style==='skate180'||style==='globe';
+  const style=opts.style||'circular8';
+  const str=Math.max(0.08,Math.min(1.8,(opts.strength??82)/100));
+  const zoom=Math.max(0.45,Math.min(1.8,(opts.zoom??100)/100));
+  const radiusScale=Math.max(0.45,Math.min(1.45,(opts.circleSize??96)/100));
+  const barrelSoft=Math.max(0.008,((opts.softness??22)/100)*0.22);
+  const cx=w*Math.max(0.15,Math.min(0.85,(opts.cx??50)/100));
+  const cy=h*Math.max(0.15,Math.min(0.85,(opts.cy??50)/100));
+  const caAmt=(opts.ca??40)/100;
+  const vigAmt=(opts.vignette??52)/100;
+  const bgMode=opts.bg||'black';
+  const minHalf=Math.min(w,h)*0.5;
+  const maxHalf=Math.max(w,h)*0.5;
+  const diagR=Math.sqrt(w*w+h*h)*0.5;
+  // VX1000 Skate frames across wider corners so black barrel clips the 4 corners like a real Sony VX1000 MK1 Death Lens!
+  const isCircular=style==='circular8'||style==='skate180'||style==='globe'||style==='peephole';
+  const circR=style==='skate180'?(minHalf*0.62+maxHalf*0.44)*radiusScale:style==='peephole'?minHalf*0.80*radiusScale:minHalf*radiusScale;
   const R=isCircular?circR:diagR;
+  const srcBaseR=isCircular?diagR*0.68/zoom:diagR/zoom;
   const bgR=bgMode==='white'?255:0,bgG=bgMode==='white'?255:0,bgB=bgMode==='white'?255:0,bgA=bgMode==='transparent'?0:255;
+
+  // Precompute distortion normalization denominators once per frame
+  const halfPi=Math.PI*0.5;
+  const fov8=Math.min(0.955,0.52+str*0.36);
+  const tan8Den=Math.tan(halfPi*fov8);
+  const fovSk=Math.min(0.975,0.66+str*0.28);
+  const tanSkDen=Math.tan(halfPi*fovSk);
+  const k15=0.45+str*1.55;
+  const tan15Den=Math.tan(Math.min(1.44,0.45+str*0.78));
+  const kDef=Math.max(0.15,str*1.65);
+  const atanDefDen=Math.atan(kDef);
 
   for(let y=0;y<h;y++){
    const dy=y-cy;
@@ -989,36 +1006,34 @@ function applyPsFilterToImageData(im,kind,amt,angleDeg,accentHex='#2b6cff'){
      dst[i]=bgR;dst[i+1]=bgG;dst[i+2]=bgB;dst[i+3]=bgA;
      continue;
     }
+
+    // True physical inverse fisheye mapping (small rn -> magnified center; rn->1 -> dramatic wide-angle curved wrap!)
     let mapR=rn;
     if(style==='circular8'){
-     // True 8mm circular equidistant-spherical fisheye dome
-     const p=1.2+str*2.1;
-     const theta=Math.min(0.999,rn);
-     const dome=Math.asin(theta)/(Math.PI*0.5);
-     mapR=Math.pow(dome,1/p)*(1+str*0.18);
+     const theta=Math.min(0.998,rn)*halfPi*fov8;
+     mapR=Math.tan(theta)/tan8Den;
     }else if(style==='skate180'){
-     // Extreme 180-degree skate / peephole dome with steep peripheral compression
-     const theta=Math.min(0.9995,rn);
-     const dome=Math.tan(theta*1.46)/Math.tan(1.46);
-     mapR=Math.pow(dome,0.68+str*0.45);
+     const theta=Math.min(0.998,rn)*halfPi*fovSk;
+     mapR=Math.pow(Math.tan(theta)/tanSkDen,0.86);
     }else if(style==='globe'){
-     // Stereographic dome / orb projection
-     const theta=Math.min(0.999,rn);
-     mapR=Math.pow(theta,0.45)*(0.55+0.45*Math.sin(theta*Math.PI*0.5))*(0.85+str*0.45);
+     const theta=Math.min(0.998,rn)*halfPi*Math.min(0.95,0.58+str*0.30);
+     mapR=Math.sin(theta)/Math.sin(halfPi*Math.min(0.95,0.58+str*0.30));
+     mapR=mapR*0.38+(Math.tan(theta)/Math.tan(halfPi*Math.min(0.95,0.58+str*0.30)))*0.62;
+    }else if(style==='peephole'){
+     const theta=Math.min(0.998,rn)*halfPi*Math.min(0.96,0.68+str*0.24);
+     mapR=Math.tan(theta)/Math.tan(halfPi*Math.min(0.96,0.68+str*0.24));
     }else if(style==='full15'){
-     // Full-frame 15mm diagonal fisheye (no black circle)
-     const k=0.4+str*1.55;
-     mapR=rn/(1+k*(1-rn*rn)*0.55);
+     const ang=Math.min(0.995,rn)*Math.min(1.44,0.45+str*0.78);
+     mapR=(Math.tan(ang)/tan15Den)*(1/(1+k15*0.08));
     }else if(style==='defish'){
-     // Reverse fisheye (pincushion de-warp)
-     const k=str*0.75;
-     mapR=rn*(1-k*rn*rn*0.48);
+     mapR=Math.atan(rn*kDef)/atanDefDen;
     }
 
-    const scale=dist>0.0001?(mapR*diagR*0.72)/dist:1;
+    const scale=dist>0.0001?(mapR*srcBaseR)/dist:1;
     const ux=dx*scale,uy=dy*scale;
-    // Radial lens edge chromatic aberration (R pushed slightly outward, B inward)
-    const caShift=caAmt*rn*rn*0.042;
+
+    // Realistic lateral chromatic aberration (quadratic radial R/B dispersion near glass periphery)
+    const caShift=caAmt*rn*rn*rn*0.055;
     const sxR=cx+ux*(1+caShift),syR=cy+uy*(1+caShift);
     const sxG=cx+ux,syG=cy+uy;
     const sxB=cx+ux*(1-caShift),syB=cy+uy*(1-caShift);
@@ -1028,13 +1043,27 @@ function applyPsFilterToImageData(im,kind,amt,angleDeg,accentHex='#2b6cff'){
     let b=sampleBilinear(src,w,h,sxB,syB,2);
     let a=sampleBilinear(src,w,h,sxG,syG,3);
 
-    // Optical glass dome rim vignette + crisp anti-aliased lens barrel edge
-    const vig=1-vigAmt*Math.pow(Math.min(1,rn),3.2)*0.78;
+    // Subtle Crystal Orb curved glass specular rim highlight (top-left reflection)
+    if(style==='globe'&&rn>0.55&&rn<0.98){
+     const nx=dx/Math.max(1,R),ny=dy/Math.max(1,R);
+     const spec=Math.max(0,-nx*0.65-ny*0.76);
+     const rim=Math.pow(Math.max(0,(rn-0.55)/0.43),2.4)*Math.pow(spec,4.5)*72;
+     r+=rim;g+=rim*1.03;b+=rim*1.08;
+    }
+
+    // Natural Cos^4 optical vignette falloff (authentic camera lens darkening without muddy center)
+    const cosT=Math.cos(Math.min(1,rn)*1.12);
+    const vig=1-vigAmt*(1-cosT*cosT*cosT*cosT)*0.86;
     r*=vig;g*=vig;b*=vig;
-    if(isCircular&&rn>0.965){
-     const edgeFade=Math.max(0,Math.min(1,(1.0-rn)/0.035));
-     const sm=edgeFade*edgeFade*(3-2*edgeFade);
-     r=bgR+(r-bgR)*sm;g=bgG+(g-bgG)*sm;b=bgB+(b-bgB)*sm;a=bgA+(a-bgA)*sm;
+
+    // Smooth anti-aliased optical barrel hood falloff
+    if(isCircular){
+     const edgeStart=Math.max(0.68,1.0-barrelSoft);
+     if(rn>edgeStart){
+      const t=Math.max(0,Math.min(1,(1.0-rn)/(1.0-edgeStart)));
+      const sm=t*t*(3-2*t);
+      r=bgR+(r-bgR)*sm;g=bgG+(g-bgG)*sm;b=bgB+(b-bgB)*sm;a=bgA+(a-bgA)*sm;
+     }
     }
     dst[i]=Math.max(0,Math.min(255,r));
     dst[i+1]=Math.max(0,Math.min(255,g));
@@ -1049,10 +1078,12 @@ function applyPsFilterToImageData(im,kind,amt,angleDeg,accentHex='#2b6cff'){
   const style=kind==='fisheye180'?'skate180':kind==='fisheye8mm'?'circular8':'full15';
   applyOpticalFisheyeToImageData(src,dst,w,h,{
    style,
-   strength:amt,
-   circleSize:kind==='fisheye180'?88:94,
-   ca:kind==='fisheye180'?55:28,
-   vignette:kind==='fisheye180'?60:42,
+   strength:Math.max(25,amt*1.15),
+   zoom:kind==='fisheye180'?106:100,
+   circleSize:kind==='fisheye180'?108:95,
+   softness:kind==='fisheye180'?34:16,
+   ca:kind==='fisheye180'?58:32,
+   vignette:kind==='fisheye180'?62:44,
    bg:'black'
   });
   return;
@@ -1384,19 +1415,100 @@ window._totoneApplyFxPreview=(fxId,amtVal)=>{
  runFxPreview();
 };
 
+let fxLockedKind=null,fxHoverKind=null,fxHoverTimer=0;
 $('psfx-grid').onclick=e=>{
  const b=e.target.closest('[data-fx]');if(!b)return;
- const wasOn=b.classList.contains('on')&&(fxPrevSnap||fxCompositePreviewCv);
- if(wasOn){
+ const wasLocked=fxLockedKind===b.dataset.fx&&b.classList.contains('on')&&(fxPrevSnap||fxCompositePreviewCv);
+ if(wasLocked){
+  fxLockedKind=null;fxHoverKind=null;
   b.classList.remove('on');
   cancelFxPreview(false);
   return;
  }
- psFxKind=b.dataset.fx;
+ psFxKind=b.dataset.fx;fxLockedKind=psFxKind;fxHoverKind=null;
  $('psfx-grid').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
  $('psfx-angle-row').hidden=!FX_NEEDS_ANGLE.has(psFxKind);
  if($('psfx-live').checked&&base)runFxPreview();
 };
+$('psfx-grid').addEventListener('pointerover',e=>{
+ const b=e.target.closest('[data-fx]');if(!b||!base||!$('psfx-hover')?.checked||!$('psfx-live')?.checked)return;
+ const kind=b.dataset.fx;if(kind===fxHoverKind)return;
+ fxHoverKind=kind;
+ clearTimeout(fxHoverTimer);
+ fxHoverTimer=setTimeout(()=>{
+  if(fxHoverKind!==kind||!base)return;
+  psFxKind=kind;
+  runFxPreview();
+ },65);
+});
+$('psfx-grid').addEventListener('pointerleave',()=>{
+ clearTimeout(fxHoverTimer);
+ if(!fxHoverKind)return;
+ fxHoverKind=null;
+ if(fxLockedKind){
+  psFxKind=fxLockedKind;
+  if($('psfx-live')?.checked&&base)runFxPreview();
+ }else{
+  cancelFxPreview(true);
+ }
+});
+
+/* ---------- Live Visual Thumbnail Cards for ALL 52 Filters ---------- */
+let fxThumbQueue=[],fxThumbRaf=0,fxThumbSrc=null,fxThumbSig='';
+function upgradeFxCardsToVisual(){
+ const grid=$('psfx-grid');if(!grid)return;
+ grid.querySelectorAll('button[data-fx]').forEach(b=>{
+  if(b.querySelector('canvas.fx-thumb'))return;
+  const title=b.textContent.trim();
+  b.dataset.label=title;
+  b.innerHTML=`<canvas class="fx-thumb" width="144" height="90"></canvas><span class="fx-lbl">${title}</span>`;
+ });
+}
+function getFxThumbSig(){
+ if(!base||!W||!H)return '';
+ const d=base.data,n=d.length;
+ return `${W}x${H}:${layers.length}:${d[0]},${d[(n>>1)&~3]},${d[Math.max(0,n-4)]}`;
+}
+function hydrateFxThumbnails(force=false){
+ const grid=$('psfx-grid');if(!grid||!base)return;
+ upgradeFxCardsToVisual();
+ const sig=getFxThumbSig();
+ if(!force&&sig===fxThumbSig&&!fxThumbQueue.length)return;
+ fxThumbSig=sig;
+ if(fxThumbRaf){cancelAnimationFrame(fxThumbRaf);fxThumbRaf=0}
+ const prevCv=fxCompositePreviewCv;fxCompositePreviewCv=null;
+ const tw=144,th=90,srcCv=bc(tw,th),sg=srcCv.getContext('2d',{willReadFrequently:true});
+ render(false);
+ const sc=Math.max(tw/Math.max(1,W),th/Math.max(1,H)),dw=W*sc,dh=H*sc;
+ sg.drawImage(c,(tw-dw)/2,(th-dh)/2,dw,dh);
+ fxCompositePreviewCv=prevCv;
+ draw(true);
+ fxThumbSrc=sg.getImageData(0,0,tw,th);
+ const col=$('psfx-col')?.value||'#2b6cff';
+ const btns=[...grid.querySelectorAll('button[data-fx]')].filter(b=>!b.hidden);
+ const hiddenBtns=[...grid.querySelectorAll('button[data-fx]')].filter(b=>b.hidden);
+ fxThumbQueue=[...btns,...hiddenBtns];
+ const step=()=>{
+  if(!fxThumbQueue.length||!fxThumbSrc){fxThumbRaf=0;return}
+  const batch=fxThumbQueue.splice(0,3);
+  for(const b of batch){
+   const cv=b.querySelector('canvas.fx-thumb');if(!cv)continue;
+   const copy=new ImageData(new Uint8ClampedArray(fxThumbSrc.data),tw,th);
+   try{applyPsFilterToImageData(copy,b.dataset.fx,42,0,col)}catch{}
+   cv.getContext('2d').putImageData(copy,0,0);
+  }
+  fxThumbRaf=fxThumbQueue.length?requestAnimationFrame(step):0;
+ };
+ fxThumbRaf=requestAnimationFrame(step);
+}
+window._totoneRefreshFxThumbs=hydrateFxThumbnails;
+upgradeFxCardsToVisual();
+document.querySelectorAll('.tabs button[data-t="filters"], #cat-tabs button[data-cat="fx"]').forEach(b=>{
+ b.addEventListener('click',()=>setTimeout(()=>hydrateFxThumbnails(false),60));
+});
+setInterval(()=>{
+ if(document.querySelector('#p-filters.on')&&base&&getFxThumbSig()!==fxThumbSig)hydrateFxThumbnails(false);
+},900);
 let fxCat='all';
 function filterFxButtons(){
  const q=($('psfx-search')?.value||'').toLowerCase().trim();
@@ -1504,29 +1616,46 @@ $('ps-skew-apply').onclick=()=>{
 };
 $('ps-skew-reset').onclick=()=>{$('ps-skewx').value=0;$('ps-skewy').value=0;$('ps-persp').value=0;syncAutoOutputs()};
 
-/* ---------- Optical Fisheye Lens Studio (8mm Circular / 180° Skate / 15mm / Globe / Defish) ---------- */
-let feStyle='circular8',feSnap=null,feRaf=0;
+/* ---------- Cinema Optical Fisheye Lens Studio (8mm / VX1000 Skate / 15mm / Crystal Orb / Peephole / Defish) ---------- */
+let feStyle='circular8',feSnap=null,feRaf=0,feActive=false;
 function readFeOpts(){
  return {
   style:feStyle,
-  strength:+$('fe-str')?.value||78,
-  circleSize:+$('fe-rad')?.value||92,
-  ca:+$('fe-ca')?.value||35,
-  vignette:+$('fe-vig')?.value||48,
+  strength:+$('fe-str')?.value||82,
+  zoom:+$('fe-zoom')?.value||100,
+  circleSize:+$('fe-rad')?.value||96,
+  softness:+$('fe-soft')?.value||22,
+  cx:+$('fe-cx')?.value||50,
+  cy:+$('fe-cy')?.value||50,
+  ca:+$('fe-ca')?.value||40,
+  vignette:+$('fe-vig')?.value||52,
   bg:$('fe-bg')?.value||'black'
  };
 }
+function captureFeSource(){
+ const prevCv=fxCompositePreviewCv;fxCompositePreviewCv=null;
+ const comp=captureFullCompositeImageData();
+ fxCompositePreviewCv=prevCv;
+ return {w:W,h:H,src:new Uint8ClampedArray(comp.data)};
+}
 function previewOpticalFisheye(){
  if(!base||typeof window._totoneApplyOpticalFisheye!=='function')return;
- if(!feSnap||feSnap.w!==W||feSnap.h!==H){
-  const flatSrc=layers.length&&c&&c.width===W&&c.height===H?ctx.getImageData(0,0,W,H):new ImageData(new Uint8ClampedArray(base.data),W,H);
-  feSnap={w:W,h:H,src:new Uint8ClampedArray(flatSrc.data),origBase:new Uint8ClampedArray(base.data)};
- }
+ if(!feSnap||feSnap.w!==W||feSnap.h!==H)feSnap=captureFeSource();
  const opts=readFeOpts();
  const out=new Uint8ClampedArray(feSnap.src.length);
  window._totoneApplyOpticalFisheye(feSnap.src,out,W,H,opts);
- base.data.set(out);
- outIm=null;fcache=null;cdirty=true;draw();
+ const cv=bc(W,H);
+ cv.getContext('2d').putImageData(new ImageData(out,W,H),0,0);
+ fxCompositePreviewCv=cv;
+ feActive=true;
+ draw(true);
+}
+function cancelFePreview(silent=false){
+ if(!feActive&&!feSnap)return;
+ feActive=false;feSnap=null;
+ fxCompositePreviewCv=null;
+ draw(true);
+ if(!silent)showToast('Reset Optical Fisheye preview',1100);
 }
 function scheduleFePreview(){
  if(feRaf)return;
@@ -1536,40 +1665,43 @@ $('fe-presets')?.addEventListener('click',e=>{
  const b=e.target.closest('[data-fe]');if(!b)return;
  feStyle=b.dataset.fe;
  document.querySelectorAll('#fe-presets button').forEach(x=>x.classList.toggle('on',x===b));
- if(feStyle==='skate180'){if($('fe-str'))$('fe-str').value=95;if($('fe-rad'))$('fe-rad').value=88;if($('fe-ca'))$('fe-ca').value=55;if($('fe-vig'))$('fe-vig').value=60}
- else if(feStyle==='circular8'){if($('fe-str'))$('fe-str').value=78;if($('fe-rad'))$('fe-rad').value=92;if($('fe-ca'))$('fe-ca').value=35;if($('fe-vig'))$('fe-vig').value=48}
- else if(feStyle==='full15'){if($('fe-str'))$('fe-str').value=72;if($('fe-rad'))$('fe-rad').value=100;if($('fe-ca'))$('fe-ca').value=24;if($('fe-vig'))$('fe-vig').value=32}
- else if(feStyle==='globe'){if($('fe-str'))$('fe-str').value=88;if($('fe-rad'))$('fe-rad').value=90;if($('fe-ca'))$('fe-ca').value=28;if($('fe-vig'))$('fe-vig').value=40}
- else if(feStyle==='defish'){if($('fe-str'))$('fe-str').value=65;if($('fe-ca'))$('fe-ca').value=10;if($('fe-vig'))$('fe-vig').value=0}
+ const set=(id,v)=>{if($(id))$(id).value=String(v)};
+ if(feStyle==='skate180'){set('fe-str',98);set('fe-zoom',108);set('fe-rad',108);set('fe-soft',34);set('fe-ca',58);set('fe-vig',64)}
+ else if(feStyle==='circular8'){set('fe-str',82);set('fe-zoom',100);set('fe-rad',95);set('fe-soft',16);set('fe-ca',36);set('fe-vig',46)}
+ else if(feStyle==='full15'){set('fe-str',76);set('fe-zoom',102);set('fe-rad',100);set('fe-soft',10);set('fe-ca',28);set('fe-vig',34)}
+ else if(feStyle==='globe'){set('fe-str',92);set('fe-zoom',96);set('fe-rad',92);set('fe-soft',12);set('fe-ca',32);set('fe-vig',44)}
+ else if(feStyle==='peephole'){set('fe-str',108);set('fe-zoom',92);set('fe-rad',86);set('fe-soft',45);set('fe-ca',48);set('fe-vig',76)}
+ else if(feStyle==='defish'){set('fe-str',68);set('fe-zoom',104);set('fe-soft',0);set('fe-ca',8);set('fe-vig',0)}
  syncAutoOutputs();
+ window._totoneSyncSliderFills?.();
  scheduleFePreview();
 });
-['fe-str','fe-rad','fe-ca','fe-vig','fe-bg'].forEach(id=>{
+['fe-str','fe-zoom','fe-rad','fe-soft','fe-cx','fe-cy','fe-ca','fe-vig','fe-bg'].forEach(id=>{
  $(id)?.addEventListener('input',scheduleFePreview);
  $(id)?.addEventListener('change',scheduleFePreview);
 });
 $('fe-apply')?.addEventListener('click',()=>{
- if(!base)return;
- if(!feSnap)previewOpticalFisheye();
+ if(!base){showToast('Open an image first',1400);return}
+ if(!feSnap)feSnap=captureFeSource();
+ const opts=readFeOpts();
+ const out=new Uint8ClampedArray(feSnap.src.length);
+ window._totoneApplyOpticalFisheye(feSnap.src,out,W,H,opts);
  const mode=$('psfx-target')?.value||'all-layer';
- if(mode==='all-layer'&&feSnap){
-  pushU(mkSnap('all'));
-  const cv=bc(W,H),d=new ImageData(new Uint8ClampedArray(base.data),W,H);
+ fxCompositePreviewCv=null;feActive=false;feSnap=null;
+ if(mode==='all-layer'){
+  pushU(mkSnap('p'));
+  const cv=bc(W,H),d=new ImageData(out,W,H);
   cv.getContext('2d').putImageData(d,0,0);
-  base.data.set(feSnap.origBase);
-  const l={name:'Optical Fisheye ('+feStyle+')',cv,d,o:null,lk:false,sh:null,ol:null,x:W/2,y:H/2,s:1,r:0,op:1,bm:'source-over',fl:false,vis:true,cl:0,ct:0,cr:0,cb:0};
-  layers.push(l);active=l;feSnap=null;refreshLayers();draw();
+  const l={name:'Fisheye ('+feStyle+')',cv,d,o:null,lk:false,sh:null,ol:null,x:W/2,y:H/2,s:1,r:0,op:1,bm:'source-over',fl:false,vis:true,cl:0,ct:0,cr:0,cb:0};
+  layers.push(l);active=l;refreshLayers();draw();
  }else{
   pushU(mkSnap('base'));
-  feSnap=null;extract();draw();
+  base.data.set(out);extract();draw();
  }
- showToast('Applied Optical Fisheye lens!',1500);
+ showToast('Applied Optical Fisheye lens',1400);
 });
-$('fe-reset')?.addEventListener('click',()=>{
- if(feSnap&&base&&feSnap.w===W&&feSnap.h===H){base.data.set(feSnap.origBase);outIm=null;fcache=null;cdirty=true;draw()}
- feSnap=null;
- showToast('Reset Optical Fisheye preview',1200);
-});
+$('fe-reset')?.addEventListener('click',()=>cancelFePreview(false));
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t!=='filters')cancelFePreview(true)}));
 
 syncDrawToolUI();
 enhanceSliders($('p-draw'));

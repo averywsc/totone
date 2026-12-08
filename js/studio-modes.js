@@ -255,13 +255,9 @@ function renderHeaderModeMenu(){
 function renderHomepageModes(){
  const grid=$('home-studio-modes');if(!grid)return;
  grid.innerHTML=STUDIO_MODES.map(m=>`
-  <button type="button" class="hsm-card${m.id===currentMode?' on':''}" data-smode="${m.id}" aria-pressed="${m.id===currentMode}">
-   <span class="hsm-head">
-    <span class="hsm-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${m.ico}</svg></span>
-    <strong>${esc(m.name)}</strong>
-   </span>
-   <span class="hsm-desc">${esc(m.desc)}</span>
-   <span class="hsm-tools">${esc(m.tools)}</span>
+  <button type="button" class="hsm-pill${m.id===currentMode?' on':''}" data-smode="${m.id}" aria-pressed="${m.id===currentMode}" title="${esc(m.desc)} (${esc(m.tools)})">
+   <svg viewBox="0 0 24 24" aria-hidden="true">${m.ico}</svg>
+   <span>${esc(m.short)}</span>
   </button>
  `).join('');
  grid.querySelectorAll('[data-smode]').forEach(btn=>{
