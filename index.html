@@ -24,7 +24,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050c1f'/%3E%3Cpath d='M14 16h36v10H37v26H27V26H14z' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Lobster&family=Pacifico&family=Permanent+Marker&family=Bangers&family=Abril+Fatface&family=Righteous&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono&family=Monoton&family=Rubik+Mono+One&family=DM+Serif+Display&family=Cormorant+Garamond&family=Poppins&family=Archivo+Black&family=Shrikhand&family=Satisfy&family=Staatliches&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="css/studio.css?v=4">
 <link rel="stylesheet" href="css/studio-pro-ui.css?v=53">
 <link rel="stylesheet" href="css/studio-atelier.css?v=1">
-<link rel="stylesheet" href="css/studio-v2.css?v=1">
+<link rel="stylesheet" href="css/studio-v2.css?v=3">
 </head>
 <body class="ui-v2 is-home">
 <header>
@@ -2418,7 +2418,16 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v15.0.0
+<pre id="patch-notes-text" class="patch-notes-pre">v15.1.0
+- Zero-Divider Tonal Darkroom &amp; Elevated Typography (Plus Jakarta Sans + Inter)
+  - Eliminated all harsh divider lines and hairline box borders across the Homepage, Floating Top Bar, Left Workspace Rail, Right Inspector, Pop-Out Panels, and Modals in favor of pure tonal elevation and whitespace
+  - Paired Plus Jakarta Sans headings with crisp un-squished Inter UI typography (fixing legacy condensed font-stretch) for razor-sharp legibility
+  - Fixed live stage canvas visibility when entering the editor from New Canvas, Canvas Sizes, or Continue Editing
+  - Fixed ASCII Studio &amp; Mosaic Studio live overlays to sit cleanly inside the floating stage bounds with zero header or drawer occlusion
+  - Upgraded Universal Undo/Redo to capture mouse drags, label clicks, keyboard arrow nudges, and programmatic slider edits across all panels
+  - Refined Homepage sidebar alignment, single-row Canvas Sizes, spaced Quick Tools footer, circular FX accent swatch, 2-column AI starter prompt chips, and synced Left Rail active state
+
+v15.0.0
 - Complete Ground-Up UI &amp; UX Rewrite: "Totone 2.0" (Floating-Island Studio Architecture)
   - Full-Screen 2-Column Editorial Homepage: hides empty editor chrome on start, places a clean left action &amp; Workspace Mode sidebar next to a spacious gallery with Continue Editing right at the top
   - Full-Bleed Edge-to-Edge Canvas with Floating Frosted Islands: sleek floating top bar with unified File menu, grouped Undo/Redo/Reset pill, Spotlight search, and pure white Export CTA
@@ -3645,8 +3654,8 @@ v1.0.0
 <script defer src="js/studio-ascii.js?v=120"></script>
 <script defer src="js/studio-modes.js?v=130"></script>
 <script defer src="js/studio-hf-gen.js?v=130"></script>
-<script defer src="js/studio-atelier.js?v=140"></script>
-<script defer src="js/studio-v2.js?v=150"></script>
+<script defer src="js/studio-atelier.js?v=151"></script>
+<script defer src="js/studio-v2.js?v=151"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

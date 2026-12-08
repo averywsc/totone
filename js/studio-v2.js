@@ -115,9 +115,10 @@ function applyV2HomeLayout(enable){
 function syncHomeState(){
  const emp=$('empty'),cv=$('c'),asc=$('asc-stage-overlay'),mos=$('mos-stage-overlay');
  const stageOverlayOpen=(asc&&!asc.hidden)||(mos&&!mos.hidden);
- const empVis=emp&&getComputedStyle(emp).display!=='none'&&!emp.hidden;
- const cvVis=cv&&getComputedStyle(cv).display!=='none';
- const onHome=isV2()&&empVis&&!cvVis&&!stageOverlayOpen;
+ const empInlineHidden=emp&&(emp.hidden||emp.style.display==='none');
+ const cvHasImage=!!(cv&&cv.style.display!=='none'&&cv.width>0&&cv.height>0);
+ const hasDoc=(typeof base!=='undefined'&&!!base)||cvHasImage;
+ const onHome=isV2()&&!!emp&&!empInlineHidden&&!hasDoc&&!stageOverlayOpen;
  document.body.classList.toggle('is-home',onHome);
 }
 
@@ -237,15 +238,21 @@ function setupWorkspaceRail(){
 function syncRailFromCatTabs(){
  const rail=$('v2-rail');if(!rail)return;
  const closed=document.body.classList.contains('v2-panel-closed');
- let activeCat='color';
+ let activeCat='';
+ const activeTabBtn=document.querySelector('.tabs button.on');
+ if(activeTabBtn?.dataset?.cat)activeCat=activeTabBtn.dataset.cat;
+ if(!activeCat){
+  document.querySelectorAll('#cat-tabs button[data-cat]').forEach(cb=>{
+   if(cb.classList.contains('on'))activeCat=cb.dataset.cat;
+  });
+ }
+ if(!activeCat)activeCat='color';
  document.querySelectorAll('#cat-tabs button[data-cat]').forEach(cb=>{
   const rb=rail.querySelector(`[data-v2cat="${cb.dataset.cat}"]`);
   if(!rb)return;
   const isHid=cb.classList.contains('mode-hide');
   rb.classList.toggle('mode-hide',isHid);
-  const on=cb.classList.contains('on');
-  if(on)activeCat=cb.dataset.cat;
-  rb.classList.toggle('on',on&&!closed);
+  rb.classList.toggle('on',cb.dataset.cat===activeCat&&!closed);
  });
  const title=$('v2-aside-title');
  const meta=RAIL_ITEMS.find(x=>x.cat===activeCat);
@@ -283,17 +290,30 @@ function initV2(){
  const stageObs=new MutationObserver(()=>syncHomeState());
  ['empty','c','asc-stage-overlay','mos-stage-overlay'].forEach(id=>{
   const el=$(id);
-  if(el)stageObs.observe(el,{attributes:true,attributeFilter:['style','hidden','class']});
+  if(el)stageObs.observe(el,{attributes:true,attributeFilter:['style','hidden','class','width','height']});
  });
 
  const catEl=$('cat-tabs');
  if(catEl){
   new MutationObserver(()=>syncRailFromCatTabs()).observe(catEl,{subtree:true,attributes:true,attributeFilter:['class']});
  }
+ const tabsEl=document.querySelector('aside .tabs');
+ if(tabsEl){
+  new MutationObserver(()=>syncRailFromCatTabs()).observe(tabsEl,{subtree:true,attributes:true,attributeFilter:['class']});
+ }
  const md=$('multi-dock');
  if(md){
   new MutationObserver(()=>syncSplitDockState()).observe(md,{childList:true});
  }
+ // Keep New Design 2nd colour picker synced with Background type (only shown for Gradient)
+ const ncBg=$('nc-bg'),ncC1=$('nc-c1'),ncC2=$('nc-c2');
+ const syncNcColors=()=>{
+  if(!ncBg)return;
+  const v=ncBg.value;
+  if(ncC1)ncC1.style.display=v==='transparent'?'none':'';
+  if(ncC2)ncC2.style.display=v==='gradient'?'':'none';
+ };
+ if(ncBg){ncBg.addEventListener('change',syncNcColors);syncNcColors()}
  document.querySelectorAll('.tabs button').forEach(b=>{
   b.addEventListener('click',()=>{
    document.body.classList.remove('v2-panel-closed');

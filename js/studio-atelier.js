@@ -11,8 +11,8 @@ const notify=(m,ms=1400)=>{if(typeof showToast==='function')showToast(m,ms)};
 /* =====================================================================
    1. UNIVERSAL FULL-UI LOOK SNAPSHOT (ALL SLIDERS, CHECKBOXES, SELECTS, PRESETS)
    ===================================================================== */
-const TRACKED_PANELS=['p-tone','p-grade','p-adjust','p-film','p-pixel','p-borders','p-glints','p-filters'];
-const SKIP_IDS=new Set(['q','pxq','psfx-search','layer-search','fq','ov-search','psfx-live','psfx-hover','psfx-target']);
+const TRACKED_PANELS=['p-tone','p-grade','p-adjust','p-film','p-pixel','p-borders','p-glints','p-filters','p-colour','p-lab'];
+const SKIP_IDS=new Set(['q','pxq','psfx-search','layer-search','fq','ov-search','psfx-live','psfx-hover','psfx-target','lr-pb-search']);
 
 let isRestoringUndo=false;
 
@@ -94,6 +94,7 @@ function applyUiControls(snap){
   if(typeof draw==='function')draw(true);
  }finally{
   isRestoringUndo=false;
+  lastStableUiSnap=null;
  }
 }
 
@@ -165,9 +166,10 @@ function cloneCanvas(src){
 }
 
 /* =====================================================================
-   2. AUTO-CAPTURE EVERY UI EDIT INTO UNDO STACK (SLIDERS, SELECTS, PRESETS)
+   2. AUTO-CAPTURE EVERY UI EDIT INTO UNDO STACK (MOUSE, KEYBOARD, CLICK)
    ===================================================================== */
-let pendingSliderBefore=null,pendingSliderEl=null,pendingSliderLen=0;
+let pendingSliderBefore=null,pendingSliderEl=null,pendingSliderLen=0,sliderIdleTimer=0;
+let lastStableUiSnap=null;
 
 function isInsideTrackedPanel(el){
  if(!el||!el.closest)return false;
@@ -186,31 +188,91 @@ function snapshotDiffers(a,b){
  for(const k of ka){
   if(a.vals[k]?.v!==b.vals?.[k]?.v)return true;
  }
+ if(a.filmSnap&&b.filmSnap){
+  try{if(JSON.stringify(a.filmSnap)!==JSON.stringify(b.filmSnap))return true}catch{}
+ }
  return false;
 }
 
-// Capture before-state when starting to drag ANY range slider in tracked panels
-document.addEventListener('pointerdown',e=>{
+function findRangeFromTarget(t){
+ if(!t)return null;
+ if(t.matches?.('input[type="range"]'))return t;
+ const lbl=t.closest?.('label');
+ return lbl?lbl.querySelector('input[type="range"]'):null;
+}
+
+function beginSliderGesture(inp){
  if(isRestoringUndo||typeof base==='undefined'||!base)return;
- const inp=e.target?.closest?.('input[type="range"]');
  if(!inp||SKIP_IDS.has(inp.id)||!isInsideTrackedPanel(inp))return;
- pendingSliderBefore=captureUiControls();
+ if(pendingSliderEl===inp&&pendingSliderBefore)return;
+ pendingSliderBefore=lastStableUiSnap||captureUiControls();
  pendingSliderEl=inp;
  pendingSliderLen=typeof undoStack!=='undefined'?undoStack.length:0;
-},true);
+}
 
 function commitPendingSlider(){
+ clearTimeout(sliderIdleTimer);
  if(!pendingSliderBefore||!pendingSliderEl)return;
  const before=pendingSliderBefore,lenBefore=pendingSliderLen;
  pendingSliderBefore=null;pendingSliderEl=null;
  if(isRestoringUndo||typeof pushU!=='function'||typeof undoStack==='undefined')return;
+ const nowSnap=captureUiControls();
  // Only push if the control itself didn't already push an undo entry AND state actually changed
- if(undoStack.length===lenBefore&&snapshotDiffers(before,captureUiControls())){
+ if(undoStack.length===lenBefore&&snapshotDiffers(before,nowSnap)){
   pushU(makeFullLookUndo(before));
  }
+ lastStableUiSnap=nowSnap;
 }
+
+// Capture before-state on pointerdown (track OR label), focusin, or keydown
+document.addEventListener('pointerdown',e=>{
+ const inp=findRangeFromTarget(e.target);
+ if(inp){
+  if(isRestoringUndo||typeof base==='undefined'||!base)return;
+  if(!SKIP_IDS.has(inp.id)&&isInsideTrackedPanel(inp)){
+   lastStableUiSnap=captureUiControls();
+   beginSliderGesture(inp);
+  }
+ }
+},true);
+document.addEventListener('focusin',e=>{
+ if(isRestoringUndo||typeof base==='undefined'||!base)return;
+ const el=e.target;
+ if(el?.matches?.('input[type="range"]')&&!SKIP_IDS.has(el.id)&&isInsideTrackedPanel(el)){
+  lastStableUiSnap=captureUiControls();
+ }
+},true);
+document.addEventListener('keydown',e=>{
+ if(isRestoringUndo||typeof base==='undefined'||!base)return;
+ const el=e.target;
+ if(el?.matches?.('input[type="range"]')&&/^(Arrow|Page|Home|End)/.test(e.key)){
+  if(!pendingSliderBefore)lastStableUiSnap=captureUiControls();
+  beginSliderGesture(el);
+ }
+},true);
+// Fallback for keyboard / programmatic input events without pointerdown
+document.addEventListener('input',e=>{
+ if(isRestoringUndo||typeof base==='undefined'||!base)return;
+ const el=e.target;
+ if(!el?.matches?.('input[type="range"]')||SKIP_IDS.has(el.id)||!isInsideTrackedPanel(el))return;
+ if(!pendingSliderBefore)beginSliderGesture(el);
+ clearTimeout(sliderIdleTimer);
+ sliderIdleTimer=setTimeout(commitPendingSlider,450);
+},true);
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el?.matches?.('input[type="range"]')&&pendingSliderEl===el){
+  setTimeout(commitPendingSlider,15);
+ }
+},false);
 window.addEventListener('pointerup',()=>setTimeout(commitPendingSlider,20),true);
-window.addEventListener('pointercancel',()=>{pendingSliderBefore=null;pendingSliderEl=null},true);
+window.addEventListener('keyup',e=>{
+ if(pendingSliderEl&&/^(Arrow|Page|Home|End)/.test(e.key)){
+  clearTimeout(sliderIdleTimer);
+  sliderIdleTimer=setTimeout(commitPendingSlider,220);
+ }
+},true);
+window.addEventListener('pointercancel',()=>{clearTimeout(sliderIdleTimer);pendingSliderBefore=null;pendingSliderEl=null},true);
 
 // Capture before-state for checkboxes, selects, color pickers & preset/action clicks inside tracked panels
 let pendingClickBefore=null,pendingClickLen=0;
