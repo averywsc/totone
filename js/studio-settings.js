@@ -12,8 +12,8 @@ const THEMES=[
  {id:'paper',name:'Paper Light',bg:'#e8edf5',panel:'#ffffff',ink:'#0f172a',acc:'#2563eb',scheme:'light'}
 ];
 const DEFAULTS={
- uiMode:'atelier',atelierV14:true,theme:'navy',acc:'#ffffff',bg:'#050c1f',panel:'#091534',ink:'#f4f7ff',
- radius:'4px',density:'normal',font:'Inter',side:'right',panelw:372,
+ uiMode:'v2',v2Migrated:true,theme:'navy',acc:'#ffffff',bg:'#050c1f',panel:'#091534',ink:'#f4f7ff',
+ radius:'4px',density:'normal',font:'Inter',side:'right',panelw:352,
  motion:false,glass:true,pixelated:'smooth',stagebg:'theme',stagebgCustom:'#111827',
  checker:'dark',safezone:'off',dock:true,statusbar:true,floatbar:true,
  hist:false,border:true,donate:true,wheel:'zoom',paste:'layer',prefix:'totone-',toast:2600
@@ -33,9 +33,9 @@ try{
  if(raw){
   const parsed=JSON.parse(raw);
   prefs={...DEFAULTS,...parsed};
-  // One-time upgrade for existing users so the new Totone Atelier theme launches cleanly
-  if(!parsed.atelierV14&&(!parsed.uiMode||parsed.uiMode==='pro')){
-   prefs.uiMode='atelier';prefs.atelierV14=true;
+  // One-time upgrade so returning users immediately launch into the brand-new Totone 2.0 redesign
+  if(!parsed.v2Migrated&&parsed.uiMode!=='classic'){
+   prefs.uiMode='v2';prefs.v2Migrated=true;
    try{localStorage.setItem(STORE_KEY,JSON.stringify(prefs))}catch{}
   }
  }
@@ -76,12 +76,13 @@ function applyPrefs(){
  document.documentElement.style.colorScheme=isLight?'light':'dark';
 
  const b=document.body.classList;
- const mode=prefs.uiMode||'atelier';
- const isAtelier=mode==='atelier';
- const isPro=mode==='pro'||isAtelier;
+ const mode=prefs.uiMode||'v2';
+ const isV2=mode==='v2';
+ const isPro=mode==='pro';
+ b.toggle('ui-v2',isV2);
  b.toggle('ui-pro',isPro);
- b.toggle('ui-atelier',isAtelier);
- b.toggle('ui-pro-palette',mode==='pro'&&prefs.theme==='navy');
+ b.toggle('ui-atelier',false);
+ b.toggle('ui-pro-palette',isPro&&prefs.theme==='navy');
  b.toggle('density-compact',prefs.density==='compact');
  b.toggle('density-cozy',prefs.density==='cozy');
  b.toggle('sidebar-left',prefs.side==='left');
@@ -137,27 +138,27 @@ function syncSettingsUI(){
   el.classList.toggle('on',el.dataset.tid===prefs.theme);
  });
  document.querySelectorAll('#set-ui-mode [data-uim]').forEach(el=>{
-  el.classList.toggle('on',el.dataset.uim===(prefs.uiMode||'atelier'));
+  el.classList.toggle('on',el.dataset.uim===(prefs.uiMode||'v2'));
  });
  const qBtn=$('ui-mode-quick-toggle');
  if(qBtn){
-  const m=prefs.uiMode||'atelier';
-  qBtn.textContent=m==='atelier'?'Switch UI: Studio Pro':m==='pro'?'Switch UI: Classic OG':'Switch UI: Atelier (New)';
+  const m=prefs.uiMode||'v2';
+  qBtn.textContent=m==='v2'?'Switch UI: Studio Pro':m==='pro'?'Switch UI: Classic OG':'Switch UI: Totone 2.0';
  }
 }
 
 $('set-ui-mode')?.addEventListener('click',e=>{
  const b=e.target.closest('[data-uim]');if(!b)return;
- prefs.uiMode=b.dataset.uim;prefs.atelierV14=true;savePrefs();applyPrefs();
- const names={atelier:'Totone Atelier (New)',pro:'Studio Pro',classic:'Classic OG Totone'};
+ prefs.uiMode=b.dataset.uim;prefs.v2Migrated=true;savePrefs();applyPrefs();
+ const names={v2:'Totone 2.0 (Floating Studio)',pro:'Studio Pro',classic:'Classic OG Totone'};
  showToast('Switched to '+(names[prefs.uiMode]||prefs.uiMode),1400);
 });
 $('ui-mode-quick-toggle')?.addEventListener('click',()=>{
- const m=prefs.uiMode||'atelier';
- prefs.uiMode=m==='atelier'?'pro':m==='pro'?'classic':'atelier';
- prefs.atelierV14=true;
+ const m=prefs.uiMode||'v2';
+ prefs.uiMode=m==='v2'?'pro':m==='pro'?'classic':'v2';
+ prefs.v2Migrated=true;
  savePrefs();applyPrefs();
- const names={atelier:'Totone Atelier (New)',pro:'Studio Pro',classic:'Classic OG Totone'};
+ const names={v2:'Totone 2.0 (Floating Studio)',pro:'Studio Pro',classic:'Classic OG Totone'};
  showToast('Switched to '+(names[prefs.uiMode]||prefs.uiMode),1400);
 });
 

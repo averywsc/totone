@@ -4,19 +4,19 @@
    Removing body.ui-pro restores 100% original "Classic Totone" mode instantly. */
 
 /* === Classic Mode Compatibility (preserve original Classic DOM layout 100%) === */
-body:not(.ui-pro) .hdr-brand,
-body:not(.ui-pro) .hdr-files,
-body:not(.ui-pro) .hdr-hist,
-body:not(.ui-pro) .hdr-view,
-body:not(.ui-pro) .hdr-right{display:contents}
-body:not(.ui-pro) .pro-ico,
-body:not(.ui-pro) .pro-sp,
-body:not(.ui-pro) .cmd-lbl,
-body:not(.ui-pro) .empty-emblem,
-body:not(.ui-pro) .empty-sub,
-body:not(.ui-pro) .empty-presets,
-body:not(.ui-pro) #stage-hud{display:none!important}
-body:not(.ui-pro) .empty-seo-links a+a::before{content:" · ";color:var(--mute);pointer-events:none}
+body:not(.ui-pro):not(.ui-v2) .hdr-brand,
+body:not(.ui-pro):not(.ui-v2) .hdr-files,
+body:not(.ui-pro):not(.ui-v2) .hdr-hist,
+body:not(.ui-pro):not(.ui-v2) .hdr-view,
+body:not(.ui-pro):not(.ui-v2) .hdr-right{display:contents}
+body:not(.ui-pro):not(.ui-v2) .pro-ico,
+body:not(.ui-pro):not(.ui-v2) .pro-sp,
+body:not(.ui-pro):not(.ui-v2) .cmd-lbl,
+body:not(.ui-pro):not(.ui-v2) .empty-emblem,
+body:not(.ui-pro):not(.ui-v2) .empty-sub,
+body:not(.ui-pro):not(.ui-v2) .empty-presets,
+body:not(.ui-pro):not(.ui-v2) #stage-hud{display:none!important}
+body:not(.ui-pro):not(.ui-v2) .empty-seo-links a+a::before{content:" · ";color:var(--mute);pointer-events:none}
 
 /* === Studio Pro Matte Neutral Design Tokens (Zero Glows) === */
 body.ui-pro{

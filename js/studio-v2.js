@@ -1,0 +1,307 @@
+/* Totone 2.0 (v15.0.0) — Ground-Up Floating-Island UX Orchestrator
+   - Full-Screen 2-Column Editorial Homepage (Continue Editing on top, Left Mode & Action Sidebar)
+   - Clean "File" Header Popover (Open, New, Sessions, Project, AI Generator, Working Size)
+   - Unified Floating Left Workspace Rail (Icon + Label, Click-Again to Collapse Inspector, Mode-Synced)
+   - Floating Right Inspector Title Header + Auto Split-Dock Stage Padding */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+
+const RAIL_ITEMS=[
+ {cat:'color',label:'Color',title:'Color',ico:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".5"/>'},
+ {cat:'edit',label:'Edit',title:'Edit',ico:'<path d="M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2"/>'},
+ {cat:'layers',label:'Layers',title:'Layers',ico:'<polygon points="12 3 21 8.5 12 14 3 8.5 12 3"/><polyline points="3 13.5 12 19 21 13.5"/>'},
+ {cat:'ai',label:'AI',title:'AI Studio',ico:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'},
+ {cat:'design',label:'Design',title:'Design',ico:'<rect x="3" y="3" width="7.5" height="10" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="6.5" rx="1.5"/><rect x="13.5" y="12.5" width="7.5" height="8.5" rx="1.5"/><rect x="3" y="16" width="7.5" height="5" rx="1.5"/>'},
+ {cat:'fx',label:'FX',title:'FX & Filters',ico:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/>'},
+ {cat:'video',label:'Video',title:'Video Frames',ico:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/>'}
+];
+
+let homeWrapped=false;
+let homeOrigChildren=[];
+
+function isV2(){return document.body.classList.contains('ui-v2')}
+
+/* ---------- 1. Full-Screen 2-Column Home Layout ---------- */
+function applyV2HomeLayout(enable){
+ const emp=$('empty');if(!emp)return;
+ if(enable&&!homeWrapped){
+  homeOrigChildren=[...emp.children];
+  const topbar=emp.querySelector('.home-topbar');
+  const brandCopy=emp.querySelector('.home-brand-copy');
+  const searchWrap=emp.querySelector('.home-search-wrap');
+  const btnOpen=$('empty-open');
+  const btnNew=$('empty-new');
+  const btnAi=$('home-act-aigen');
+  const recover=$('recover-empty');
+  const recentSec=$('home-recent-sec');
+  const modesSec=emp.querySelector('.home-modes-sec');
+  const quickSec=emp.querySelector('.home-quick-sec');
+  const customDim=$('empty-custom-dim');
+  const sizesSec=$('home-sizes-sec');
+  const footRow=emp.querySelector('.home-foot-row');
+
+  const side=document.createElement('div');
+  side.className='v2-home-side';
+  const brand=document.createElement('div');
+  brand.className='v2-home-brand';
+  if(brandCopy){
+   while(brandCopy.firstChild)brand.appendChild(brandCopy.firstChild);
+  }
+  const primary=document.createElement('div');
+  primary.className='v2-home-primary-stack';
+  if(btnOpen)primary.appendChild(btnOpen);
+  if(btnNew)primary.appendChild(btnNew);
+  if(btnAi)primary.appendChild(btnAi);
+  // Add a clean direct ASCII Studio shortcut right in the Home sidebar!
+  const btnAscii=document.createElement('button');
+  btnAscii.type='button';
+  btnAscii.id='v2-home-ascii-btn';
+  btnAscii.textContent='ASCII Studio';
+  btnAscii.addEventListener('click',()=>{
+   window._totoneSetStudioMode?.('ascii');
+  });
+  primary.appendChild(btnAscii);
+
+  side.appendChild(brand);
+  side.appendChild(primary);
+  if(modesSec)side.appendChild(modesSec);
+
+  const mainCol=document.createElement('div');
+  mainCol.className='v2-home-main';
+  const sbar=document.createElement('div');
+  sbar.className='v2-home-searchbar';
+  if(searchWrap)sbar.appendChild(searchWrap);
+  const modeTabs=$('home-mode-tabs');
+  if(modeTabs)sbar.appendChild(modeTabs);
+  mainCol.appendChild(sbar);
+  if(recover)mainCol.appendChild(recover);
+  if(recentSec)mainCol.appendChild(recentSec);
+  if(quickSec)mainCol.appendChild(quickSec);
+  if(customDim)mainCol.appendChild(customDim);
+  if(sizesSec)mainCol.appendChild(sizesSec);
+  if(footRow)mainCol.appendChild(footRow);
+
+  if(topbar)topbar.hidden=true;
+  emp.appendChild(side);
+  emp.appendChild(mainCol);
+  homeWrapped=true;
+ }else if(!enable&&homeWrapped){
+  const topbar=emp.querySelector('.home-topbar');
+  const brandCopy=topbar?.querySelector('.home-brand-copy');
+  const topRight=topbar?.querySelector('.home-top-right');
+  const side=emp.querySelector('.v2-home-side');
+  const mainCol=emp.querySelector('.v2-home-main');
+  const brand=side?.querySelector('.v2-home-brand');
+  if(brand&&brandCopy){while(brand.firstChild)brandCopy.appendChild(brand.firstChild)}
+  const searchWrap=mainCol?.querySelector('.home-search-wrap');
+  if(topRight){
+   if(searchWrap)topRight.appendChild(searchWrap);
+   if($('empty-open'))topRight.appendChild($('empty-open'));
+   if($('empty-new'))topRight.appendChild($('empty-new'));
+   if($('home-act-aigen'))topRight.appendChild($('home-act-aigen'));
+  }
+  const recentHead=$('home-recent-sec')?.querySelector('.home-shelf-acts');
+  if(recentHead&&$('home-mode-tabs'))recentHead.prepend($('home-mode-tabs'));
+  if(topbar)topbar.hidden=false;
+  const order=[topbar,$('recover-empty'),$('home-recent-sec'),side?.querySelector('.home-modes-sec'),mainCol?.querySelector('.home-quick-sec'),$('empty-custom-dim'),$('home-sizes-sec'),mainCol?.querySelector('.home-foot-row')];
+  order.forEach(n=>{if(n)emp.appendChild(n)});
+  side?.remove();
+  mainCol?.remove();
+  homeWrapped=false;
+ }
+}
+
+function syncHomeState(){
+ const emp=$('empty'),cv=$('c'),asc=$('asc-stage-overlay'),mos=$('mos-stage-overlay');
+ const stageOverlayOpen=(asc&&!asc.hidden)||(mos&&!mos.hidden);
+ const empVis=emp&&getComputedStyle(emp).display!=='none'&&!emp.hidden;
+ const cvVis=cv&&getComputedStyle(cv).display!=='none';
+ const onHome=isV2()&&empVis&&!cvVis&&!stageOverlayOpen;
+ document.body.classList.toggle('is-home',onHome);
+}
+
+/* ---------- 2. Clean Header "File" Dropdown ---------- */
+function setupFileMenu(){
+ const brand=document.querySelector('.hdr-brand');
+ if(!brand||$('v2-file-btn'))return;
+ const wrap=document.createElement('div');
+ wrap.className='v2-file-wrap';
+ wrap.innerHTML=`
+  <button type="button" id="v2-file-btn" title="Open, New, Sessions, Project &amp; Working Size">File <svg class="hdr-mode-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div id="v2-file-menu" hidden>
+   <button type="button" data-v2f="open"><span>Open photo…</span><kbd>O</kbd></button>
+   <button type="button" data-v2f="new"><span>New blank canvas</span></button>
+   <button type="button" data-v2f="sessions"><span>Previous sessions</span></button>
+   <button type="button" data-v2f="project"><span>Save / open .totone</span></button>
+   <div class="v2-fm-sep"></div>
+   <button type="button" data-v2f="aigen"><span>Local AI Image Generator</span></button>
+   <button type="button" data-v2f="ascii"><span>ASCII Studio</span></button>
+   <div class="v2-fm-sep"></div>
+   <div class="v2-fm-row">
+    <span>Working size</span>
+    <select id="v2-mx-mirror" aria-label="Working size">
+     <option value="1000">1000 px</option>
+     <option value="1400" selected>1400 px</option>
+     <option value="2000">2000 px</option>
+     <option value="4096">4096 px</option>
+     <option value="8192">Original (8K)</option>
+    </select>
+   </div>
+  </div>
+ `;
+ brand.appendChild(wrap);
+ const btn=$('v2-file-btn'),menu=$('v2-file-menu'),mxMirror=$('v2-mx-mirror');
+ if(mxMirror&&$('mx')){
+  mxMirror.value=$('mx').value;
+  mxMirror.addEventListener('change',()=>{
+   $('mx').value=mxMirror.value;
+   $('mx').dispatchEvent(new Event('change',{bubbles:true}));
+  });
+ }
+ btn.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(mxMirror&&$('mx'))mxMirror.value=$('mx').value;
+  menu.hidden=!menu.hidden;
+ });
+ menu.addEventListener('click',e=>{
+  const b=e.target.closest('[data-v2f]');if(!b)return;
+  menu.hidden=true;
+  const k=b.dataset.v2f;
+  if(k==='open')$('open')?.click();
+  else if(k==='new')$('new-canvas-open')?.click();
+  else if(k==='sessions')$('sessions-open')?.click();
+  else if(k==='project')$('project-menu')?.click();
+  else if(k==='aigen')window.openTotoneLocalGen?.();
+  else if(k==='ascii')window._totoneOpenAsciiStudio?.(true);
+ });
+ document.addEventListener('click',e=>{
+  if(!menu.hidden&&!e.target.closest('.v2-file-wrap'))menu.hidden=true;
+ });
+ window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!menu.hidden)menu.hidden=true;
+ });
+}
+
+/* ---------- 3. Unified Floating Left Workspace Rail (#v2-rail) & Inspector Header ---------- */
+function setupWorkspaceRail(){
+ if($('v2-rail'))return;
+ const rail=document.createElement('nav');
+ rail.id='v2-rail';
+ rail.setAttribute('aria-label','Workspaces');
+ rail.innerHTML=RAIL_ITEMS.map(it=>`
+  <button type="button" data-v2cat="${it.cat}" title="${it.title}">
+   <svg viewBox="0 0 24 24" aria-hidden="true">${it.ico}</svg>
+   <span>${it.label}</span>
+  </button>
+ `).join('');
+ document.body.appendChild(rail);
+
+ // Add clean Inspector Title Header at top of <aside>
+ const asideEl=document.querySelector('aside');
+ if(asideEl&&!$('v2-aside-head')){
+  const head=document.createElement('div');
+  head.id='v2-aside-head';
+  head.innerHTML=`<h2 id="v2-aside-title">Color</h2><div class="v2-aside-head-r"><button type="button" id="v2-aside-close" title="Collapse panel">✕</button></div>`;
+  const banner=$('aside-mode-banner');
+  if(banner)asideEl.insertBefore(head,banner);
+  else asideEl.prepend(head);
+  $('v2-aside-close')?.addEventListener('click',()=>{
+   document.body.classList.add('v2-panel-closed');
+   syncRailFromCatTabs();
+   setTimeout(()=>window.dispatchEvent(new Event('resize')),230);
+  });
+ }
+
+ rail.addEventListener('click',e=>{
+  const b=e.target.closest('[data-v2cat]');if(!b)return;
+  const cat=b.dataset.v2cat;
+  const catBtn=document.querySelector(`#cat-tabs button[data-cat="${cat}"]`);
+  const alreadyOn=b.classList.contains('on')&&!document.body.classList.contains('v2-panel-closed');
+  if(alreadyOn){
+   document.body.classList.add('v2-panel-closed');
+   b.classList.remove('on');
+   setTimeout(()=>window.dispatchEvent(new Event('resize')),230);
+   return;
+  }
+  document.body.classList.remove('v2-panel-closed');
+  catBtn?.click();
+  syncRailFromCatTabs();
+  setTimeout(()=>{
+   window._totoneSyncSliderFills?.();
+   window.dispatchEvent(new Event('resize'));
+  },40);
+ });
+}
+
+function syncRailFromCatTabs(){
+ const rail=$('v2-rail');if(!rail)return;
+ const closed=document.body.classList.contains('v2-panel-closed');
+ let activeCat='color';
+ document.querySelectorAll('#cat-tabs button[data-cat]').forEach(cb=>{
+  const rb=rail.querySelector(`[data-v2cat="${cb.dataset.cat}"]`);
+  if(!rb)return;
+  const isHid=cb.classList.contains('mode-hide');
+  rb.classList.toggle('mode-hide',isHid);
+  const on=cb.classList.contains('on');
+  if(on)activeCat=cb.dataset.cat;
+  rb.classList.toggle('on',on&&!closed);
+ });
+ const title=$('v2-aside-title');
+ const meta=RAIL_ITEMS.find(x=>x.cat===activeCat);
+ if(title&&meta)title.textContent=meta.title;
+}
+
+function syncSplitDockState(){
+ const md=$('multi-dock');
+ const hasSplit=!!(md&&md.children.length>0);
+ document.body.classList.toggle('v2-has-split',hasSplit);
+}
+
+/* ---------- 4. Init & Reactive Observers ---------- */
+function syncAllV2(){
+ const v2=isV2();
+ applyV2HomeLayout(v2);
+ syncHomeState();
+ syncRailFromCatTabs();
+ syncSplitDockState();
+}
+
+function initV2(){
+ setupFileMenu();
+ setupWorkspaceRail();
+ syncAllV2();
+
+ // Watch class changes on body (UI mode switching), #empty / #c / #asc-stage-overlay / #cat-tabs / #multi-dock
+ const bodyObs=new MutationObserver(()=>{
+  const v2=isV2();
+  if(v2!==homeWrapped)applyV2HomeLayout(v2);
+  syncHomeState();
+ });
+ bodyObs.observe(document.body,{attributes:true,attributeFilter:['class','data-studio-mode']});
+
+ const stageObs=new MutationObserver(()=>syncHomeState());
+ ['empty','c','asc-stage-overlay','mos-stage-overlay'].forEach(id=>{
+  const el=$(id);
+  if(el)stageObs.observe(el,{attributes:true,attributeFilter:['style','hidden','class']});
+ });
+
+ const catEl=$('cat-tabs');
+ if(catEl){
+  new MutationObserver(()=>syncRailFromCatTabs()).observe(catEl,{subtree:true,attributes:true,attributeFilter:['class']});
+ }
+ const md=$('multi-dock');
+ if(md){
+  new MutationObserver(()=>syncSplitDockState()).observe(md,{childList:true});
+ }
+ document.querySelectorAll('.tabs button').forEach(b=>{
+  b.addEventListener('click',()=>{
+   document.body.classList.remove('v2-panel-closed');
+   setTimeout(()=>{syncRailFromCatTabs();window._totoneSyncSliderFills?.()},30);
+  });
+ });
+}
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initV2);
+else initV2();
+})();

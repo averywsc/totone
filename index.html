@@ -32,10 +32,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=52">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=53">
 <link rel="stylesheet" href="css/studio-atelier.css?v=1">
+<link rel="stylesheet" href="css/studio-v2.css?v=1">
 </head>
-<body class="ui-pro ui-atelier">
+<body class="ui-v2 is-home">
 <header>
 <div class="hdr-brand"><h1>Totone</h1><div class="hdr-mode-wrap"><button type="button" id="hdr-mode-btn" title="Switch workspace mode (All, Basic, Presets &amp; Film, FX &amp; Optical, Design, ASCII)"><span id="hdr-mode-lbl">All Tools</span><svg class="hdr-mode-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="hdr-mode-menu" hidden></div></div></div>
 <div class="hdr-files"><button id="open" title="Open image or .totone project (O)">Open</button><button id="new-canvas-open" title="New blank design or Magic Resize">New</button><button id="sessions-open" title="Previous Sessions &amp; Saved Browser Projects">Sessions</button><button id="project-menu" title="Save or open .totone project">Project</button></div>
@@ -2328,8 +2329,8 @@
 </div>
 <div class="set-pane" id="st-theme">
 <div class="ui-mode-seg" id="set-ui-mode" role="group" aria-label="Interface style">
-<button type="button" class="on" data-uim="atelier"><strong>Totone Atelier</strong><small>New flagship obsidian, ivory &amp; copper UI</small></button>
-<button type="button" data-uim="pro"><strong>Studio Pro</strong><small>Neutral graphite darkroom layout</small></button>
+<button type="button" class="on" data-uim="v2"><strong>Totone 2.0</strong><small>Complete ground-up floating studio redesign</small></button>
+<button type="button" data-uim="pro"><strong>Studio Pro</strong><small>Previous neutral darkroom layout</small></button>
 <button type="button" data-uim="classic"><strong>Classic OG</strong><small>Original dark-navy Totone look</small></button>
 </div>
 <p class="note">Pick a preset theme or fine-tune any UI color, radius, density, font, and layout live. Changes save automatically.</p>
@@ -2417,7 +2418,15 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v14.0.0
+<pre id="patch-notes-text" class="patch-notes-pre">v15.0.0
+- Complete Ground-Up UI &amp; UX Rewrite: "Totone 2.0" (Floating-Island Studio Architecture)
+  - Full-Screen 2-Column Editorial Homepage: hides empty editor chrome on start, places a clean left action &amp; Workspace Mode sidebar next to a spacious gallery with Continue Editing right at the top
+  - Full-Bleed Edge-to-Edge Canvas with Floating Frosted Islands: sleek floating top bar with unified File menu, grouped Undo/Redo/Reset pill, Spotlight search, and pure white Export CTA
+  - Unified Left Workspace Rail (Icon + Label): replaces both the mystery-icon dock and stacked category tabs with ONE crystal-clear 7-workspace rail (Color, Edit, Layers, AI, Design, FX, Video) where clicking the active icon collapses the right inspector cleanly
+  - Full-Width Stacked Precision Sliders &amp; Native Pill Toggle Switches across EVERY tool in the app (label top-left, tabular value top-right, full 300px live-filled slider track underneath, and smooth pill switches replacing native checkboxes)
+  - Zero feature loss &amp; instant 3-way UI switching in Settings (Totone 2.0 / Studio Pro / Classic OG)
+
+v14.0.0
 - Brand-New Flagship Theme &amp; Ground-Up Redesign: "Totone Atelier"
   - Warm Obsidian (#0b0b0d), Brushed Graphite (#16161a), Archival Ivory (#f2efe9) active states, and refined Atelier Copper (#e06436) reserved strictly for primary CTAs (Open photo, Export, Apply)
   - Architectural 48px titlebar, curated 50px left rail, elevated inset accordion cards, machined ivory sliders with live center-origin value fills, editorial homepage with Continue Editing at the top, and instant 3-way UI switching in Settings (Totone Atelier / Studio Pro / Classic OG)
@@ -3603,7 +3612,7 @@ v1.0.0
 <script defer src="js/studio-lightroom.js"></script>
 <script defer src="js/studio-ai.js?v=932"></script>
 <script defer src="js/studio-pro.js"></script>
-<script defer src="js/studio-settings.js?v=140"></script>
+<script defer src="js/studio-settings.js?v=150"></script>
 <script defer src="js/studio-magic.js?v=97"></script>
 <script defer src="js/studio-power.js"></script>
 <script defer src="js/studio-overlays.js"></script>
@@ -3637,6 +3646,7 @@ v1.0.0
 <script defer src="js/studio-modes.js?v=130"></script>
 <script defer src="js/studio-hf-gen.js?v=130"></script>
 <script defer src="js/studio-atelier.js?v=140"></script>
+<script defer src="js/studio-v2.js?v=150"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>
