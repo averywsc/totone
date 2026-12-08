@@ -52,9 +52,8 @@ body.ui-v2{
  overflow:hidden;
 }
 
-/* Zero-Flash Boot Guard */
-html[data-boot="1"] body{opacity:0}
-body{transition:opacity .12s ease}
+/* Zero-Flash Boot Guard (primary guard lives inline in index.html <head>) */
+html[data-boot="1"] body{opacity:0!important;visibility:hidden!important}
 
 /* Global Zero-Divider & Clean Typography Enforcement */
 body.ui-v2 *,

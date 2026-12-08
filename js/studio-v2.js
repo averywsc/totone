@@ -324,8 +324,12 @@ function initV2(){
  setupFileMenu();
  setupWorkspaceRail();
  syncAllV2();
- // Reveal page smoothly once theme tokens + 2-column homepage layout are ready (zero layout jump!)
- requestAnimationFrame(()=>document.documentElement.removeAttribute('data-boot'));
+ // Reveal page cleanly on the next paint after all defer scripts + CSS + layout are 100% ready
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  syncAllV2();
+  if(window._totoneReveal)window._totoneReveal();
+  else document.documentElement.removeAttribute('data-boot');
+ }));
 
  // Watch class changes on body (UI mode switching), #empty / #c / #asc-stage-overlay / #cat-tabs / #multi-dock
  const bodyObs=new MutationObserver(()=>{
