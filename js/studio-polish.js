@@ -259,4 +259,13 @@ window.addEventListener('drop',e=>{
  else syncAllSliders();
  window._totoneSyncSliderFills=syncAllSliders;
 })();
+
+/* ========== 9. Universal Escape Dismiss for Menus & Drawers ========== */
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ ['split-panel-menu','hdr-more-menu','hdr-mode-menu','canvas-ctx-menu','all-layers-drawer','all-masks-drawer'].forEach(id=>{
+  const el=$(id);
+  if(el&&!el.hidden)el.hidden=true;
+ });
+});
 })();

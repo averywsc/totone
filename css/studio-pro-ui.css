@@ -5461,3 +5461,152 @@ body.ui-pro :focus-visible{
  outline:1.5px solid rgba(242,242,246,.65)!important;
  outline-offset:1px;
 }
+
+/* ============================================================
+   v12.3.0 Custom Accordion Chevrons, Unified Form Controls & Polish
+   ============================================================ */
+
+/* 1. Sleek Custom Rotating Accordion Chevrons on ALL <details> */
+body.ui-pro aside details > summary,
+body.ui-pro .mdock-body details > summary{
+ list-style:none!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ gap:8px;
+ padding:9px 8px!important;
+ margin:0 -6px 4px!important;
+ border-radius:7px!important;
+ cursor:pointer;
+ user-select:none;
+ color:#e4e4ec!important;
+ font-size:12.5px!important;
+ font-weight:600!important;
+ letter-spacing:-.01em;
+ transition:background .12s ease,color .12s ease;
+}
+body.ui-pro aside details > summary::-webkit-details-marker,
+body.ui-pro .mdock-body details > summary::-webkit-details-marker{
+ display:none!important;
+}
+body.ui-pro aside details > summary::after,
+body.ui-pro .mdock-body details > summary::after{
+ content:"";
+ width:6px;
+ height:6px;
+ flex:none;
+ border-right:1.6px solid rgba(220,220,232,.55);
+ border-bottom:1.6px solid rgba(220,220,232,.55);
+ transform:rotate(-45deg);
+ transition:transform .16s ease,border-color .14s ease;
+ margin-right:3px;
+}
+body.ui-pro aside details[open] > summary::after,
+body.ui-pro .mdock-body details[open] > summary::after{
+ transform:rotate(45deg);
+ border-color:#f2f2f5;
+}
+body.ui-pro aside details > summary:hover,
+body.ui-pro .mdock-body details > summary:hover{
+ background:rgba(255,255,255,.045)!important;
+ color:#ffffff!important;
+}
+body.ui-pro aside details[open] > summary,
+body.ui-pro .mdock-body details[open] > summary{
+ color:#ffffff!important;
+}
+body.ui-pro aside details{
+ padding:2px 0 8px!important;
+ margin:0 0 4px!important;
+}
+body.ui-pro aside details[open]{
+ padding-bottom:14px!important;
+}
+
+/* 2. Refined Uniform Form Controls (Selects, Search, Number, Text, Color) */
+body.ui-pro aside select,
+body.ui-pro .mdock-body select,
+body.ui-pro aside input[type="search"],
+body.ui-pro aside input[type="text"],
+body.ui-pro aside input[type="number"],
+body.ui-pro .mdock-body input[type="search"],
+body.ui-pro .mdock-body input[type="text"],
+body.ui-pro .mdock-body input[type="number"]{
+ background:#131317!important;
+ border:1px solid rgba(255,255,255,.085)!important;
+ border-radius:7px!important;
+ color:#ededf2!important;
+ min-height:30px;
+ transition:border-color .14s ease,background .14s ease;
+}
+body.ui-pro aside select:hover,
+body.ui-pro aside input[type="search"]:hover,
+body.ui-pro aside input[type="text"]:hover,
+body.ui-pro aside input[type="number"]:hover{
+ border-color:rgba(255,255,255,.16)!important;
+}
+body.ui-pro aside select:focus,
+body.ui-pro aside input[type="search"]:focus,
+body.ui-pro aside input[type="text"]:focus,
+body.ui-pro aside input[type="number"]:focus{
+ background:#101014!important;
+ border-color:rgba(242,242,246,.42)!important;
+ outline:none!important;
+}
+body.ui-pro aside input[type="color"],
+body.ui-pro .mdock-body input[type="color"]{
+ width:28px;
+ height:24px;
+ padding:1px!important;
+ border-radius:6px!important;
+ background:#131317!important;
+ border:1px solid rgba(255,255,255,.14)!important;
+ cursor:pointer;
+}
+
+/* 3. Clean Compact Filter & Preset Grids + Subtle Scrollbars */
+body.ui-pro .fx-btn-grid{
+ gap:5px!important;
+ margin:8px 0 10px!important;
+}
+body.ui-pro .fx-btn-grid button{
+ min-height:30px!important;
+ padding:5px 8px!important;
+ border-radius:7px!important;
+ font-size:11.5px!important;
+ font-weight:500!important;
+}
+body.ui-pro aside::-webkit-scrollbar,
+body.ui-pro .mdock-body::-webkit-scrollbar,
+body.ui-pro #empty.studio-home::-webkit-scrollbar{
+ width:6px;
+ height:6px;
+}
+body.ui-pro aside::-webkit-scrollbar-thumb,
+body.ui-pro .mdock-body::-webkit-scrollbar-thumb,
+body.ui-pro #empty.studio-home::-webkit-scrollbar-thumb{
+ background:rgba(255,255,255,.11);
+ border-radius:999px;
+}
+body.ui-pro aside::-webkit-scrollbar-thumb:hover,
+body.ui-pro .mdock-body::-webkit-scrollbar-thumb:hover{
+ background:rgba(255,255,255,.22);
+}
+
+/* 4. Calm Header Alignment & Status Bar Polish */
+body.ui-pro .hdr-files button{
+ padding:4px 9px!important;
+ border-radius:6px!important;
+ font-size:12px!important;
+ color:#bcbcc8!important;
+ transition:background .12s ease,color .12s ease;
+}
+body.ui-pro .hdr-files button:hover{
+ background:rgba(255,255,255,.065)!important;
+ color:#ffffff!important;
+}
+body.ui-pro #status-bar{
+ background:#141417!important;
+ border-top:1px solid rgba(255,255,255,.05)!important;
+ color:#888896!important;
+}

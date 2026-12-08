@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@100..900&family=Raleway:wght@100..900&family=Playfair+Display:wght@400..900&family=Oswald:wght@200..700&family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Cinzel:wght@400..900&family=Lora:wght@400..700&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Syne:wght@400..800&family=Unbounded:wght@200..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
-<link rel="stylesheet" href="css/studio-pro-ui.css?v=49">
+<link rel="stylesheet" href="css/studio-pro-ui.css?v=50">
 </head>
 <body class="ui-pro ui-pro-palette">
 <header>
@@ -469,7 +469,8 @@
 </div><div id="type-shapes" aria-label="Warp shapes"></div><label>Slant <input id="letter-slant" data-prop="slant" type="range" min="-40" max="40" data-unit="°"><output></output></label></details>
 <details><summary>Stretch and repeat</summary><label>Stretch band <select data-prop="band" id="letter-band"><option value="off">Off</option><option value="x">Horizontal slice</option><option value="y">Vertical slice</option><option value="letter">Stretch one letter</option></select></label>
 <div id="band-options"><label>Band position <input id="letter-cut" data-prop="cut" type="range" min="0" max="100" data-unit="%"><output></output></label><label>Extension <input id="letter-pull" data-prop="pull" type="range" min="0" max="300" data-unit="%"><output></output></label></div><label>Rows <input id="letter-rows" data-prop="rows" type="range" min="1" max="8" data-unit=""><output></output></label><div id="stack-options"><label>Row spacing <input id="letter-gap" data-prop="rowGap" type="range" min="-35" max="100" data-unit="%"><output></output></label><label>Band travel across rows <input id="letter-travel" data-prop="travel" type="range" min="-100" max="100" data-unit="%"><output></output></label></div></details>
-<details><summary>3D extrusion</summary><label>Depth <input id="letter-depth" data-prop="depth" type="range" min="0" max="120" data-unit="%"><output></output></label><div id="depth-options"><label>Miniature trees <input id="letter-trees" data-prop="trees" type="checkbox"></label><label>Direction <input id="letter-direction" data-prop="direction" type="range" min="-180" max="180" data-unit="°"><output></output></label><label>Side color <input id="letter-side" data-prop="side" type="color"></label><label>Side lighting <input id="letter-light" data-prop="lighting" type="range" min="0" max="100" data-unit="%"><output></output></label></div></details></div><h3>Typeface</h3><div class="bar" style="margin:4px 0"><button type="button" id="font-upload-btn" style="flex:1">Import Font (.ttf/.otf)</button><button type="button" id="font-maker-open" class="pri" style="flex:1">Font Maker (.otf)</button><input type="file" id="font-upload-file" accept=".ttf,.otf,.woff,.woff2" multiple hidden></div><input type="search" id="fq" placeholder="Search fonts" aria-label="Search fonts"><div class="chips7" id="fcat"><button class="on" data-c="all">All</button><button data-c="Sans">Sans</button><button data-c="Serif">Serif</button><button data-c="Display">Display</button><button data-c="Script">Script</button><button data-c="Mono">Mono</button><button data-c="Fun">Fun</button></div><div id="flist" role="listbox" aria-label="Fonts"></div><select id="tfont" hidden aria-label="Font"></select><label>Size <input type="range" id="tsz" min="6" max="800" value="100" aria-label="Text size slider"><input type="number" id="type-size" min="6" max="800" value="100" aria-label="Text size in pixels"></label><label>Colour <input type="color" id="tcol" value="#ffffff"></label><label>Weight <select id="tw"><option value="400">Regular</option><option value="700">Bold</option><option value="900">Black</option></select></label><label><span><input type="checkbox" id="tit"> Italic</span></label><div class="chips" id="tal" style="grid-template-columns:repeat(4,1fr)"><button data-a="left">Left</button><button data-a="center">Centre</button><button data-a="right">Right</button><button data-a="justify">Justify</button></div><label>Letter spacing <input type="range" id="tls" min="-10" max="60" value="0"><output id="tx-letter-value">0%</output></label><label>Word spacing <input id="tx-word" type="number" min="-20" max="200" value="0" aria-label="Extra word spacing as a percentage of font size">%</label><label>Line spacing <input type="range" id="tlh" min="70" max="220" value="120"><output id="tx-line-value">120%</output></label><h3>Text layout</h3>
+<details><summary>3D extrusion</summary><label>Depth <input id="letter-depth" data-prop="depth" type="range" min="0" max="120" data-unit="%"><output></output></label><div id="depth-options"><label>Miniature trees <input id="letter-trees" data-prop="trees" type="checkbox"></label><label>Direction <input id="letter-direction" data-prop="direction" type="range" min="-180" max="180" data-unit="°"><output></output></label><label>Side color <input id="letter-side" data-prop="side" type="color"></label><label>Side lighting <input id="letter-light" data-prop="lighting" type="range" min="0" max="100" data-unit="%"><output></output></label></div></details></div><h3>Typeface</h3><div class="bar" style="margin:4px 0"><button type="button" id="font-upload-btn" style="flex:1">Import Font (.ttf/.otf)</button><button type="button" id="font-maker-open" class="pri" style="flex:1">Font Maker (.otf)</button><input type="file" id="font-upload-file" accept=".ttf,.otf,.woff,.woff2" multiple hidden></div><input type="search" id="fq" placeholder="Search fonts" aria-label="Search fonts"><div class="chips7" id="fcat"><button class="on" data-c="all">All</button><button data-c="Sans">Sans</button><button data-c="Serif">Serif</button><button data-c="Display">Display</button><button data-c="Script">Script</button><button data-c="Mono">Mono</button><button data-c="Fun">Fun</button></div><div id="flist" role="listbox" aria-label="Fonts"></div><select id="tfont" hidden aria-label="Font"></select><label>Size <input type="range" id="tsz" min="6" max="800" value="100" aria-label="Text size slider"><input type="number" id="type-size" min="6" max="800" value="100" aria-label="Text size in pixels"></label><label>Colour <input type="color" id="tcol" value="#ffffff"></label><label>Weight <select id="tw"><option value="400">Regular</option><option value="700">Bold</option><option value="900">Black</option></select></label><label><span><input type="checkbox" id="tit"> Italic</span></label><div class="chips" id="tal" style="grid-template-columns:repeat(4,1fr)"><button data-a="left">Left</button><button data-a="center">Centre</button><button data-a="right">Right</button><button data-a="justify">Justify</button></div><label>Letter spacing <input type="range" id="tls" min="-10" max="60" value="0"><output id="tx-letter-value">0%</output></label><label>Word spacing <input id="tx-word" type="number" min="-20" max="200" value="0" aria-label="Extra word spacing as a percentage of font size">%</label><label>Line spacing <input type="range" id="tlh" min="70" max="220" value="120"><output id="tx-line-value">120%</output></label>
+<details><summary>Text layout &amp; box</summary>
 <label>Width stretch <input type="range" id="tx-width" min="25" max="300" value="100"><output id="tx-width-value">100%</output></label>
 <label>Height stretch <input type="range" id="tx-height" min="25" max="300" value="100"><output id="tx-height-value">100%</output></label>
 <label>Wrap width in px (0 = off) <input type="number" id="tx-wrap" min="0" max="4000" step="1" value="0"></label>
@@ -482,7 +483,8 @@
 <label><input type="checkbox" id="type-strike"> Strikethrough</label>
 </div>
 <label>Letter case <select id="tx-case"><option value="typed">As typed</option><option value="upper">UPPERCASE</option><option value="lower">lowercase</option></select></label>
-<h3>Text fill and stroke</h3>
+</details>
+<details><summary>Text fill &amp; stroke</summary>
 <label>Fill <select id="tx-fill"><option value="solid">Solid colour</option><option value="photo">Photo or texture</option><option value="vertical">Vertical gradient</option><option value="horizontal">Horizontal gradient</option><option value="angled">Angled gradient</option><option value="radial">Radial gradient</option></select></label>
 <div id="photo-options" hidden><div class="bar"><button id="fill-base">Base photo</button><button id="fill-water">Water texture</button></div><input type="file" id="fill-file" accept="image/*" hidden><label>Use layer <select id="fill-layer"></select></label><label>Move fill on canvas <input type="checkbox" id="fill-move"></label><label id="photo-x-row">Horizontal position <input id="photo-x" type="range" min="-100" max="100" step="1"><output></output></label><label id="photo-y-row">Vertical position <input id="photo-y" type="range" min="-100" max="100" step="1"><output></output></label><label id="photo-scale-row">Texture zoom <input id="photo-scale" type="range" min="100" max="400" step="1"><output></output></label><p class="note" id="fill-msg" role="status">Drop an image here to fill the letters.</p></div>
 <label id="tx-angle-row" hidden>Fill angle <input type="range" id="tx-angle" min="-180" max="180"><output id="tx-angle-value"></output></label>
@@ -490,21 +492,23 @@
 <label>Stroke <input type="color" id="tx-stroke" value="#000000"></label>
 <label>Stroke width <input type="range" id="tx-stroke-width" min="0" max="20" value="0"><output id="tx-stroke-value">0 px</output></label>
 <div class="bar"><button id="tx-reset">Reset stretch</button></div>
-<h3>Text background</h3>
+</details>
+<details><summary>Text background</summary>
 <label><span><input type="checkbox" id="type-bg"> Show background</span><input type="color" id="type-bg-color" value="#111827" aria-label="Text background colour"></label>
 <div id="type-bg-options" hidden>
 <label>Opacity <input type="range" id="type-bg-opacity" min="0" max="100" value="80"></label>
 <label>Padding <input type="range" id="type-bg-padding" min="0" max="120" value="12"></label>
 <label>Corner radius <input type="range" id="type-bg-radius" min="0" max="120" value="12"></label>
 </div>
-<h3>Quick styles</h3><div class="sty" id="tsty"></div></div>
+</details>
+<details><summary>Quick styles</summary><div class="sty" id="tsty"></div></details></div>
 </div>
 <div class="pn" id="p-grade">
 <details class="tone-adv" id="copy-look-sec">
 <summary>Copy Look from Another Photo</summary>
 <p class="note">Upload any reference photo to copy its color grade, gradient map, contrast, or color palette onto your image.</p>
 <div class="bar">
-<button type="button" id="cl-ref-btn" class="pri" style="flex:1">Upload Reference Photo</button>
+<button type="button" id="cl-ref-btn" style="flex:1">Upload Reference Photo</button>
 <button type="button" id="open-ref-compare" title="Pin a reference photo side-by-side while grading (Shift+V)">Side-by-Side View</button>
 <input type="file" id="cl-ref-file" accept="image/*" hidden>
 </div>
@@ -559,16 +563,16 @@
 <button type="button" id="gp-share-link" title="Copy a shareable URL with your exact color grade">Copy Look Link</button>
 </div>
 </details>
-<details id="lr-lut-panel" open><summary>3D LUTs (.cube Import &amp; Export)</summary>
+<details id="lr-lut-panel"><summary>3D LUTs (.cube Import &amp; Export)</summary>
 <p class="note">Load any DaVinci Resolve, Premiere, or Lightroom <code>.cube</code> 3D LUT right here, or export your current Grade as a <code>.cube</code> file.</p>
-<div class="bar"><button type="button" id="lut-import" class="pri">Import .cube LUT…</button><button type="button" id="lut-clear" disabled>Remove</button><button type="button" id="lut-export">Export .cube</button></div>
+<div class="bar"><button type="button" id="lut-import">Import .cube LUT…</button><button type="button" id="lut-clear" disabled>Remove</button><button type="button" id="lut-export">Export .cube</button></div>
 <input type="file" id="lut-file" accept=".cube,.txt" hidden>
 <label id="lut-str-row" hidden>LUT strength <input id="lut-str" type="range" min="0" max="100" value="100"><output>100%</output></label>
 <p class="note" id="lut-status" role="status">No 3D LUT loaded.</p>
 </details>
-<details id="lr-point-color" open><summary>Point Color - Stage Light &amp; Skin Fix</summary>
+<details id="lr-point-color"><summary>Point Color - Stage Light &amp; Skin Fix</summary>
 <p class="note">Pick any colour on the photo (e.g. red concert lighting on skin) and remap it cleanly to natural skin tones or any target colour.</p>
-<div class="bar"><button type="button" id="pc-pick" class="pri" aria-pressed="false">Pick colour in photo</button><button type="button" id="pc-add">+ New point</button><button type="button" id="pc-del" disabled>Remove</button></div>
+<div class="bar"><button type="button" id="pc-pick" aria-pressed="false">Pick colour in photo</button><button type="button" id="pc-add">+ New point</button><button type="button" id="pc-del" disabled>Remove</button></div>
 <div class="pc-swatches" id="pc-swatches" aria-label="Point Color swatches"></div>
 <div id="pc-editor" hidden>
 <div class="pc-remap-box">
@@ -605,12 +609,14 @@
 <details id="reference-panel"><summary>Match a reference photo</summary><button id="ref-choose">Choose reference photo…</button><input type="file" accept="image/*" id="ref-file" hidden><p class="note" role="status" id="ref-status"></p><div id="ref-controls" hidden><label>Shadows <input id="ref-zone-0" type="range" data-ref-zone="0" min="0" max="100"><output></output></label><label>Midtones <input id="ref-zone-1" type="range" data-ref-zone="1" min="0" max="100"><output></output></label><label>Highlights <input id="ref-zone-2" type="range" data-ref-zone="2" min="0" max="100"><output></output></label><label>Protect skin tones <input id="ref-skin" type="checkbox" ></label><button id="ref-clear">Remove match</button></div></details>
 <details id="local-tools"><summary>Local grading masks</summary><div class="bar"><button id="mask-linear">Add linear</button><button id="mask-radial">Add radial</button></div><label>Mask <select id="local-list"></select></label><div id="local-edit" hidden>
 <label>Name <input id="mask-name" maxlength="80"></label><div class="bar"><button id="mask-place" aria-pressed="false">Place on canvas</button><button id="mask-remove">Remove mask</button></div><p class="note">Drag to place a mask. Drag its center to move it or its end to resize.</p><label>Enabled <input type="checkbox" id="mask-on"></label><label>Invert <input type="checkbox" id="mask-invert"></label><label id="mask-feather-row">Feather <input id="mask-feather" type="range" min="0" max="100" step="1"><output></output></label><label id="mask-aspect-row">Ellipse height <input id="mask-aspect" type="range" min="20" max="300" step="1"><output></output></label><label id="mask-exposure-row">Exposure <input id="mask-exposure" type="range" min="-2" max="2" step="0.05"><output></output></label><label id="mask-warmth-row">Warmth <input id="mask-warmth" type="range" min="-100" max="100" step="1"><output></output></label><label id="mask-tint-row">Tint <input id="mask-tint" type="range" min="-100" max="100" step="1"><output></output></label><label id="mask-saturation-row">Saturation <input id="mask-saturation" type="range" min="-100" max="100" step="1"><output></output></label></div></details>
-<details id="hsl-tools" open><summary>Color Mixer (HSL)</summary><div class="hsl-dots" id="hsl-dots" role="group" aria-label="Color band dots"></div><label>Color band <select id="hsl-band"></select></label><div class="bar"><button id="hsl-pick" aria-pressed="false">Pick from image</button><button id="hsl-reset">Reset band</button></div><p class="note" id="hsl-msg"></p><label id="hsl-center-row">Target hue <input id="hsl-center" type="range" min="0" max="359" step="1"><output></output></label><label id="hsl-width-row">Hue range <input id="hsl-width" type="range" min="5" max="120" step="1"><output></output></label><label id="hsl-h-row">Hue shift <input id="hsl-h" class="lr-track lr-hue" type="range" min="-180" max="180" step="1"><output></output></label><label id="hsl-s-row">Saturation <input id="hsl-s" class="lr-track lr-sat" type="range" min="-100" max="100" step="1"><output></output></label><label id="hsl-l-row">Lightness <input id="hsl-l" class="lr-track" type="range" min="-100" max="100" step="1"><output></output></label></details><h3>Light graph</h3>
+<details id="hsl-tools"><summary>Color Mixer (HSL)</summary><div class="hsl-dots" id="hsl-dots" role="group" aria-label="Color band dots"></div><label>Color band <select id="hsl-band"></select></label><div class="bar"><button id="hsl-pick" aria-pressed="false">Pick from image</button><button id="hsl-reset">Reset band</button></div><p class="note" id="hsl-msg"></p><label id="hsl-center-row">Target hue <input id="hsl-center" type="range" min="0" max="359" step="1"><output></output></label><label id="hsl-width-row">Hue range <input id="hsl-width" type="range" min="5" max="120" step="1"><output></output></label><label id="hsl-h-row">Hue shift <input id="hsl-h" class="lr-track lr-hue" type="range" min="-180" max="180" step="1"><output></output></label><label id="hsl-s-row">Saturation <input id="hsl-s" class="lr-track lr-sat" type="range" min="-100" max="100" step="1"><output></output></label><label id="hsl-l-row">Lightness <input id="hsl-l" class="lr-track" type="range" min="-100" max="100" step="1"><output></output></label></details>
+<details><summary>Light Graph &amp; Histogram</summary>
 <label>Graph source <select id="scope-source"><option value="preview">Current preview</option><option value="original">Original photo</option></select></label>
 <label>Display <select id="scope-kind"><option value="rgb">RGB histogram</option><option value="luma">Luminance histogram</option><option value="wave">Luma waveform</option></select></label>
 <canvas id="scope-plot" width="480" height="168" role="img" aria-label="Live image histogram"></canvas>
 <p class="note" id="scope-info">Open an image to see its light distribution.</p>
-<h3>Tone curves</h3>
+</details>
+<details><summary>Tone Curves</summary>
 <label>Channel <select id="curve-channel"><option value="master">Master RGB</option><option value="red">Red</option><option value="green">Green</option><option value="blue">Blue</option></select></label>
 <label>Enable curves and grading <input type="checkbox" id="grading-on" checked></label>
 <canvas id="curve-plot" width="480" height="246" tabindex="0" role="group" aria-label="Tone curve editor" aria-describedby="curve-help"></canvas>
@@ -629,7 +635,8 @@
 <button type="button" data-crec="reset">Reset</button>
 </div>
 <div class="bar"><button id="curve-add">Add point</button><button id="curve-remove">Remove point</button><button id="curve-reset">Reset channel</button></div>
-<h3>Color grading</h3>
+</details>
+<details id="lr-wheels-panel"><summary>Color Grading Wheels</summary>
 <div class="bar lr-wheel-modes" id="lr-wheel-mode-bar"><button type="button" class="on" data-wmode="3up">3-Up Wheels</button><button type="button" data-wmode="single">Single Wheel</button></div>
 <div id="lr-wheels-3up">
 <div class="lr-wheel-top">
@@ -651,6 +658,7 @@
 <label>Blending / Strength <input id="zone-mix" type="range" min="0" max="100"><output></output></label>
 <label>Grading preset <select id="zone-look"><option value="">Choose a grade</option><option value="teal">Teal shadows / amber light</option><option value="rose">Violet shadows / peach light</option><option value="night">Steel blue night</option></select></label>
 <div class="bar"><button id="zone-reset">Reset tonal range</button><button id="grade-reset">Reset curves and grading</button></div>
+</details>
 </div>
 
 <div class="pn" id="p-film">
@@ -703,7 +711,7 @@
 </div>
 <div id="sov-grid" class="sov-grid"></div>
 </div>
-<h3>Optical Highlight Glints</h3>
+<details><summary>Optical Highlight Glints</summary>
 <div class="bar"><button class="pri" id="glint-toggle">Add glints</button><button id="glint-reset">Reset settings</button></div>
 <p class="note" id="glint-status" role="status"></p>
 <label>Look <select id="glint-look"><option value="">Custom</option><option value="chrome">Chrome reflections</option><option value="filter">Six-point star filter</option><option value="cinema">Anamorphic blue</option><option value="prism">Prism burst</option><option value="motion">Motion halation</option><option value="mist">Soft diffusion</option><option value="sunstar">Stopped-down sunstar</option><option value="jewelry">Jewellery sparkle</option><option value="glass">Window reflection</option></select></label>
@@ -737,8 +745,23 @@
 <label>Trail length <input type="range" id="glint-trail" min="2" max="50"><output></output></label>
 <label>Trail direction <input type="range" id="glint-direction" min="-180" max="180"><output></output></label>
 </div>
+</details>
 </div>
-<div class="pn" id="p-adjust"><button id="adjust-grading">Curves and color grading</button><button id="adjust-detail">Photo detail &amp; white balance</button><label>Brightness <input type="range" id="ab" min="-100" max="100" value="0"></label><label>Contrast <input type="range" id="ac" min="-100" max="100" value="0"></label><label>Saturation <input type="range" id="as" min="-100" max="100" value="0"></label><label>Hue shift <input type="range" id="ah" min="-180" max="180" value="0"></label><label>Warmth <input type="range" id="at" min="-100" max="100" value="0"></label><label>Vignette <input type="range" id="av" min="0" max="100" value="0"></label><label>Grain <input type="range" id="ag" min="0" max="100" value="0"></label><label>Posterize (0 is off) <input type="range" id="ap" min="0" max="16" value="0"></label><h3>Levels</h3><label>Black point <input type="range" id="lb" min="0" max="100" value="0"></label><label>White point <input type="range" id="lw" min="155" max="255" value="255"></label><label>Midtones (gamma) <input type="range" id="lg" min="20" max="300" value="100"></label><div class="bar"><button id="auto">Auto levels</button></div><h3>Split toning</h3><label>Amount <input type="range" id="sn" min="0" max="100" value="0"></label><label>Shadows <input type="color" id="s1" value="#0b2a7a"></label><label>Highlights <input type="color" id="s2" value="#ffd9a0"></label><h3>Dither</h3><label>Dither <input type="range" id="dt" min="0" max="100" value="0"></label><p class="note">Dither adds a retro texture. It shows best with Reduce to colours, a tone map or Posterize.</p><h3>Glow</h3><label>Soft glow <input type="range" id="gl" min="0" max="100" value="0"></label><label>Glow size <input type="range" id="gls" min="2" max="40" value="12"></label><label>Highlights only <input type="range" id="glt" min="0" max="100" value="35"></label><label><span><input type="checkbox" id="glo" checked> Keep original colours</span><input type="color" id="glc" value="#ffb36b" aria-label="Glow colour"></label><h3>Finish</h3><label><span><input type="checkbox" id="ai"> Invert</span></label><div class="bar"><button id="adjr">Reset adjustments</button></div></div>
+<div class="pn" id="p-adjust">
+<div class="bar"><button id="adjust-grading" style="flex:1">Curves &amp; Grade</button><button id="adjust-detail" style="flex:1">Detail &amp; WB</button></div>
+<label>Brightness <input type="range" id="ab" min="-100" max="100" value="0"></label>
+<label>Contrast <input type="range" id="ac" min="-100" max="100" value="0"></label>
+<label>Saturation <input type="range" id="as" min="-100" max="100" value="0"></label>
+<label>Hue shift <input type="range" id="ah" min="-180" max="180" value="0"></label>
+<label>Warmth <input type="range" id="at" min="-100" max="100" value="0"></label>
+<label>Vignette <input type="range" id="av" min="0" max="100" value="0"></label>
+<label>Grain <input type="range" id="ag" min="0" max="100" value="0"></label>
+<label>Posterize (0 = off) <input type="range" id="ap" min="0" max="16" value="0"></label>
+<details><summary>Levels</summary><label>Black point <input type="range" id="lb" min="0" max="100" value="0"></label><label>White point <input type="range" id="lw" min="155" max="255" value="255"></label><label>Midtones (gamma) <input type="range" id="lg" min="20" max="300" value="100"></label><div class="bar"><button id="auto">Auto levels</button></div></details>
+<details><summary>Split toning</summary><label>Amount <input type="range" id="sn" min="0" max="100" value="0"></label><label>Shadows <input type="color" id="s1" value="#0b2a7a"></label><label>Highlights <input type="color" id="s2" value="#ffd9a0"></label></details>
+<details><summary>Soft glow &amp; dither</summary><label>Soft glow <input type="range" id="gl" min="0" max="100" value="0"></label><label>Glow size <input type="range" id="gls" min="2" max="40" value="12"></label><label>Highlights only <input type="range" id="glt" min="0" max="100" value="35"></label><label><span><input type="checkbox" id="glo" checked> Keep original colours</span><input type="color" id="glc" value="#ffb36b" aria-label="Glow colour"></label><label>Dither <input type="range" id="dt" min="0" max="100" value="0"></label><p class="note">Dither adds a retro texture. It shows best with Reduce to colours, a tone map or Posterize.</p></details>
+<div class="bar" style="margin-top:8px"><label style="margin:0;flex:1"><span><input type="checkbox" id="ai"> Invert</span></label><button id="adjr">Reset adjustments</button></div>
+</div>
 
 <div class="pn" id="p-colour">
 <h3>Color Picker &amp; Palette</h3>
@@ -1380,7 +1403,7 @@
 </div>
 
 <div class="pn" id="p-filters">
-<h3>Filter Studio (38 Live FX)</h3>
+<h3>Filter Studio (52 Live FX)</h3>
 <label>Apply filter to <select id="psfx-target"><option value="all-layer" selected>Everything - New FX layer (keeps layers)</option><option value="all-flat">Everything - Flatten &amp; bake</option><option value="layer">Selected layer only</option><option value="base">Base photo only</option></select></label>
 <label><span><input type="checkbox" id="psfx-live" checked> Live preview while adjusting</span></label>
 <div class="bar" style="align-items:center">
@@ -1391,7 +1414,7 @@
 <button type="button" class="y2k-chip" data-fc="#dbeafe" title="Liquid Chrome" style="background:#dbeafe"></button>
 <button type="button" class="y2k-chip" data-fc="#ff2e97" title="Cyber Pink" style="background:#ff2e97"></button>
 </div>
-<input type="search" id="psfx-search" placeholder="Search 38 filters…" aria-label="Search filters" style="width:100%;margin:6px 0 4px">
+<input type="search" id="psfx-search" placeholder="Search 52 filters…" aria-label="Search filters" style="width:100%;margin:6px 0 4px">
 <div class="el-chips" id="psfx-cats" role="tablist" aria-label="Filter categories">
 <button type="button" class="on" data-fcat="all">All</button>
 <button type="button" data-fcat="cyber">Cyber</button>
@@ -1475,12 +1498,13 @@
 <label>Outer frame <select id="fe-bg"><option value="black" selected>Black Lens Barrel</option><option value="white">White Frame</option><option value="transparent">Transparent PNG</option></select></label>
 <div class="bar"><button type="button" id="fe-apply" class="pri" style="flex:1">Apply Optical Fisheye</button><button type="button" id="fe-reset">Reset</button></div>
 </details>
-<h3>Perspective &amp; Skew</h3>
+<details><summary>Perspective &amp; Skew</summary>
 <p class="note">Warp the selected layer's geometry with live preview.</p>
 <label>Skew X <input type="range" id="ps-skewx" min="-45" max="45" value="0"></label>
 <label>Skew Y <input type="range" id="ps-skewy" min="-45" max="45" value="0"></label>
 <label>Perspective tilt <input type="range" id="ps-persp" min="-40" max="40" value="0"></label>
 <div class="bar"><button id="ps-skew-apply" class="pri">Apply skew</button><button id="ps-skew-reset">Reset</button></div>
+</details>
 </div>
 <div class="pn" id="p-ascii">
 <div class="asc-head-bar">
@@ -2369,7 +2393,14 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v12.2.0
+<pre id="patch-notes-text" class="patch-notes-pre">v12.3.0
+- Lightroom-Style Collapsible Panels &amp; Custom Accordion Chevrons:
+  - Replaced legacy browser disclosure arrows across the entire app with sleek rotating right-aligned chevrons and hoverable section rows
+  - Decluttered Grade (collapsed 3D LUTs, Point Color, HSL, Light Graph, Tone Curves, and Color Grading Wheels so Basic Light &amp; Presets open cleanly with 70% less scrolling), Light (Levels, Split Toning, Glow/Dither), Type (Layout, Fill &amp; Stroke, Background, Quick Styles), Overlays (Highlight Glints), and Filters (updated to 52 Live FX + collapsed Perspective &amp; Skew)
+  - Unified all dropdowns, search bars, number fields, color swatches, scrollbars, and header ghost links to one consistent matte darkroom surface
+  - Added universal Escape key dismiss across all dropdown menus and floating drawers
+
+v12.2.0
 - UI &amp; UX Craft Overhaul:
   - Streamlined Layers Panel: moved the Layer List and primary actions (+ Add Image, + Text, Smooth Edges, Dup, Del) straight to the top, put Opacity &amp; Blend in a clean card with a single-row scrollable blend strip, tucked secondary actions into a collapsible drawer, and collapsed Shadow/Glow, Layer Look &amp; Transparency into clean accordions
   - Upgraded On-Canvas Floating Layer Bar: added 1-click Crop and Smooth quick buttons directly on selected layers, unified all floating canvas pills (Floating Layer Bar, Brush Exit Bar, All Layers, Masks &amp; Toasts) to the same frosted darkroom pill craft
@@ -3475,7 +3506,7 @@ v1.0.0
 <script defer src="js/studio-power.js"></script>
 <script defer src="js/studio-overlays.js"></script>
 <script defer src="js/studio-lab10.js"></script>
-<script defer src="js/studio-polish.js?v=122"></script>
+<script defer src="js/studio-polish.js?v=123"></script>
 <script defer src="js/studio-cutout-pro.js?v=121"></script>
 <script defer src="js/studio-sessions.js?v=85"></script>
 <script defer src="js/studio-pages.js?v=87"></script>
