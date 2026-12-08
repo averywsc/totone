@@ -5610,3 +5610,357 @@ body.ui-pro #status-bar{
  border-top:1px solid rgba(255,255,255,.05)!important;
  color:#888896!important;
 }
+
+/* ============================================================
+   v12.4.0 Cleaner Typography, Higher Legibility, Clean View (Tab)
+   & 8 Icon-Guided Workspace Modes
+   ============================================================ */
+
+/* 1. Crisp Inter Typography & Effortless Readability Scale */
+body.ui-pro{
+ font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;
+ font-feature-settings:"cv02","cv03","cv04","cv11";
+ font-size:12.5px;
+ line-height:1.48;
+ letter-spacing:-.006em;
+ text-rendering:optimizeLegibility;
+}
+body.ui-pro.ui-pro-palette{
+ --pro-ink:#f5f5f8!important;
+ --pro-ink-2:#d0d0dc!important;
+ --pro-mute:#9898a8!important;
+ --ink:var(--pro-ink)!important;
+ --mute:var(--pro-mute)!important;
+}
+body.ui-pro aside .pn label,
+body.ui-pro .mdock-body .pn label{
+ font-size:12.5px!important;
+ font-weight:450;
+ color:#d4d4e0!important;
+ line-height:1.42;
+}
+body.ui-pro aside .pn h3,
+body.ui-pro .mdock-body .pn h3{
+ font-size:13px!important;
+ font-weight:600!important;
+ letter-spacing:-.014em;
+ color:#f5f5f8!important;
+ margin:16px 0 8px!important;
+}
+body.ui-pro aside details > summary,
+body.ui-pro .mdock-body details > summary{
+ font-size:13px!important;
+ font-weight:600!important;
+ letter-spacing:-.014em;
+ color:#ededf3!important;
+}
+body.ui-pro aside .note,
+body.ui-pro .mdock-body .note{
+ font-size:12px!important;
+ line-height:1.5!important;
+ color:#9e9eae!important;
+}
+body.ui-pro aside output,
+body.ui-pro .mdock-body output{
+ font-size:11.5px!important;
+ font-weight:500;
+ color:#bcbcc9!important;
+}
+body.ui-pro #cat-tabs button{
+ font-size:12.5px!important;
+ color:#9898a8!important;
+}
+body.ui-pro aside .tabs button{
+ font-size:12.5px!important;
+ color:#9898a8!important;
+}
+body.ui-pro #empty.studio-home .empty-title{
+ font-size:30px!important;
+ font-weight:650!important;
+ letter-spacing:-.035em!important;
+ line-height:1.15;
+ color:#f7f7fa!important;
+}
+body.ui-pro #empty.studio-home .empty-sub{
+ font-size:14px!important;
+ color:#a4a4b4!important;
+ line-height:1.45;
+}
+body.ui-pro .home-shelf-head h2{
+ font-size:13.5px!important;
+ font-weight:600!important;
+ letter-spacing:-.015em;
+ color:#f2f2f6!important;
+}
+
+/* 2. Clean View / Zen Mode (Tab or HUD button — full-width photo inspection) */
+body.zen-view aside,
+body.zen-view #multi-dock,
+body.zen-view #tool-dock{
+ display:none!important;
+}
+body.zen-view #stage{
+ width:100%!important;
+}
+
+/* 3. Spacious 4x2 Icon-Guided Workspace Mode Cards on Homepage */
+.home-modes-sec{
+ max-width:920px!important;
+ margin:4px auto 12px!important;
+}
+.home-modes-meta{
+ display:inline-flex;
+ align-items:center;
+ gap:10px;
+}
+.home-modes-hint{
+ font-size:12px!important;
+ color:#9a9aaa!important;
+}
+.home-studio-modes{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:10px!important;
+}
+.hsm-card{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ justify-content:flex-start!important;
+ gap:5px!important;
+ padding:13px 14px!important;
+ min-height:94px!important;
+ border-radius:11px!important;
+ background:#1b1b21!important;
+ border:1px solid rgba(255,255,255,.075)!important;
+ text-align:left;
+ cursor:pointer;
+ transition:background .14s ease,border-color .14s ease,transform .14s ease;
+}
+.hsm-card:hover{
+ background:#23232b!important;
+ border-color:rgba(255,255,255,.16)!important;
+ transform:translateY(-1px);
+}
+.hsm-head{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ width:100%;
+}
+.hsm-ic{
+ width:26px;
+ height:26px;
+ border-radius:7px;
+ display:inline-grid;
+ place-items:center;
+ background:rgba(255,255,255,.06);
+ color:#e4e4ee;
+ flex:none;
+}
+.hsm-ic svg{
+ width:14px;
+ height:14px;
+ stroke:currentColor;
+ fill:none;
+ stroke-width:1.85;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+.hsm-card strong{
+ font-size:13.5px!important;
+ font-weight:600!important;
+ color:#f4f4f8!important;
+ letter-spacing:-.015em;
+}
+.hsm-desc{
+ font-size:12px!important;
+ line-height:1.38;
+ color:#a8a8b8!important;
+}
+.hsm-tools{
+ font-size:11px!important;
+ color:#7e7e90!important;
+ margin-top:auto;
+ padding-top:2px;
+}
+.hsm-card.on{
+ background:#f0f0f4!important;
+ border-color:transparent!important;
+}
+.hsm-card.on .hsm-ic{
+ background:rgba(18,18,21,.1)!important;
+ color:#121215!important;
+}
+.hsm-card.on strong{color:#121215!important}
+.hsm-card.on .hsm-desc{color:#3c3c48!important}
+.hsm-card.on .hsm-tools{color:#5e5e6e!important}
+
+/* 4. Upgraded 2-Column Header Mode Dropdown with Icons & Alt+1..8 Shortcuts */
+#hdr-mode-menu{
+ width:420px!important;
+ max-width:calc(100vw - 24px);
+ padding:10px!important;
+ border-radius:12px!important;
+ background:#19191f!important;
+ border:1px solid rgba(255,255,255,.12)!important;
+ box-shadow:0 18px 48px rgba(0,0,0,.68)!important;
+}
+.smm-head{
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ padding:2px 6px 10px!important;
+ margin-bottom:8px!important;
+}
+.smm-head strong{font-size:13px!important;color:#f5f5f8!important}
+.smm-head small{display:block;font-size:11.5px!important;color:#9898a8!important;margin-top:1px}
+.smm-all-btn{
+ min-height:24px!important;
+ padding:2px 9px!important;
+ border-radius:6px!important;
+ background:#282830!important;
+ border:1px solid rgba(255,255,255,.1)!important;
+ color:#f2f2f5!important;
+ font-size:11.5px!important;
+ font-weight:500!important;
+ cursor:pointer;
+}
+.smm-all-btn:hover{background:#34343e!important}
+.smm-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:6px;
+}
+.smm-grid button{
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ gap:4px;
+ padding:9px 10px!important;
+ min-height:0!important;
+ border-radius:8px!important;
+ background:#212128!important;
+ border:1px solid rgba(255,255,255,.06)!important;
+ text-align:left;
+ cursor:pointer;
+ transition:background .12s ease,border-color .12s ease;
+}
+.smm-grid button:hover{
+ background:#2a2a33!important;
+ border-color:rgba(255,255,255,.14)!important;
+}
+.smm-grid button.on{
+ background:#f0f0f4!important;
+ border-color:transparent!important;
+}
+.smm-top{
+ width:100%;
+ display:flex;
+ align-items:center;
+ gap:7px;
+}
+.smm-ic{
+ width:22px;
+ height:22px;
+ border-radius:6px;
+ display:inline-grid;
+ place-items:center;
+ background:rgba(255,255,255,.07);
+ color:#e4e4ee;
+ flex:none;
+}
+.smm-ic svg{
+ width:13px;
+ height:13px;
+ stroke:currentColor;
+ fill:none;
+ stroke-width:1.85;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+.smm-top strong{
+ font-size:12.5px;
+ font-weight:600;
+ color:#f4f4f8;
+ flex:1;
+}
+.smm-top kbd{
+ font-family:inherit;
+ font-size:10px;
+ font-weight:500;
+ color:#8f8fa0;
+ background:rgba(255,255,255,.06);
+ padding:1px 5px;
+ border-radius:4px;
+}
+.smm-grid button small{
+ font-size:11.2px;
+ color:#9a9aaa;
+ line-height:1.35;
+}
+.smm-grid button.on .smm-ic{background:rgba(18,18,21,.1);color:#121215}
+.smm-grid button.on strong{color:#121215!important}
+.smm-grid button.on small{color:#484856!important}
+.smm-grid button.on kbd{background:rgba(18,18,21,.1);color:#3c3c48}
+
+/* 5. Whisper-Clean Active Mode Banner at Top of Sidebar */
+#aside-mode-banner{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ padding:7px 12px;
+ background:#151519;
+ border-bottom:1px solid rgba(255,255,255,.065);
+ flex-shrink:0;
+}
+#aside-mode-banner[hidden]{display:none!important}
+.amb-left{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ min-width:0;
+}
+.amb-dot{
+ width:6px;
+ height:6px;
+ border-radius:50%;
+ background:#f0f0f4;
+ flex:none;
+}
+.amb-left strong{
+ font-size:12px;
+ font-weight:600;
+ color:#f2f2f6;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+.amb-acts{
+ display:inline-flex;
+ gap:4px;
+ flex:none;
+}
+.amb-acts button{
+ min-height:23px!important;
+ padding:2px 8px!important;
+ border-radius:5px!important;
+ background:#24242b!important;
+ border:1px solid rgba(255,255,255,.08)!important;
+ color:#d8d8e4!important;
+ font-size:11px!important;
+ font-weight:500!important;
+ cursor:pointer;
+}
+.amb-acts button:hover{
+ background:#30303a!important;
+ color:#ffffff!important;
+}
+
+@media (max-width:920px){
+ .home-studio-modes{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:520px){
+ .smm-grid{grid-template-columns:1fr!important}
+}

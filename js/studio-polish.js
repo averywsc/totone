@@ -260,12 +260,32 @@ window.addEventListener('drop',e=>{
  window._totoneSyncSliderFills=syncAllSliders;
 })();
 
-/* ========== 9. Universal Escape Dismiss for Menus & Drawers ========== */
+/* ========== 9. Universal Escape Dismiss & Clean View (Tab) ========== */
 window.addEventListener('keydown',e=>{
- if(e.key!=='Escape')return;
- ['split-panel-menu','hdr-more-menu','hdr-mode-menu','canvas-ctx-menu','all-layers-drawer','all-masks-drawer'].forEach(id=>{
-  const el=$(id);
-  if(el&&!el.hidden)el.hidden=true;
- });
+ if(e.key==='Escape'){
+  ['split-panel-menu','hdr-more-menu','hdr-mode-menu','canvas-ctx-menu','all-layers-drawer','all-masks-drawer'].forEach(id=>{
+   const el=$(id);
+   if(el&&!el.hidden)el.hidden=true;
+  });
+  return;
+ }
+ if(e.key==='Tab'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')&&!document.querySelector('dialog[open]')){
+  const emp=$('empty'),cv=$('c');
+  const hasImg=cv&&getComputedStyle(cv).display!=='none'&&(!emp||getComputedStyle(emp).display==='none');
+  if(hasImg){e.preventDefault();toggleCleanView()}
+ }
 });
+function toggleCleanView(force){
+ const on=typeof force==='boolean'?force:!document.body.classList.contains('zen-view');
+ document.body.classList.toggle('zen-view',on);
+ const btn=$('hud-zen');
+ if(btn){
+  btn.classList.toggle('on',on);
+  btn.setAttribute('aria-pressed',String(on));
+  btn.textContent=on?'Show Panels':'Clean View';
+ }
+ setTimeout(()=>window.dispatchEvent(new Event('resize')),40);
+}
+$('hud-zen')?.addEventListener('click',()=>toggleCleanView());
+window._totoneToggleCleanView=toggleCleanView;
 })();
