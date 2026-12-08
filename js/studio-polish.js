@@ -228,4 +228,35 @@ window.addEventListener('drop',e=>{
   asideEl.classList.remove('sheet-peek','dragging');
  });
 })();
+
+/* ========== 8. Live Center-Origin & Unipolar Slider Progress Fill ========== */
+(function initSliderFills(){
+ function syncSliderFill(el){
+  if(!el||el.type!=='range'||el.classList.contains('lr-track'))return;
+  const min=parseFloat(el.min);const max=parseFloat(el.max);
+  const lo=Number.isFinite(min)?min:0,hi=Number.isFinite(max)?max:100;
+  const val=parseFloat(el.value);const v=Number.isFinite(val)?val:lo;
+  const span=Math.max(1e-6,hi-lo);
+  const pct=Math.max(0,Math.min(100,((v-lo)/span)*100));
+  if(lo<0&&hi>0){
+   const zero=Math.max(0,Math.min(100,((0-lo)/span)*100));
+   el.style.setProperty('--s-a',Math.min(zero,pct).toFixed(2)+'%');
+   el.style.setProperty('--s-b',Math.max(zero,pct).toFixed(2)+'%');
+  }else{
+   el.style.setProperty('--s-a','0%');
+   el.style.setProperty('--s-b',pct.toFixed(2)+'%');
+  }
+ }
+ function syncAllSliders(){
+  document.querySelectorAll('input[type="range"]').forEach(syncSliderFill);
+ }
+ document.addEventListener('input',e=>{if(e.target?.type==='range')syncSliderFill(e.target)},true);
+ document.addEventListener('change',e=>{if(e.target?.type==='range')syncSliderFill(e.target)},true);
+ document.addEventListener('click',e=>{
+  if(e.target?.closest?.('button'))setTimeout(syncAllSliders,30);
+ },true);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',syncAllSliders);
+ else syncAllSliders();
+ window._totoneSyncSliderFills=syncAllSliders;
+})();
 })();

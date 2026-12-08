@@ -5191,3 +5191,273 @@ body.ui-pro #lr-wb-pick{
  padding-top:10px;
  border-top:1px solid rgba(255,255,255,.065);
 }
+
+/* ============================================================
+   v12.2.0 Studio Craft UI & UX Polish Pass
+   Live slider fills, cleaner Layers/Presets, unified floating pills,
+   refined homepage & frosted dialogs
+   ============================================================ */
+
+/* 1. Live Unipolar & Center-Origin Slider Progress Fill */
+body.ui-pro input[type="range"]:not(.lr-track){
+ --s-a:0%;
+ --s-b:0%;
+ height:3px!important;
+ border-radius:999px!important;
+ background:linear-gradient(
+  to right,
+  rgba(255,255,255,.11) 0%,
+  rgba(255,255,255,.11) var(--s-a),
+  rgba(242,242,246,.82) var(--s-a),
+  rgba(242,242,246,.82) var(--s-b),
+  rgba(255,255,255,.11) var(--s-b),
+  rgba(255,255,255,.11) 100%
+ )!important;
+ cursor:pointer;
+}
+body.ui-pro input[type="range"]:not(.lr-track)::-webkit-slider-thumb{
+ width:12px!important;
+ height:12px!important;
+ border-radius:50%!important;
+ background:#f6f6f9!important;
+ border:1.5px solid #16161a!important;
+ box-shadow:0 1px 4px rgba(0,0,0,.55)!important;
+ transition:transform .12s ease,background .12s ease;
+}
+body.ui-pro input[type="range"]:not(.lr-track):hover::-webkit-slider-thumb,
+body.ui-pro input[type="range"]:not(.lr-track):active::-webkit-slider-thumb{
+ transform:scale(1.22);
+ background:#ffffff!important;
+}
+body.ui-pro aside label:has(input[type="range"]){
+ padding:3px 6px;
+ margin:2px -6px!important;
+ border-radius:6px;
+ transition:background .12s ease;
+}
+body.ui-pro aside label:has(input[type="range"]):hover{
+ background:rgba(255,255,255,.032);
+}
+body.ui-pro aside output{
+ font-variant-numeric:tabular-nums;
+ color:#a8a8b6;
+ font-size:11px;
+}
+
+/* 2. Streamlined Layers Panel & Calm Monochrome Selection States */
+body.ui-pro .lyr-top-acts{
+ margin:0 0 8px!important;
+}
+body.ui-pro .lyr-top-acts button{
+ flex:1 1 auto;
+ min-height:30px!important;
+ padding:4px 8px!important;
+ font-size:11.5px!important;
+}
+body.ui-pro .lyr-blend-card{
+ padding:10px 11px;
+ margin:10px 0 8px;
+ border-radius:9px;
+ background:#151519;
+ border:1px solid rgba(255,255,255,.06);
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+}
+body.ui-pro .lyr-blend-card label{
+ margin:0!important;
+}
+body.ui-pro .lyr-bm-strip{
+ display:flex!important;
+ flex-wrap:nowrap!important;
+ overflow-x:auto;
+ gap:4px!important;
+ padding:2px 0 2px;
+ margin:2px 0 0!important;
+ scrollbar-width:none;
+}
+body.ui-pro .lyr-bm-strip::-webkit-scrollbar{display:none}
+body.ui-pro .lyr-bm-strip button{
+ flex:none!important;
+ height:24px!important;
+ min-height:24px!important;
+ padding:0 9px!important;
+ font-size:11px!important;
+}
+body.ui-pro .lrow{
+ padding:6px 8px!important;
+ border-radius:8px!important;
+ background:#1e1e24!important;
+ border:1px solid rgba(255,255,255,.055)!important;
+ transition:background .12s ease,border-color .12s ease;
+}
+body.ui-pro .lrow:hover{
+ background:#25252d!important;
+ border-color:rgba(255,255,255,.12)!important;
+}
+body.ui-pro .lrow.on,
+body.ui-pro .gp-card.on,
+body.ui-pro .page-card.on{
+ background:#282832!important;
+ border-color:rgba(242,242,246,.55)!important;
+ box-shadow:inset 0 0 0 1px rgba(242,242,246,.22)!important;
+}
+body.ui-pro .lyr-more-sec{
+ margin:4px 0!important;
+}
+
+/* 3. Unified Frosted Darkroom Floating Canvas Overlays */
+body.ui-pro #layer-float-bar,
+body.ui-pro #brush-exit-bar,
+body.ui-pro #all-layers-btn,
+body.ui-pro #all-masks-btn,
+body.ui-pro #toast{
+ background:rgba(22,22,26,.92)!important;
+ backdrop-filter:blur(12px)!important;
+ border:1px solid rgba(255,255,255,.09)!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.52)!important;
+ color:#ededf2!important;
+}
+body.ui-pro #layer-float-bar{
+ padding:4px 6px!important;
+ border-radius:10px!important;
+ gap:3px!important;
+}
+body.ui-pro #layer-float-bar button{
+ min-height:26px!important;
+ padding:2px 8px!important;
+ border-radius:6px!important;
+ border:0!important;
+ background:transparent!important;
+ color:#d0d0dc!important;
+ font-size:11.5px!important;
+ font-weight:500!important;
+}
+body.ui-pro #layer-float-bar button:hover{
+ background:rgba(255,255,255,.09)!important;
+ color:#ffffff!important;
+}
+body.ui-pro #layer-float-bar button.on{
+ background:#ececef!important;
+ color:#121215!important;
+ font-weight:600!important;
+}
+body.ui-pro #layer-float-bar button[data-fl="del"]:hover{
+ background:rgba(220,38,38,.24)!important;
+ color:#fca5a5!important;
+}
+body.ui-pro #brush-exit-bar{
+ border-radius:999px!important;
+ padding:5px 7px 5px 14px!important;
+ gap:10px!important;
+ font-size:12px!important;
+}
+body.ui-pro #brush-exit-bar button{
+ border-radius:999px!important;
+ min-height:26px!important;
+ padding:2px 12px!important;
+ font-size:11.5px!important;
+}
+body.ui-pro #all-layers-btn,
+body.ui-pro #all-masks-btn{
+ border-radius:999px!important;
+ padding:5px 11px!important;
+ font-size:11.5px!important;
+ font-weight:500!important;
+}
+body.ui-pro #all-layers-btn:hover,
+body.ui-pro #all-masks-btn:hover{
+ background:rgba(36,36,44,.95)!important;
+ color:#ffffff!important;
+}
+body.ui-pro #toast{
+ border-radius:999px!important;
+ padding:8px 16px!important;
+ font-size:12px!important;
+ font-weight:500!important;
+ letter-spacing:-.005em;
+}
+
+/* 4. Calm Refined Homepage Craft */
+body.ui-pro #empty.studio-home{
+ background:#16161a!important;
+ border:1px solid rgba(255,255,255,.075)!important;
+ border-radius:14px!important;
+ box-shadow:0 20px 56px rgba(0,0,0,.55)!important;
+}
+body.ui-pro .home-actions .home-act{
+ background:#1c1c22!important;
+ border:1px solid rgba(255,255,255,.065)!important;
+ border-radius:11px!important;
+ padding:11px 6px!important;
+ transition:background .14s ease,border-color .14s ease,transform .14s ease;
+}
+body.ui-pro .home-actions .home-act:hover{
+ background:#24242c!important;
+ border-color:rgba(255,255,255,.15)!important;
+ transform:translateY(-1px);
+}
+body.ui-pro .home-actions .home-act:not(.pri) .ha-ic{
+ background:#25252d!important;
+ border-color:rgba(255,255,255,.07)!important;
+ color:#e4e4ec!important;
+}
+body.ui-pro .home-actions .home-act.pri .ha-ic{
+ background:#2f7cf6!important;
+ color:#ffffff!important;
+}
+body.ui-pro .empty-presets button{
+ background:#1c1c22!important;
+ border:1px solid rgba(255,255,255,.065)!important;
+ border-radius:9px!important;
+ transition:background .14s ease,border-color .14s ease,transform .14s ease;
+}
+body.ui-pro .empty-presets button:hover{
+ background:#24242c!important;
+ border-color:rgba(255,255,255,.15)!important;
+ transform:translateY(-1px);
+}
+
+/* 5. Frosted Dialogs, Spotlight Command Palette & Tactile Focus */
+body.ui-pro dialog.studio-dialog{
+ background:#18181d!important;
+ border:1px solid rgba(255,255,255,.1)!important;
+ border-radius:12px!important;
+ box-shadow:0 24px 64px rgba(0,0,0,.72)!important;
+}
+body.ui-pro dialog.studio-dialog::backdrop{
+ background:rgba(8,8,11,.68)!important;
+ backdrop-filter:blur(5px)!important;
+}
+body.ui-pro #cmd-dialog{
+ padding:12px!important;
+}
+body.ui-pro #cmd-input{
+ height:38px!important;
+ border-radius:8px!important;
+ background:#111115!important;
+ border:1px solid rgba(255,255,255,.1)!important;
+ font-size:13px!important;
+ padding:0 12px!important;
+}
+body.ui-pro #cmd-list .cmd-item{
+ border-radius:7px!important;
+ padding:8px 10px!important;
+ transition:background .1s ease;
+}
+body.ui-pro #cmd-list .cmd-item.on,
+body.ui-pro #cmd-list .cmd-item:hover{
+ background:#ececef!important;
+ color:#121215!important;
+}
+body.ui-pro #cmd-list .cmd-item.on small,
+body.ui-pro #cmd-list .cmd-item:hover small{
+ color:#444452!important;
+}
+body.ui-pro button:active:not(:disabled){
+ transform:scale(.98);
+}
+body.ui-pro :focus-visible{
+ outline:1.5px solid rgba(242,242,246,.65)!important;
+ outline-offset:1px;
+}

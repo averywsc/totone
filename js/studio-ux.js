@@ -26,6 +26,8 @@ function positionFloatBar(){
  if(lkBtn)lkBtn.textContent=active.lk?'Unlock':'Lock';
  const wpBtn=floatBar.querySelector('[data-fl="warp"]');
  if(wpBtn){wpBtn.hidden=!active.shape;wpBtn.classList.toggle('on',active.shape?.warp==='custom')}
+ const crBtn=floatBar.querySelector('[data-fl="crop"]');
+ if(crBtn){crBtn.hidden=!!active.tx;crBtn.classList.toggle('on',typeof cropMode!=='undefined'&&!!cropMode)}
  const opSlider=$('fl-op');
  if(opSlider&&document.activeElement!==opSlider)opSlider.value=Math.round((active.op??1)*100);
 }
@@ -41,6 +43,11 @@ floatBar.onclick=e=>{
   document.querySelector('.tabs [data-t="design"]')?.click();
   $('sh-warp-custom-btn')?.click();
   $('shape-edit')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+ }
+ else if(actName==='crop')$('lcrop')?.click();
+ else if(actName==='smooth'){
+  if(tab!=='layers'){document.querySelector('#cat-tabs [data-cat="layers"]')?.click();document.querySelector('.tabs [data-t="layers"]')?.click()}
+  $('edge-start')?.click();
  }
  else if(actName==='dup')$('ldup').click();
  else if(actName==='flip')$('lflip').click();

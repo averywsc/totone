@@ -1,13 +1,13 @@
 /* Totone PWA Offline Service Worker (Network-First so updates apply immediately, offline cache fallback) */
-const CACHE='totone-app-v12.1';
+const CACHE='totone-app-v12.2';
 const CORE=[
  './','./index.html','./manifest.json','./og-preview.png',
- './css/core.css?v=5','./css/studio.css?v=4','./css/studio-pro-ui.css?v=48','./css/seo-landing.css',
+ './css/core.css?v=5','./css/studio.css?v=4','./css/studio-pro-ui.css?v=49','./css/seo-landing.css',
  './js/seo-landing.js',
- './js/core.js?v=102','./js/studio-canva.js?v=98','./js/studio-ps.js?v=118','./js/studio-ux.js?v=117',
+ './js/core.js?v=102','./js/studio-canva.js?v=98','./js/studio-ps.js?v=118','./js/studio-ux.js?v=122',
  './js/studio-lightroom.js','./js/studio-ai.js?v=932','./js/studio-pro.js',
  './js/studio-settings.js?v=120','./js/studio-magic.js?v=97','./js/studio-power.js',
- './js/studio-overlays.js','./js/studio-lab10.js','./js/studio-polish.js?v=120',
+ './js/studio-overlays.js','./js/studio-lab10.js','./js/studio-polish.js?v=122',
  './js/studio-cutout-pro.js?v=121','./js/studio-sessions.js?v=85','./js/studio-pages.js?v=87',
  './js/studio-ultimate.js?v=99','./js/studio-nextgen.js?v=941','./js/studio-wave6.js',
  './js/studio-wave7.js','./js/studio-crop-pro.js','./js/studio-polaroid.js','./js/studio-stickers.js','./js/studio-creative.js','./js/studio-fontmaker.js','./js/studio-masking.js?v=97','./js/studio-hf-open.js?v=932','./js/studio-toolkit.js?v=932','./js/studio-moodboard.js?v=89','./js/studio-rulers.js?v=98','./js/studio-gradmap-pro.js?v=94','./js/studio-contextmenu.js?v=932','./js/studio-media-batch.js?v=97','./js/studio-v9.js?v=97','./js/studio-printsize.js?v=121','./js/studio-mosaic.js?v=103','./js/studio-workspace.js?v=120','./js/studio-ascii.js?v=120','./js/studio-modes.js?v=120','./js/studio-extend.js'
