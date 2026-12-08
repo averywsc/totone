@@ -738,27 +738,109 @@ function flat(rb){const ok=!cdirty&&fcache&&fcache.width===W&&fcache.height===H;
 const EXT=l=>[l.cv.width*(1-l.cl-l.cr)*l.s/2,l.cv.height*(1-l.ct-l.cb)*l.s/2];
 const LOC=(l,p)=>{const a=p[0]-l.x,b=p[1]-l.y,c0=Math.cos(l.r),s0=Math.sin(l.r);return[a*c0+b*s0,-a*s0+b*c0]};
 const KK=()=>W/(c.getBoundingClientRect().width||W);
+function getLayerCropBox(l){
+ const w=l.cv.width,h=l.cv.height;
+ const x0=Math.max(0,Math.min(w-1,Math.round((l.cl||0)*w)));
+ const y0=Math.max(0,Math.min(h-1,Math.round((l.ct||0)*h)));
+ const x1=Math.max(x0+1,Math.min(w,Math.round((1-(l.cr||0))*w)));
+ const y1=Math.max(y0+1,Math.min(h,Math.round((1-(l.cb||0))*h)));
+ return [x0,y0,x1-x0,y1-y0,x1,y1];
+}
+function commitLayerCrop(l,silent){
+ if(!l||l.lk||l.tx||!l.cv)return false;
+ if(!l.cl&&!l.cr&&!l.ct&&!l.cb)return false;
+ const iw=l.cv.width,ih=l.cv.height;
+ const [cx0,cy0,cw,ch]=getLayerCropBox(l);
+ if(cw>=iw&&ch>=ih){l.cl=l.cr=l.ct=l.cb=0;return false}
+ if(!silent)pushU(mkSnap('p'));
+ if(!l.cropOrig){
+  l.cropOrig={cv:l.cv,d:l.d,o:l.o,mask:l.mask,cl:l.cl,cr:l.cr,ct:l.ct,cb:l.cb};
+ }else{
+  const oc=l.cropOrig,ow=oc.cv.width,oh=oc.cv.height;
+  const visW=ow*(1-oc.cl-oc.cr),visH=oh*(1-oc.ct-oc.cb);
+  l.cropOrig={...oc,
+   cl:oc.cl+(l.cl*visW)/ow,cr:oc.cr+(l.cr*visW)/ow,
+   ct:oc.ct+(l.ct*visH)/oh,cb:oc.cb+(l.cb*visH)/oh
+  };
+ }
+ const ncv=bc(cw,ch),ng=ncv.getContext('2d',{willReadFrequently:true});
+ ng.drawImage(l.cv,cx0,cy0,cw,ch,0,0,cw,ch);
+ const nd=ng.getImageData(0,0,cw,ch);
+ let no=null;
+ if(l.o){
+  const ocv=bc(iw,ih);ocv.getContext('2d').putImageData(l.o,0,0);
+  const nocv=bc(cw,ch),nog=nocv.getContext('2d',{willReadFrequently:true});
+  nog.drawImage(ocv,cx0,cy0,cw,ch,0,0,cw,ch);
+  no=nog.getImageData(0,0,cw,ch);
+ }
+ let nmask=l.mask;
+ if(l.mask){
+  const mcv=bc(cw,ch),mg=mcv.getContext('2d');
+  mg.drawImage(l.mask,cx0,cy0,cw,ch,0,0,cw,ch);
+  nmask=mcv;
+ }
+ // Keep exact world position centered on the cropped pixel box
+ const oldMx=iw*(1+l.cl-l.cr)/2,oldMy=ih*(1+l.ct-l.cb)/2;
+ const newMx=cx0+cw/2,newMy=cy0+ch/2;
+ const dx=(newMx-oldMx)*l.s*(l.fl?-1:1),dy=(newMy-oldMy)*l.s;
+ const c0=Math.cos(l.r),s0=Math.sin(l.r);
+ l.x+=c0*dx-s0*dy;l.y+=s0*dx+c0*dy;
+ l.cv=ncv;l.d=nd;l.o=no;l.mask=nmask;
+ l.cl=l.cr=l.ct=l.cb=0;
+ l.ver=(l.ver||0)+1;
+ maskViews.delete(l);
+ l.sil=null;l.gc=null;l.tnc=null;l.thumb=null;
+ return true;
+}
+function resetLayerCrop(l){
+ if(!l||l.lk)return;
+ if(l.cropOrig){
+  const oc=l.cropOrig,ow=oc.cv.width,oh=oc.cv.height;
+  const ox=(oc.cl-oc.cr)/2*ow*l.s*(l.fl?-1:1),oy=(oc.ct-oc.cb)/2*oh*l.s,c0=Math.cos(l.r),s0=Math.sin(l.r);
+  l.x-=c0*ox-s0*oy;l.y-=s0*ox+c0*oy;
+  l.cv=oc.cv;l.d=oc.d;l.o=oc.o;l.mask=oc.mask;l.cropOrig=null;
+ }else{
+  const ox=(l.cl-l.cr)/2*l.cv.width*l.s*(l.fl?-1:1),oy=(l.ct-l.cb)/2*l.cv.height*l.s,c0=Math.cos(l.r),s0=Math.sin(l.r);
+  l.x-=c0*ox-s0*oy;l.y-=s0*ox+c0*oy;
+ }
+ l.cl=l.cr=l.ct=l.cb=0;
+ l.ver=(l.ver||0)+1;
+ maskViews.delete(l);
+ l.sil=null;l.gc=null;l.tnc=null;l.thumb=null;
+}
+window._totoneCommitLayerCrop=commitLayerCrop;
+window._totoneResetLayerCrop=resetLayerCrop;
 function drawHandles(){const l=active,k=KK(),[hw,hh]=EXT(l),hs=7.5*k,pts=cropMode?[[-hw,0],[hw,0],[0,-hh],[0,hh],[-hw,-hh],[hw,-hh],[-hw,hh],[hw,hh]]:[[-hw,-hh],[hw,-hh],[-hw,hh],[hw,hh]];
   ctx.save();ctx.translate(l.x,l.y);ctx.rotate(l.r);
   if(cropMode&&l.cv){
-   // Ghosted full uncropped layer preview so you can see what is being cropped on white or black docs
+   // Ghosted full uncropped layer preview with dark scrim over trimmed-out margins
    const fw=l.cv.width*l.s,fh=l.cv.height*l.s;
    const ox=(l.cr-l.cl)*fw/2,oy=(l.cb-l.ct)*fh/2;
-   ctx.save();ctx.globalAlpha=0.28;if(l.fl)ctx.scale(-1,1);
-   ctx.drawImage(l.cv,-fw/2+(l.fl?-ox:ox),-fh/2+oy,fw,fh);
+   const gx=-fw/2+(l.fl?-ox:ox),gy=-fh/2+oy;
+   ctx.save();
+   ctx.beginPath();ctx.rect(gx,gy,fw,fh);ctx.rect(hw,-hh,-hw*2,hh*2);ctx.clip('evenodd');
+   ctx.globalAlpha=0.38;if(l.fl){ctx.save();ctx.scale(-1,1);ctx.drawImage(l.cv,-gx-fw,gy,fw,fh);ctx.restore()}else ctx.drawImage(l.cv,gx,gy,fw,fh);
+   ctx.globalAlpha=1;ctx.fillStyle='rgba(8,10,14,0.52)';ctx.fillRect(gx,gy,fw,fh);
    ctx.restore();
    // Subtle rule-of-thirds inside crop box with dark + light contrast
-   ctx.strokeStyle='rgba(15,23,42,0.45)';ctx.lineWidth=1.2*k;ctx.beginPath();
+   ctx.strokeStyle='rgba(255,255,255,0.34)';ctx.lineWidth=1*k;ctx.beginPath();
    for(const f of [-1/3,1/3]){ctx.moveTo(hw*f,-hh);ctx.lineTo(hw*f,hh);ctx.moveTo(-hw,hh*f);ctx.lineTo(hw,hh*f)}
    ctx.stroke();
-   // High-contrast dark + cobalt double frame so it is crystal clear on pure white documents
-   for(const[col,w]of[['#0f172a',4.5*k],['#38bdf8',2*k]]){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.strokeRect(-hw,-hh,hw*2,hh*2)}
-   // Pill bars on edges + bold corner handles
-   ctx.fillStyle='#2563eb';ctx.strokeStyle='#0f172a';ctx.lineWidth=1.8*k;
-   const bw=14*k,bh=4.5*k;
+   // Crisp high-contrast double frame
+   for(const[col,w]of[['#0f172a',3.5*k],['#f8fafc',1.6*k]]){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.strokeRect(-hw,-hh,hw*2,hh*2)}
+   // Crisp corner L-brackets + centered edge pills
+   const arm=Math.min(18*k,hw*0.45,hh*0.45);
+   ctx.strokeStyle='#0f172a';ctx.lineWidth=6*k;ctx.lineCap='square';
+   for(const[cx,cy,sx,sy]of[[-hw,-hh,1,1],[hw,-hh,-1,1],[-hw,hh,1,-1],[hw,hh,-1,-1]]){
+    ctx.beginPath();ctx.moveTo(cx+sx*arm,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy+sy*arm);ctx.stroke();
+   }
+   ctx.strokeStyle='#ffffff';ctx.lineWidth=3*k;
+   for(const[cx,cy,sx,sy]of[[-hw,-hh,1,1],[hw,-hh,-1,1],[-hw,hh,1,-1],[hw,hh,-1,-1]]){
+    ctx.beginPath();ctx.moveTo(cx+sx*arm,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy+sy*arm);ctx.stroke();
+   }
+   ctx.fillStyle='#ffffff';ctx.strokeStyle='#0f172a';ctx.lineWidth=1.6*k;
+   const bw=Math.min(15*k,hw*0.35),bh=3.2*k;
    for(const[x,y,w0,h0]of[[0,-hh,bw,bh],[0,hh,bw,bh],[-hw,0,bh,bw],[hw,0,bh,bw]]){ctx.fillRect(x-w0,y-h0,w0*2,h0*2);ctx.strokeRect(x-w0,y-h0,w0*2,h0*2)}
-   ctx.fillStyle='#ffffff';
-   for(const[x,y]of[[-hw,-hh],[hw,-hh],[-hw,hh],[hw,hh]]){ctx.fillRect(x-hs,y-hs,hs*2,hs*2);ctx.strokeRect(x-hs,y-hs,hs*2,hs*2)}
   }else{
    for(const[col,w]of[['#0f172a',4*k],['#38bdf8',1.6*k]]){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.strokeRect(-hw,-hh,hw*2,hh*2);ctx.beginPath();ctx.moveTo(0,-hh);ctx.lineTo(0,-hh-30*k);ctx.stroke();ctx.beginPath();ctx.arc(0,-hh-30*k,hs,0,7);ctx.stroke()}
    ctx.fillStyle='#ffffff';ctx.strokeStyle='#0f172a';ctx.lineWidth=1.8*k;for(const[x,y]of pts){ctx.fillRect(x-hs,y-hs,hs*2,hs*2);ctx.strokeRect(x-hs,y-hs,hs*2,hs*2)}
@@ -787,20 +869,47 @@ function drawHandles(){const l=active,k=KK(),[hw,hh]=EXT(l),hs=7.5*k,pts=cropMod
    ctx.restore();
   }
 }
-function layerHit(l,p){const k=KK(),[u,v]=LOC(l,p),[hw,hh]=EXT(l),t=cropMode?24*k:18*k,Hs=cropMode?{l:[-hw,0],r:[hw,0],t:[0,-hh],b:[0,hh],ctl:[-hw,-hh],ctr:[hw,-hh],cbl:[-hw,hh],cbr:[hw,hh]}:{tl:[-hw,-hh],tr:[hw,-hh],bl:[-hw,hh],br:[hw,hh],rot:[0,-hh-30*k]};
-  for(const n in Hs)if(hyp(u-Hs[n][0],v-Hs[n][1])<t)return n;return Math.abs(u)<=hw&&Math.abs(v)<=hh?'body':null}
-function setLayerCropMode(on){
-  cropMode=!!on&&!!active&&!active.lk&&!active.tx;
-  const bar=$('brush-exit-bar'),lbl=$('brush-exit-lbl');
-  if(bar&&lbl){
-    if(cropMode){lbl.textContent='Cropping layer - drag handles or press Enter / Esc';bar.hidden=false}
-    else if(lbl.textContent.startsWith('Cropping layer')){bar.hidden=true}
+function layerHit(l,p){
+  const k=KK(),[u,v]=LOC(l,p),[hw,hh]=EXT(l),t=cropMode?24*k:18*k;
+  if(cropMode){
+    const corners={ctl:[-hw,-hh],ctr:[hw,-hh],cbl:[-hw,hh],cbr:[hw,hh]};
+    for(const n in corners)if(hyp(u-corners[n][0],v-corners[n][1])<t)return n;
+    const et=16*k;
+    if(Math.abs(u+hw)<et&&Math.abs(v)<=hh+et)return 'l';
+    if(Math.abs(u-hw)<et&&Math.abs(v)<=hh+et)return 'r';
+    if(Math.abs(v+hh)<et&&Math.abs(u)<=hw+et)return 't';
+    if(Math.abs(v-hh)<et&&Math.abs(u)<=hw+et)return 'b';
+    return Math.abs(u)<=hw&&Math.abs(v)<=hh?'body':null;
   }
+  const Hs={tl:[-hw,-hh],tr:[hw,-hh],bl:[-hw,hh],br:[hw,hh],rot:[0,-hh-30*k]};
+  for(const n in Hs)if(hyp(u-Hs[n][0],v-Hs[n][1])<t)return n;
+  return Math.abs(u)<=hw&&Math.abs(v)<=hh?'body':null;
+}
+function setLayerCropMode(on,applyOnExit){
+  const wasCrop=cropMode;
+  if(!on&&wasCrop&&applyOnExit&&active&&(active.cl||active.cr||active.ct||active.cb)){
+    commitLayerCrop(active);
+    if(typeof showToast==='function')showToast('Layer crop applied',1100);
+  }
+  cropMode=!!on&&!!active&&!active.lk&&!active.tx;
+  const bar=$('brush-exit-bar'),lbl=$('brush-exit-lbl'),btn=$('brush-exit-btn');
+  if(bar&&lbl){
+    if(cropMode){
+      lbl.textContent='Cropping layer - drag any edge or corner (Enter applies)';
+      if(btn)btn.textContent='Apply Crop (Enter)';
+      bar.hidden=false;
+    }else if(lbl.textContent.startsWith('Cropping layer')){
+      if(btn)btn.textContent='Done (Esc)';
+      bar.hidden=true;
+    }
+  }
+  if(!cropMode)c.style.cursor='';
+  if($('lcrop-apply'))$('lcrop-apply').hidden=!cropMode&&!(active&&(active.cl||active.cr||active.ct||active.cb));
   refreshLayers();draw(true);
 }
 // Double-click any non-text image layer on the canvas to immediately crop it!
 c.addEventListener('dblclick',e=>{
-  if(!base||tab==='crop'||tab==='draw'||tab==='warp'||tab==='select')return;
+  if(!base||tab==='crop'||tab==='draw'||tab==='warp'||tab==='select'||brushKind())return;
   const p=pos(e);
   let hitLayer=null;
   for(let i=layers.length-1;i>=0;i--){
@@ -809,13 +918,19 @@ c.addEventListener('dblclick',e=>{
   }
   if(hitLayer&&!hitLayer.tx){
     active=hitLayer;
-    setLayerCropMode(!cropMode);
+    setLayerCropMode(!cropMode,cropMode);
   }
 });
 window.addEventListener('keydown',e=>{
-  if(cropMode&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();setLayerCropMode(false)}
+  if(cropMode&&e.key==='Enter'){e.preventDefault();setLayerCropMode(false,true)}
+  else if(cropMode&&e.key==='Escape'){e.preventDefault();setLayerCropMode(false,false)}
 });
-$('brush-exit-btn')?.addEventListener('click',()=>{if(cropMode)setLayerCropMode(false)});
+$('brush-exit-btn')?.addEventListener('click',()=>{if(cropMode)setLayerCropMode(false,true)});
+c.addEventListener('pointermove',e=>{
+  if(!cropMode||!active||down||brushKind())return;
+  const h=layerHit(active,pos(e));
+  c.style.cursor=h==='l'||h==='r'?'ew-resize':h==='t'||h==='b'?'ns-resize':h==='ctl'||h==='cbr'?'nwse-resize':h==='ctr'||h==='cbl'?'nesw-resize':h==='body'?'move':'';
+});
 function layerBounds(l){
   const[hw,hh]=EXT(l),co=Math.abs(Math.cos(l.r)),si=Math.abs(Math.sin(l.r));
   const ex=hw*co+hh*si,ey=hw*si+hh*co;
@@ -836,7 +951,7 @@ function layerDown(e,p){
   if(pickKey&&active){const q=layerPix(active,p);if(q)$('tk').value=hex(q[0],q[1],q[2]);pickKey=false;$('tkp').classList.remove('on');return}
   let h=active&&active.vis?layerHit(active,p):null;
   if(!h){
-    if(cropMode){setLayerCropMode(false);return}
+    if(cropMode){setLayerCropMode(false,true);return}
     for(let i=layers.length-1;i>=0;i--){const l=layers[i];if(l.vis&&(tab!=='text'||l.tx)&&layerHit(l,p)==='body'){active=l;h='body';break}}
   }
   if(!h){active=null;refreshLayers();draw();return}
@@ -956,7 +1071,7 @@ function refreshLayers(){const a=active;$('lctl').hidden=!a;$('lnote').hidden=la
   syncTextPanel();maskControls();if(tab==='glints')syncGlintTool();
   $('edit-glints').hidden=!(a?.overlay&&OVK[a.overlay.i][1]==='photoGlints'&&!a.o);
   if(base&&tab==='layers'&&previewDocument!==orig)showOverlays();
-  if(a){$('bo').value=a.op*100;$('bov').textContent=Math.round(a.op*100)+'%';$('bs').value=Math.round(a.s*100);$('lr').value=Math.round(((a.r*180/Math.PI+180)%360+360)%360-180);$('bm').value=a.bm;$('bm').disabled=!!a.lk;$('lcrop').classList.toggle('on',cropMode)}
+  if(a){$('bo').value=a.op*100;$('bov').textContent=Math.round(a.op*100)+'%';$('bs').value=Math.round(a.s*100);$('lr').value=Math.round(((a.r*180/Math.PI+180)%360+360)%360-180);$('bm').value=a.bm;$('bm').disabled=!!a.lk;$('lcrop').classList.toggle('on',cropMode);$('lcrop').textContent=cropMode?'Done crop':'Crop';if($('lcrop-apply'))$('lcrop-apply').hidden=!cropMode&&!(a.cl||a.cr||a.ct||a.cb)}
   $('ltx').hidden=!(a&&a.tx);if(a&&a.tx){const t=a.tx;if($('txt').value!==t.t)$('txt').value=t.t;$('tfont').value=t.f;markFont(t.f);syncTx(t);$('tsz').value=t.sz;$('tcol').value=t.c;$('tw').value=t.w;$('tit').checked=t.it}syncFx()}
 const LS=(id,fn)=>{$(id).onpointerdown=()=>active&&pushU(mkSnap('p'));$(id).oninput=()=>{if(active){fn(active,+$(id).value);$('bov').textContent=Math.round(active.op*100)+'%';draw()}}};
 LS('bo',(l,v)=>l.op=v/100);LS('bs',(l,v)=>{if(!l.lk)l.s=v/100});LS('lr',(l,v)=>{if(!l.lk)l.r=v*Math.PI/180});
@@ -981,8 +1096,13 @@ $('file2').onchange=e=>{importLayerFiles(e.target.files);e.target.value=''};
 const act=(fn,free)=>()=>{if(!active||(active.lk&&!free))return;pushU(mkSnap('p'));fn(active);refreshLayers();draw()};
 $('lflip').onclick=act(l=>l.fl=!l.fl);$('lcen').onclick=act(l=>{l.x=W/2;l.y=H/2});
 $('lfit').onclick=act(l=>{l.s=Math.max(W/(l.cv.width*(1-l.cl-l.cr)),H/(l.cv.height*(1-l.ct-l.cb)));l.x=W/2;l.y=H/2});
-$('lcrop').onclick=()=>setLayerCropMode(!cropMode);
-$('lrc').onclick=act(l=>{const ox=(l.cl-l.cr)/2*l.cv.width*l.s*(l.fl?-1:1),oy=(l.ct-l.cb)/2*l.cv.height*l.s,c0=Math.cos(l.r),s0=Math.sin(l.r);l.x-=c0*ox-s0*oy;l.y-=s0*ox+c0*oy;l.cl=l.cr=l.ct=l.cb=0});
+$('lcrop').onclick=()=>setLayerCropMode(!cropMode,cropMode);
+$('lcrop-apply')?.addEventListener('click',()=>{
+  if(!active||active.lk)return;
+  if(commitLayerCrop(active)){setLayerCropMode(false,false);if(typeof showToast==='function')showToast('Layer crop applied',1100)}
+  else setLayerCropMode(false,false);
+});
+$('lrc').onclick=act(l=>resetLayerCrop(l));
 $('lup').onclick=act(l=>{const i=layers.indexOf(l);if(i<layers.length-1){layers[i]=layers[i+1];layers[i+1]=l}},1);
 $('ldn').onclick=act(l=>{const i=layers.indexOf(l);if(i>0){layers[i]=layers[i-1];layers[i-1]=l}},1);
 $('ldel').onclick=act(l=>{layers=layers.filter(x=>x!==l);active=layers[layers.length-1]||null},1);
@@ -1031,8 +1151,8 @@ const ss=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0||1)));return t*
 function aop(fn){const l=active;if(!l||l.lk)return;ensureO(l);pushU(mkSnap('layer',l));fn(l.d.data,l.cv.width,l.cv.height,l);syncL(l);refreshLayers();draw()}
 $('tkp').onclick=()=>{pickKey=!pickKey;$('tkp').classList.toggle('on',pickKey)};
 $('tkr').onclick=()=>aop(d=>{const k=rgb($('tk').value),tol=+$('ttl').value,band=Math.max(1,tol*+$('tsf').value/100);for(let i=0;i<d.length;i+=4)d[i+3]*=ss(tol,tol+band,wd(d[i],d[i+1],d[i+2],k))});
-$('tgf').onclick=()=>aop((d,iw,ih)=>{const dir=$('tgd').value,len=$('tgl').value/100;for(let y=0;y<ih;y++)for(let x=0;x<iw;x++){const pos=dir==='l'?x/iw:dir==='r'?1-x/iw:dir==='t'?y/ih:1-y/ih;d[(y*iw+x)*4+3]*=ss(0,len,pos)}});
-$('tef').onclick=()=>aop((d,iw,ih)=>{const r=Math.max(1,$('ted').value/100*Math.min(iw,ih)/2);for(let y=0;y<ih;y++)for(let x=0;x<iw;x++)d[(y*iw+x)*4+3]*=ss(0,r,Math.min(x,y,iw-1-x,ih-1-y))});
+$('tgf').onclick=()=>aop((d,iw,ih,l)=>{const [cx0,cy0,cw,ch,cx1,cy1]=getLayerCropBox(l),dir=$('tgd').value,len=$('tgl').value/100;for(let y=cy0;y<cy1;y++)for(let x=cx0;x<cx1;x++){const pos=dir==='l'?(x-cx0)/cw:dir==='r'?1-(x-cx0)/cw:dir==='t'?(y-cy0)/ch:1-(y-cy0)/ch;d[(y*iw+x)*4+3]*=ss(0,len,pos)}});
+$('tef').onclick=()=>aop((d,iw,ih,l)=>{const [cx0,cy0,cw,ch,cx1,cy1]=getLayerCropBox(l),r=Math.max(1,$('ted').value/100*Math.min(cw,ch)/2);for(let y=cy0;y<cy1;y++)for(let x=cx0;x<cx1;x++)d[(y*iw+x)*4+3]*=ss(0,r,Math.min(x-cx0,y-cy0,cx1-1-x,cy1-1-y))});
 $('tia').onclick=()=>aop(d=>{for(let i=3;i<d.length;i+=4)d[i]=255-d[i]});
 $('tra').onclick=()=>aop((d,iw,ih,l)=>{const o=l.o.data;for(let i=3;i<d.length;i+=4)d[i]=o[i]});
 const lumKey=lights=>aop(d=>{const th=+$('tth').value;for(let i=0;i<d.length;i+=4){const lum=d[i]*.299+d[i+1]*.587+d[i+2]*.114,t=ss(th-24,th+24,lum);d[i+3]*=lights?1-t:t}});
@@ -4962,7 +5082,12 @@ c.addEventListener('pointerdown',e=>{
  const st={id:e.pointerId,mode,mask,last:p,radius:+$(mask?'mask-brush-radius':'repair-radius').value};
  if(mask){
   st.l=active;if(!st.l||st.l.lk||!st.l.mask&&!['edge','refine'].includes(mode))return;
-  pushU(mkSnap('p'));const cv=bc(st.l.cv.width,st.l.cv.height);st.g=cv.getContext('2d');if(st.l.mask)st.g.drawImage(st.l.mask,0,0,cv.width,cv.height);else st.g.fillRect(0,0,cv.width,cv.height);st.l.mask=cv;st.inverse=layerMatrix(st.l).inverse();
+  if(cropMode)setLayerCropMode(false,false);
+  pushU(mkSnap('p'));const cv=bc(st.l.cv.width,st.l.cv.height);st.g=cv.getContext('2d');
+  const [cx0,cy0,cw,ch]=getLayerCropBox(st.l);
+  if(st.l.mask){st.g.drawImage(st.l.mask,cx0,cy0,cw,ch,cx0,cy0,cw,ch)}
+  else{st.g.fillStyle='#ffffff';st.g.fillRect(cx0,cy0,cw,ch)}
+  st.l.mask=cv;st.l.maskEnabled=true;st.inverse=layerMatrix(st.l).inverse();
   if(sel){st.stencil=layerSelectionStencil(st.l);st.tip=bc(1,1)}
   if(['edge','refine'].includes(mode))beginEdgeStroke(st);
  }else{
@@ -4979,6 +5104,7 @@ function flushCorrection(st){
   const [x0,y0,x1,y1]=st.dirty;
   st.g.putImageData(st.maskIm,0,0,x0,y0,x1-x0,y1-y0);
   st.dirty=null;
+  st.l.ver=(st.l.ver||0)+1;
   maskViews.delete(st.l);
  }
  draw();
@@ -5102,37 +5228,56 @@ $('mask-to-grade').onclick=()=>{if(maskChoice){film.gradeMask(maskChoice);jumpTo
 $('mask-to-fill').onclick=()=>{if(maskChoice){film.focusDouble();film.fillMask(maskChoice)}};
 function transformBank(matrix,w,h){maskBank=maskBank.map(m=>{const cv=bc(w,h),g=cv.getContext('2d');g.setTransform(matrix);g.drawImage(m.cv,0,0);return {...m,cv}})}
 function beginEdgeStroke(st){
- const w=st.l.cv.width,h=st.l.cv.height,source=bc(w,h),g=source.getContext('2d',{willReadFrequently:true});
- g.drawImage(st.l.cv,0,0);g.globalCompositeOperation='destination-in';g.drawImage(st.l.mask,0,0);
- const blurred=bc(w,h),bg=blurred.getContext('2d',{willReadFrequently:true});bg.filter='blur('+Math.max(.65,+$('edge-width').value/st.l.s)+'px)';bg.drawImage(source,0,0);
- st.edge=bg.getImageData(0,0,w,h).data;st.coverage=g.getImageData(0,0,w,h).data;
+ const w=st.l.cv.width,h=st.l.cv.height;
+ const [cx0,cy0,cw,ch,cx1,cy1]=getLayerCropBox(st.l);
+ const source=bc(w,h),g=source.getContext('2d',{willReadFrequently:true});
+ // Clip strictly to the active crop rectangle so cropped-off pixels are treated as transparent!
+ g.save();g.beginPath();g.rect(cx0,cy0,cw,ch);g.clip();
+ g.drawImage(st.l.cv,0,0);
+ g.globalCompositeOperation='destination-in';
+ g.drawImage(st.l.mask,0,0);
+ g.restore();
+ // Blur with transparent outer padding so outer & cropped borders always feather against alpha=0!
+ const blurPx=Math.max(1.5,(+$('edge-width').value||14)/Math.max(0.08,st.l.s));
+ const pad=Math.ceil(blurPx*2.5)+4;
+ const padCv=bc(w+pad*2,h+pad*2),pg=padCv.getContext('2d',{willReadFrequently:true});
+ pg.filter='blur('+blurPx+'px)';
+ pg.drawImage(source,pad,pad);
+ pg.filter='none';
+ st.edge=pg.getImageData(pad,pad,w,h).data;
+ st.coverage=g.getImageData(0,0,w,h).data;
  st.maskIm=st.g.getImageData(0,0,w,h);st.dirty=null;
- st.source=st.l.d.data;st.width=w;st.height=h;st.flow=+$('edge-flow').value/100;
+ st.source=st.l.d.data;st.width=w;st.height=h;
+ st.cropBox=[cx0,cy0,cx1,cy1];
+ st.featherW=Math.max(3,blurPx*1.65);
+ st.flow=+$('edge-flow').value/100;
  st.hard=Math.min(.99,+$('mask-hardness').value/100);
- st.step=Math.max(1,Math.round(+$('edge-width').value/st.l.s/2));
+ st.step=Math.max(1,Math.round(blurPx/2));
  if(st.stencil)st.limit=st.stencil.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
 }
 function brushEdge(st,p){
- const local=st.inverse.transformPoint(new DOMPoint(...p)),r=st.radius/st.l.s,x=Math.max(0,Math.floor(local.x-r)),y=Math.max(0,Math.floor(local.y-r));
+ const local=st.inverse.transformPoint(new DOMPoint(...p)),r=st.radius/Math.max(0.08,st.l.s),x=Math.max(0,Math.floor(local.x-r)),y=Math.max(0,Math.floor(local.y-r));
  const x1=Math.min(st.width,Math.ceil(local.x+r)),y1=Math.min(st.height,Math.ceil(local.y+r));
  if(x1<=x||y1<=y)return;
  const out=st.maskIm.data,step=st.step,hard=st.hard,invR=1/Math.max(1,r),r2=r*r,W0=st.width,H0=st.height;
  const src=st.source,edg=st.edge,cov=st.coverage,lim=st.limit,flow=st.flow,isRef=st.mode==='refine';
+ const [cx0,cy0,cx1,cy1]=st.cropBox,fw=st.featherW;
  for(let py=y;py<y1;py++){
   const dy0=py+.5-local.y,dy2=dy0*dy0,row=py*W0;
   for(let px=x;px<x1;px++){
    const dx0=px+.5-local.x,d2=dx0*dx0+dy2;if(d2>=r2)continue;
    const i=4*(row+px),alpha=src[i+3];if(!alpha)continue;
    const fall=1-ss(hard,1,Math.sqrt(d2)*invR);if(!fall)continue;
+   if(px<cx0||px>=cx1||py<cy0||py>=cy1){out[i+3]=0;continue}
    let coverage=edg[i+3];
    if(isRef&&coverage>1&&coverage<254){
     let sum=0,weight=0;
     const sr=src[i],sg=src[i+1],sb=src[i+2];
     for(let dy=-1;dy<=1;dy++){
-     const sy=py+dy*step;if(sy<0||sy>=H0){weight+=.2;continue}
+     const sy=py+dy*step;if(sy<cy0||sy>=cy1){weight+=.2;continue}
      const srow=sy*W0;
      for(let dx=-1;dx<=1;dx++){
-      const sx=px+dx*step;if(sx<0||sx>=W0){weight+=.2;continue}
+      const sx=px+dx*step;if(sx<cx0||sx>=cx1){weight+=.2;continue}
       const q=4*(srow+sx);
       const dist=Math.abs(src[q]-sr)+Math.abs(src[q+1]-sg)+Math.abs(src[q+2]-sb);
       const k=1/(1+dist*0.025+(dx*dx+dy*dy)*0.22);
@@ -5140,6 +5285,12 @@ function brushEdge(st,p){
      }
     }
     if(weight)coverage=sum/weight;
+   }
+   // Feather cropped & outer rectangular edges smoothly all the way to 0% transparent!
+   const dBorder=Math.min(px-cx0,cx1-1-px,py-cy0,cy1-1-py);
+   if(dBorder<fw){
+    const bf=ss(0,fw,dBorder);
+    coverage=Math.min(coverage,alpha*bf);
    }
    const target=Math.min(255,255*coverage/alpha);
    out[i+3]+=(target-out[i+3])*fall*flow*(lim?lim[i+3]/255:1);
@@ -5157,6 +5308,7 @@ function syncEdgeStartBtn(){
 }
 $('edge-start').onclick=()=>{
  if(!active||active.lk)return;
+ if(cropMode)setLayerCropMode(false,false);
  const isOn=['edge','refine'].includes($('mask-paint').value)&&$('mask-panel').open;
  if(isOn){
   $('mask-paint').value='';$('mask-paint').onchange();$('edge-options').hidden=true;

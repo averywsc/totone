@@ -16,8 +16,11 @@ function ensureEditableMaskLayer(){
  }
  if(!active.mask){
   const m=bc(active.cv.width,active.cv.height),mg=m.getContext('2d');
-  mg.fillStyle='#ffffff';mg.fillRect(0,0,m.width,m.height);
-  active.mask=m;active.maskEnabled=true;
+  const cx0=Math.round((active.cl||0)*m.width),cy0=Math.round((active.ct||0)*m.height);
+  const cw=Math.max(1,Math.round(m.width*(1-(active.cl||0)-(active.cr||0))));
+  const ch=Math.max(1,Math.round(m.height*(1-(active.ct||0)-(active.cb||0))));
+  mg.fillStyle='#ffffff';mg.fillRect(cx0,cy0,cw,ch);
+  active.mask=m;active.maskEnabled=true;active.ver=(active.ver||0)+1;
  }
  active.maskEnabled=true;
  return active;
@@ -77,16 +80,44 @@ function stampMaskDab(l,lx,ly){
  const rad=(+(tuSize?.value||34))/Math.max(0.15,l.s||1);
  const soft=(+(tuSoft?.value||40))/100;
  if(tuMode==='soft'){
-  const bx=Math.max(0,Math.floor(lx-rad)),by=Math.max(0,Math.floor(ly-rad));
-  const bw=Math.min(m.width-bx,Math.ceil(rad*2)),bh=Math.min(m.height-by,Math.ceil(rad*2));
+  const cx0=Math.round((l.cl||0)*m.width),cy0=Math.round((l.ct||0)*m.height);
+  const cw=Math.max(1,Math.round(m.width*(1-(l.cl||0)-(l.cr||0))));
+  const ch=Math.max(1,Math.round(m.height*(1-(l.ct||0)-(l.cb||0))));
+  const cx1=cx0+cw,cy1=cy0+ch;
+  const blurR=Math.max(2,rad*(0.16+soft*0.24));
+  const pad=Math.ceil(blurR*2)+4;
+  const bx=Math.max(0,Math.floor(lx-rad-pad)),by=Math.max(0,Math.floor(ly-rad-pad));
+  const bw=Math.min(m.width-bx,Math.ceil((rad+pad)*2)),bh=Math.min(m.height-by,Math.ceil((rad+pad)*2));
   if(bw<2||bh<2)return;
-  const tmp=bc(bw,bh),tg=tmp.getContext('2d');
-  tg.filter=`blur(${Math.max(1.5,rad*0.14)}px)`;
-  tg.drawImage(m,bx,by,bw,bh,0,0,bw,bh);
+  // Build clipped crop-aware patch with transparent padding so cropped/outer edges feather cleanly to 0%!
+  const srcCv=bc(bw+pad*2,bh+pad*2),sg=srcCv.getContext('2d');
+  const ix0=Math.max(bx,cx0),iy0=Math.max(by,cy0),ix1=Math.min(bx+bw,cx1),iy1=Math.min(by+bh,cy1);
+  if(ix1>ix0&&iy1>iy0)sg.drawImage(m,ix0,iy0,ix1-ix0,iy1-iy0,pad+(ix0-bx),pad+(iy0-by),ix1-ix0,iy1-iy0);
+  const tmp=bc(bw,bh),tg=tmp.getContext('2d',{willReadFrequently:true});
+  tg.filter=`blur(${blurR}px)`;
+  tg.drawImage(srcCv,-pad,-pad);
+  tg.filter='none';
+  // Smooth inward feather on hard crop/canvas boundaries inside the dab
+  const featherW=Math.max(3,blurR*1.5);
+  const im=tg.getImageData(0,0,bw,bh),d=im.data;
+  for(let y=0;y<bh;y++){
+   const py=by+y;
+   for(let x=0;x<bw;x++){
+    const px=bx+x,idx=(y*bw+x)*4;
+    if(px<cx0||px>=cx1||py<cy0||py>=cy1){d[idx+3]=0;continue}
+    const db=Math.min(px-cx0,cx1-1-px,py-cy0,cy1-1-py);
+    if(db<featherW){
+     const t=Math.max(0,Math.min(1,db/featherW)),f=t*t*(3-2*t);
+     d[idx+3]=Math.min(d[idx+3],Math.round(255*f));
+    }
+   }
+  }
+  tg.putImageData(im,0,0);
   mg.save();mg.beginPath();mg.arc(lx,ly,rad,0,Math.PI*2);mg.clip();
   mg.globalCompositeOperation='copy';
   mg.drawImage(tmp,bx,by);
   mg.restore();
+  l.ver=(l.ver||0)+1;
   return;
  }
  mg.save();
@@ -98,6 +129,7 @@ function stampMaskDab(l,lx,ly){
  mg.fillStyle=gr;
  mg.beginPath();mg.arc(lx,ly,rad,0,Math.PI*2);mg.fill();
  mg.restore();
+ l.ver=(l.ver||0)+1;
 }
 
 function pushMaskUndo(l){
@@ -165,7 +197,7 @@ $('rmbg-tu-undo')?.addEventListener('click',()=>{
  const prev=tuUndoStack.pop();if(!prev||!active?.mask)return;
  const mg=active.mask.getContext('2d');
  mg.clearRect(0,0,active.mask.width,active.mask.height);
- mg.drawImage(prev,0,0);refreshLayers();draw();showToast('Undid mask brush stroke',900);
+ mg.drawImage(prev,0,0);active.ver=(active.ver||0)+1;refreshLayers();draw();showToast('Undid mask brush stroke',900);
 });
 
 $('rmbg-tu-invert')?.addEventListener('click',()=>{
@@ -173,7 +205,7 @@ $('rmbg-tu-invert')?.addEventListener('click',()=>{
  pushMaskUndo(l);pushU(mkSnap('p'));
  const mg=l.mask.getContext('2d',{willReadFrequently:true}),im=mg.getImageData(0,0,l.mask.width,l.mask.height),d=im.data;
  for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=d[i+2]=255;d[i+3]=255-d[i+3]}
- mg.putImageData(im,0,0);refreshLayers();draw();showToast('Inverted cutout mask!',1100);
+ mg.putImageData(im,0,0);l.ver=(l.ver||0)+1;refreshLayers();draw();showToast('Inverted cutout mask!',1100);
 });
 
 function morphMaskEdge(dir){
@@ -190,7 +222,7 @@ function morphMaskEdge(dir){
   val=dir<0?Math.min(val,n1,n2,n3,n4):Math.max(val,n1,n2,n3,n4);
   d[idx*4]=d[idx*4+1]=d[idx*4+2]=255;d[idx*4+3]=val;
  }
- mg.putImageData(im,0,0);refreshLayers();draw();
+ mg.putImageData(im,0,0);l.ver=(l.ver||0)+1;refreshLayers();draw();
  showToast(dir<0?'Shrunk cutout edge 1px':'Expanded cutout edge 1px',900);
 }
 $('rmbg-tu-shrink')?.addEventListener('click',()=>morphMaskEdge(-1));

@@ -802,7 +802,7 @@
 <div class="bar"><button id="layer-mask-add">Add mask</button><button id="layer-mask-invert">Invert</button><button id="layer-mask-remove">Remove</button></div>
 <label>Mask density <input type="range" id="mask-density" min="0" max="100" value="100"><output>100%</output></label><label>Mask feather <input type="range" id="layer-mask-feather" min="0" max="80" value="0"><output>0 px</output></label><label>Enable mask <input id="layer-mask-on" type="checkbox"></label><label>Clip to layer below <input id="layer-clip" type="checkbox"></label>
 <label>Mask brush <select id="mask-paint"><option value="">Off</option><option value="hide">Hide</option><option value="show">Reveal</option><option value="edge">Smooth edge</option><option value="refine">Refine fine detail</option></select></label>
-<div id="edge-options" hidden><label>Edge width <input id="edge-width" type="range" min="1" max="50" value="6"><output>6 px</output></label><label>Brush flow <input id="edge-flow" type="range" min="1" max="100" value="70"><output>70%</output></label><label>Inspect against <select id="edge-back"><option value="image">Composition</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div><label>Brush radius <input id="mask-brush-radius" type="range" min="1" max="180" value="32"><output>32 px</output></label><label>Hardness <input id="mask-hardness" type="range" min="0" max="100" value="45"><output>45%</output></label>
+<div id="edge-options" hidden><label>Edge width <input id="edge-width" type="range" min="1" max="80" value="14"><output>14 px</output></label><label>Brush flow <input id="edge-flow" type="range" min="1" max="100" value="85"><output>85%</output></label><label>Inspect against <select id="edge-back"><option value="image">Composition</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div><label>Brush radius <input id="mask-brush-radius" type="range" min="1" max="180" value="32"><output>32 px</output></label><label>Hardness <input id="mask-hardness" type="range" min="0" max="100" value="45"><output>45%</output></label>
 <label>Vector mask <select id="vector-kind"><option value="rect">Rectangle</option><option value="ellipse">Ellipse</option><option value="path">Custom path</option></select></label>
 <div class="bar"><button id="vector-add">Add vector mask</button><button id="vector-remove">Remove vector mask</button></div>
 <label>Edit anchors on canvas <input type="checkbox" id="vector-edit"></label><div class="bar" id="vector-anchors" hidden><button id="vector-insert">Insert point</button><button id="vector-delete">Delete point</button><button id="vector-curve">Corner / curve</button></div>
@@ -843,7 +843,7 @@
 <div class="ovg" id="ovg"></div><p class="note" id="ov-empty" hidden>No matching overlays.</p>
 </div>
 <div class="bar"><button type="button" onclick="document.querySelector('.tabs [data-t=glints]')?.click()" style="flex:1">Open Overlays &amp; Old Paper</button><button type="button" onclick="document.querySelector('.tabs [data-t=borders]')?.click()" style="flex:1">Open Borders</button></div>
-<div id="lctl" hidden><div class="bar"><button id="lup">Forward</button><button id="ldn">Backward</button></div><h3>Transform</h3><div class="bar"><button type="button" id="ps-open-btn" class="pri" style="flex:1">Print &amp; Size Studio</button><button type="button" id="ps-set-layer-bg">Set as BG</button></div><div class="bar lsz-inline" aria-label="Quick exact layer size"><span class="lsz-tag">H</span><input type="number" id="lsz-h" min="0.1" max="200" step="0.1" value="6" aria-label="Layer height"><span class="lsz-tag">W</span><input type="number" id="lsz-w" min="0.1" max="200" step="0.1" value="4" aria-label="Layer width"><select id="lsz-unit" aria-label="Layer size unit"><option value="cm" selected>cm</option><option value="in">in</option><option value="mm">mm</option></select><button type="button" id="lsz-apply" class="pri">Set</button></div><label>Size <input type="range" id="bs" min="3" max="400" value="100"></label><label>Rotate <input type="range" id="lr" min="-180" max="180" value="0"></label><div class="bar"><button id="lflip">Flip</button><button id="lr90">Rotate 90°</button><button id="lcrop">Crop</button><button id="lrc">Reset crop</button><button id="lfit">Fill canvas</button><button id="lcen">Centre</button></div><div class="el-chips" id="lcrop-ratios" style="margin:4px 0 6px" aria-label="Crop layer to ratio"><button type="button" data-lcr="1:1">1:1</button><button type="button" data-lcr="4:5">4:5</button><button type="button" data-lcr="3:2">3:2</button><button type="button" data-lcr="16:9">16:9</button><button type="button" data-lcr="a4">A4</button><button type="button" data-lcr="reset">Uncrop</button></div><div class="bar"><button data-al="l">Left</button><button data-al="c">Centre</button><button data-al="r">Right</button><button data-al="t">Top</button><button data-al="m">Middle</button><button data-al="b">Bottom</button></div><h3>Effects</h3>
+<div id="lctl" hidden><div class="bar"><button id="lup">Forward</button><button id="ldn">Backward</button></div><h3>Transform</h3><div class="bar"><button type="button" id="ps-open-btn" class="pri" style="flex:1">Print &amp; Size Studio</button><button type="button" id="ps-set-layer-bg">Set as BG</button></div><div class="bar lsz-inline" aria-label="Quick exact layer size"><span class="lsz-tag">H</span><input type="number" id="lsz-h" min="0.1" max="200" step="0.1" value="6" aria-label="Layer height"><span class="lsz-tag">W</span><input type="number" id="lsz-w" min="0.1" max="200" step="0.1" value="4" aria-label="Layer width"><select id="lsz-unit" aria-label="Layer size unit"><option value="cm" selected>cm</option><option value="in">in</option><option value="mm">mm</option></select><button type="button" id="lsz-apply" class="pri">Set</button></div><label>Size <input type="range" id="bs" min="3" max="400" value="100"></label><label>Rotate <input type="range" id="lr" min="-180" max="180" value="0"></label><div class="bar"><button id="lflip">Flip</button><button id="lr90">Rotate 90°</button><button id="lcrop">Crop</button><button id="lcrop-apply" class="pri" hidden>Apply crop</button><button id="lrc">Reset crop</button><button id="lfit">Fill canvas</button><button id="lcen">Centre</button></div><div class="el-chips" id="lcrop-ratios" style="margin:4px 0 6px" aria-label="Crop layer to ratio"><button type="button" data-lcr="1:1">1:1</button><button type="button" data-lcr="4:5">4:5</button><button type="button" data-lcr="3:2">3:2</button><button type="button" data-lcr="16:9">16:9</button><button type="button" data-lcr="a4">A4</button><button type="button" data-lcr="reset">Uncrop</button></div><div class="bar"><button data-al="l">Left</button><button data-al="c">Centre</button><button data-al="r">Right</button><button data-al="t">Top</button><button data-al="m">Middle</button><button data-al="b">Bottom</button></div><h3>Effects</h3>
 <div class="el-chips" id="layer-fx-presets" style="margin:4px 0 8px" aria-label="Quick layer style presets">
 <button type="button" data-lfx="float">Floating Card</button>
 <button type="button" data-lfx="sticker">Die-Cut Sticker</button>
@@ -2335,7 +2335,16 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v12.0.0
+<pre id="patch-notes-text" class="patch-notes-pre">v12.1.0
+- Fixed Smooth Edges &amp; Soft Edge Brushes on Cropped Layers:
+  - Layer masks and Smooth Edges / Refine / AI Soft Edge brushes now clip strictly to your layer's cropped bounds, pad blurs against transparent alpha, and feather hard cropped/rectangular borders smoothly all the way to 0% transparent instead of stopping at 50% or doing nothing
+  - Fixed AI Cutout Soft Edge / Erase / Restore brush cache invalidation so mask strokes repaint immediately at 60 FPS
+  - Fixed Transparency Soften Edges and Fade tools to feather the visible cropped edges instead of hidden cropped-off margins
+- Upgraded Layer Cropping UX:
+  - Grab anywhere along the entire left/right/top/bottom border edge (not just the tiny midpoint pill) or any corner L-bracket, with live resize cursors and a dimmed scrim over trimmed margins
+  - Pressing Enter, clicking outside, clicking Apply Crop, or picking a 1-click ratio crop cleanly commits the cropped layer (while preserving full Reset Crop / Uncrop recovery and Ctrl+Z undo)
+
+v12.0.0
 - Added Full ASCII Studio (FX / ASCII &amp; ASCII Studio Mode): complete ASCII art generator with every ASCIIKit feature unlocked for free plus extras:
   - Live Image, Video, Webcam, Open Canvas &amp; Built-in Demo sources with Cover/Contain fit
   - 14 Character Sequences: standard, blocks, simple, binary, dense, minimal, retro, symbols, Custom, plus Braille 2x4 dot-matrix, dots, matrix, code, and box
@@ -3413,7 +3422,7 @@ v1.0.0
 <button type="button" id="mos-busy-cancel" style="margin-top:8px">Cancel Upload</button>
 </div>
 </div>
-<script defer src="js/core.js?v=101"></script>
+<script defer src="js/core.js?v=102"></script>
 <script defer src="js/studio-canva.js?v=98"></script>
 <script defer src="js/studio-ps.js?v=118"></script>
 <script defer src="js/studio-ux.js?v=117"></script>
@@ -3426,7 +3435,7 @@ v1.0.0
 <script defer src="js/studio-overlays.js"></script>
 <script defer src="js/studio-lab10.js"></script>
 <script defer src="js/studio-polish.js?v=120"></script>
-<script defer src="js/studio-cutout-pro.js?v=113"></script>
+<script defer src="js/studio-cutout-pro.js?v=121"></script>
 <script defer src="js/studio-sessions.js?v=85"></script>
 <script defer src="js/studio-pages.js?v=87"></script>
 <script defer src="js/studio-ultimate.js?v=99"></script>
@@ -3447,7 +3456,7 @@ v1.0.0
 <script defer src="js/studio-contextmenu.js?v=932"></script>
 <script defer src="js/studio-media-batch.js?v=97"></script>
 <script defer src="js/studio-v9.js?v=97"></script>
-<script defer src="js/studio-printsize.js?v=117"></script>
+<script defer src="js/studio-printsize.js?v=121"></script>
 <script defer src="js/studio-mosaic.js?v=103"></script>
 <script defer src="js/studio-workspace.js?v=120"></script>
 <script defer src="js/studio-ascii.js?v=120"></script>

@@ -371,8 +371,11 @@
   if(typeof active==='undefined'||!active||!active.cv){notify('Select a layer first');return}
   if(typeof pushU==='function'&&typeof mkSnap==='function')pushU(mkSnap('p'));
   if(!targetRatio){
-   active.cl=0;active.cr=0;active.ct=0;active.cb=0;
+   if(typeof window._totoneResetLayerCrop==='function')window._totoneResetLayerCrop(active);
+   else{active.cl=0;active.cr=0;active.ct=0;active.cb=0}
   }else{
+   // If previously baked-cropped, restore original before applying new ratio so repeated ratio clicks don't shrink cumulatively!
+   if(active.cropOrig&&typeof window._totoneResetLayerCrop==='function')window._totoneResetLayerCrop(active);
    const iw=active.cv.width,ih=active.cv.height,curR=iw/Math.max(1,ih);
    if(curR>targetRatio){
     const keepW=(ih*targetRatio)/iw,trim=(1-keepW)/2;
@@ -381,6 +384,7 @@
     const keepH=(iw/targetRatio)/ih,trim=(1-keepH)/2;
     active.cl=0;active.cr=0;active.ct=trim;active.cb=trim;
    }
+   if(typeof window._totoneCommitLayerCrop==='function')window._totoneCommitLayerCrop(active,true);
   }
   if(typeof refreshLayers==='function')refreshLayers();
   if(typeof draw==='function')draw(true);
