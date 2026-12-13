@@ -79,6 +79,16 @@ function applyV2HomeLayout(enable){
   btnBack.addEventListener('click',closeV2Home);
   primary.appendChild(btnBack);
   if(btnOpen)primary.appendChild(btnOpen);
+  const btnPhotoRaw=document.createElement('button');
+  btnPhotoRaw.type='button';
+  btnPhotoRaw.id='v2-home-photoraw-btn';
+  btnPhotoRaw.textContent='Photo & RAW Darkroom';
+  btnPhotoRaw.addEventListener('click',()=>{
+   forceHomeOverlay=false;
+   window._totoneSetStudioMode?.('photo');
+   if(typeof base==='undefined'||!base)$('file')?.click();
+  });
+  primary.appendChild(btnPhotoRaw);
   if(btnNew)primary.appendChild(btnNew);
   if(btnAi)primary.appendChild(btnAi);
   // Add a clean direct ASCII Studio shortcut right in the Home sidebar!
@@ -97,7 +107,13 @@ function applyV2HomeLayout(enable){
   if(modesSec)side.appendChild(modesSec);
   const foot=document.createElement('div');
   foot.className='v2-home-side-foot';
-  foot.innerHTML=`<button type="button" id="v2-home-settings-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Themes &amp; Settings</span></button>`;
+  foot.innerHTML=`
+   <button type="button" id="v2-home-install-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Install Totone App</span></button>
+   <button type="button" id="v2-home-settings-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Themes &amp; Settings</span></button>
+  `;
+  foot.querySelector('#v2-home-install-btn').addEventListener('click',()=>{
+   window._totoneTriggerInstall?.();
+  });
   foot.querySelector('#v2-home-settings-btn').addEventListener('click',()=>{
    window.openTotoneSettings?.('theme');
   });
@@ -171,13 +187,15 @@ function setupFileMenu(){
   <button type="button" id="v2-file-btn" title="Open, New, Sessions, Project &amp; Working Size">File <svg class="hdr-mode-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div id="v2-file-menu" hidden>
    <button type="button" data-v2f="home"><span>Home &amp; Projects</span></button>
-   <button type="button" data-v2f="open"><span>Open photo…</span><kbd>O</kbd></button>
+   <button type="button" data-v2f="open"><span>Open Photo / RAW…</span><kbd>O</kbd></button>
+   <button type="button" data-v2f="sampleraw"><span>Open Sample 16-bit RAW</span></button>
    <button type="button" data-v2f="new"><span>New blank canvas</span></button>
    <button type="button" data-v2f="sessions"><span>Previous sessions</span></button>
    <button type="button" data-v2f="project"><span>Save / open .totone</span></button>
    <div class="v2-fm-sep"></div>
    <button type="button" data-v2f="aigen"><span>Local AI Image Generator</span></button>
    <button type="button" data-v2f="ascii"><span>ASCII Studio</span></button>
+   <button type="button" data-v2f="install"><span>Install Totone App</span></button>
    <div class="v2-fm-sep"></div>
    <div class="v2-fm-row">
     <span>Working size</span>
@@ -216,11 +234,13 @@ function setupFileMenu(){
   const k=b.dataset.v2f;
   if(k==='home')openV2Home();
   else if(k==='open')$('open')?.click();
+  else if(k==='sampleraw'){window._totoneSetStudioMode?.('photo');window._totoneLoadSampleRaw?.()}
   else if(k==='new')$('new-canvas-open')?.click();
   else if(k==='sessions')$('sessions-open')?.click();
   else if(k==='project')$('project-menu')?.click();
   else if(k==='aigen')window.openTotoneLocalGen?.();
   else if(k==='ascii')window._totoneOpenAsciiStudio?.(true);
+  else if(k==='install')window._totoneTriggerInstall?.();
  });
  document.addEventListener('click',e=>{
   if(!menu.hidden&&!e.target.closest('.v2-file-wrap'))menu.hidden=true;

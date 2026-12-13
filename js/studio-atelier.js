@@ -11,7 +11,7 @@ const notify=(m,ms=1400)=>{if(typeof showToast==='function')showToast(m,ms)};
 /* =====================================================================
    1. UNIVERSAL FULL-UI LOOK SNAPSHOT (ALL SLIDERS, CHECKBOXES, SELECTS, PRESETS)
    ===================================================================== */
-const TRACKED_PANELS=['p-tone','p-grade','p-adjust','p-film','p-pixel','p-borders','p-glints','p-filters','p-colour','p-lab'];
+const TRACKED_PANELS=['p-raw','p-tone','p-grade','p-adjust','p-film','p-pixel','p-borders','p-glints','p-filters','p-colour','p-lab'];
 const SKIP_IDS=new Set(['q','pxq','psfx-search','layer-search','fq','ov-search','psfx-live','psfx-hover','psfx-target','lr-pb-search']);
 
 let isRestoringUndo=false;

@@ -51,7 +51,7 @@
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
 <link rel="stylesheet" href="css/studio-pro-ui.css?v=54">
-<link rel="stylesheet" href="css/studio-v2.css?v=6">
+<link rel="stylesheet" href="css/studio-v2.css?v=7">
 </head>
 <body class="ui-v2 is-home">
 <header>
@@ -102,7 +102,7 @@
 <button id="settings-open" title="Settings &amp; UI Theme Customizer (Ctrl+,)" aria-label="Settings"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl-classic">⚙</span></button>
 <button class="pri" id="export" title="Export image - format, size &amp; target MB (Ctrl+S)" aria-label="Export"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg><span class="exp-lbl">Export</span></button>
 </div>
-<input type="file" id="file" accept="image/*,.totone" hidden><input type="file" id="glint-image" accept="image/*" hidden><input type="file" id="border-image" accept="image/*" hidden><input type="file" id="file2" accept="image/*" multiple hidden>
+<input type="file" id="file" accept="image/*,.dng,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.pef,.srw,.3fr,.raw,.tif,.tiff,.totone" hidden><input type="file" id="glint-image" accept="image/*" hidden><input type="file" id="border-image" accept="image/*" hidden><input type="file" id="file2" accept="image/*" multiple hidden>
 </header>
 <main>
 <nav id="tool-dock" aria-label="Quick tools">
@@ -241,6 +241,7 @@
 </nav>
 <div class="tabs" role="tablist">
 <button role="tab" data-t="ai" data-cat="ai" hidden>AI Studio</button>
+<button role="tab" data-t="raw" data-cat="color" title="Camera RAW decoder (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, TIFF), EXIF &amp; 16-bit linear develop">RAW</button>
 <button role="tab" class="on" data-t="tone" data-cat="color" title="Tone presets &amp; gradient maps">Presets</button>
 <button role="tab" data-t="grade" data-cat="color" title="Color Grading presets, 3D LUTs, Basic Develop, Point Color, curves &amp; wheels">Grade</button>
 <button role="tab" data-t="adjust" data-cat="color" title="Brightness, contrast, levels &amp; glow">Light</button>
@@ -408,6 +409,47 @@
 </div>
 </div>
 
+<div class="pn" id="p-raw">
+<div class="bg-rm-box">
+<div class="pol-head"><h4>RAW Develop Studio</h4><button type="button" id="raw-reset-btn" title="Reset RAW develop sliders">Reset</button></div>
+<div id="raw-exif-card" class="raw-exif-card"></div>
+<div class="bar" style="margin:10px 0 6px">
+<button type="button" id="raw-open-btn" class="pri" style="flex:1">Open RAW / Photo</button>
+<button type="button" id="raw-sample-btn" title="Load a synthetic 16-bit linear HDR DNG to test highlight recovery">Sample RAW</button>
+</div>
+</div>
+<details open>
+<summary>Camera Profile &amp; White Balance</summary>
+<label>Profile <select id="raw-profile"><option value="standard" selected>Adobe Standard</option><option value="vivid">Camera Vivid</option><option value="portrait">Camera Portrait</option><option value="landscape">Camera Landscape</option><option value="chrome">Classic Chrome</option><option value="log">Flat / Log (Max DR)</option><option value="mono">Leica Monochrome</option></select></label>
+<div class="chips" id="raw-wb-presets" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 8px">
+<button type="button" data-wb="ashot">As Shot</button>
+<button type="button" data-wb="daylight">Daylight</button>
+<button type="button" data-wb="cloudy">Cloudy</button>
+<button type="button" data-wb="shade">Shade</button>
+<button type="button" data-wb="tungsten">Tungsten</button>
+<button type="button" data-wb="fluorescent">Fluor.</button>
+</div>
+<label>Temp (K) <input type="range" id="raw-temp" min="2200" max="11500" step="50" value="5500"><output>5500</output></label>
+<label>Tint <input type="range" id="raw-tint" min="-100" max="100" step="1" value="0"><output>0</output></label>
+<label><span><input type="checkbox" id="raw-filmic" checked> Filmic ACES highlight roll-off</span></label>
+</details>
+<details open>
+<summary>Linear Light &amp; Dynamic Range</summary>
+<label>Exposure (EV) <input type="range" id="raw-ev" min="-4" max="4" step="0.05" value="0"><output>0</output></label>
+<label>Highlights <input type="range" id="raw-hi" min="-100" max="100" step="1" value="0"><output>0</output></label>
+<label>Shadows <input type="range" id="raw-sh" min="-100" max="100" step="1" value="0"><output>0</output></label>
+<label>Whites <input type="range" id="raw-wh" min="-100" max="100" step="1" value="0"><output>0</output></label>
+<label>Blacks <input type="range" id="raw-bl" min="-100" max="100" step="1" value="0"><output>0</output></label>
+<label>Linear Clarity <input type="range" id="raw-clarity" min="-100" max="100" step="1" value="0"><output>0</output></label>
+</details>
+<details>
+<summary>Noise Reduction &amp; Lens Optics</summary>
+<label>Chroma Noise Reduction <input type="range" id="raw-cnr" min="0" max="100" step="1" value="0"><output>0</output></label>
+<label>Luminance Denoise <input type="range" id="raw-lnr" min="0" max="100" step="1" value="0"><output>0</output></label>
+<label>Chromatic Aberration <input type="range" id="raw-ca" min="-100" max="100" step="1" value="0"><output>0</output></label>
+<label>Lens Vignette <input type="range" id="raw-vig" min="-100" max="100" step="1" value="0"><output>0</output></label>
+</details>
+</div>
 <div class="pn on" id="p-tone">
 <div class="msk-top-head"><h3 style="margin:0">Presets</h3><button type="button" id="popout-presets-btn" title="Open clean Lightroom-style Presets browser side-by-side">Pop Out Presets</button></div>
 <div class="tone-quick-bar">
@@ -696,18 +738,25 @@
 
 <div class="pn" id="p-film">
 <div class="bg-rm-box" id="polaroid-studio">
-<div class="pol-head"><h4>Polaroid &amp; Disposable Camera</h4><button type="button" id="pol-reset-top" title="Reset Polaroid look, frame &amp; caption">Reset</button></div>
-<p class="note">Click any film stock or frame to switch live without stacking.</p>
+<div class="pol-head"><h4>Polaroid &amp; Analog Film Overlays</h4><button type="button" id="pol-reset-top" title="Reset Polaroid look, frame &amp; caption">Reset</button></div>
+<p class="note">One-click Polaroid &amp; analog recipes, 18 authentic film stocks, red halation, chemical emulsion spread, dust &amp; 16 physical frames.</p>
+<div class="pol-recipes-grid" id="pol-recipes-grid" aria-label="One-click analog overlay recipes"></div>
 <div class="pol-stock-grid" id="pol-stock-grid"></div>
 <div class="pol-frame-grid" id="pol-frame-grid" aria-label="Polaroid frame previews"></div>
-<label hidden>Frame <select id="pol-frame"><option value="classic">Polaroid Classic White</option><option value="aged">Aged Vintage Cream</option><option value="black">Polaroid Matte Black</option><option value="wide">Wide Format White</option><option value="mint">Duochrome Mint</option><option value="blush">Blush Pink</option><option value="sky">Sky Pastel</option><option value="terra">Terracotta</option><option value="gold">Gold Foil</option><option value="strip35">35mm Film Strip</option><option value="custom">Custom Frame Color</option><option value="none">No Frame (Filter Only)</option></select></label>
+<label hidden>Frame <select id="pol-frame"><option value="gloss600" selected>Polaroid 600 Glossy</option><option value="classic">Polaroid Classic White</option><option value="aged">Aged Vintage Cream</option><option value="black">Polaroid Matte Black</option><option value="instaxmini">Instax Mini</option><option value="wide">Instax Wide</option><option value="film120">120 Medium Format</option><option value="super8">Super 8 Film Gate</option><option value="strip35">35mm Film Strip</option><option value="mint">Duochrome Mint</option><option value="blush">Blush Pink</option><option value="sky">Sky Pastel</option><option value="terra">Terracotta</option><option value="gold">Gold Foil</option><option value="custom">Custom Frame Color</option><option value="none">No Frame (Filter Only)</option></select></label>
 <label id="pol-col-row" hidden>Frame color <input type="color" id="pol-col" value="#d6d1c4"></label>
 <label>Strength <input type="range" id="pol-int" min="10" max="100" value="88"><output>88%</output></label>
-<label>Film grain <input type="range" id="pol-grain" min="0" max="50" value="12"><output>12</output></label>
+<label>Film grain <input type="range" id="pol-grain" min="0" max="50" value="14"><output>14</output></label>
+<label>Halation bloom <input type="range" id="pol-halation" min="0" max="100" value="20"><output>20%</output></label>
+<label>Instant flash <input type="range" id="pol-flash" min="0" max="100" value="0"><output>0%</output></label>
+<label>Chemical spread &amp; gloss <input type="range" id="pol-chem" min="0" max="100" value="35"><output>35%</output></label>
+<label>Dust &amp; scratches <input type="range" id="pol-dust" min="0" max="100" value="12"><output>12%</output></label>
+<label>Light leak <select id="pol-leak-style"><option value="off" selected>Off</option><option value="warm">Warm Left Burn</option><option value="amber">Amber Edge Leak</option><option value="red">Red Halation Corner</option><option value="prism">Rainbow Prism Leak</option><option value="double">Double Side Burn</option><option value="cyan">Cyan Film Fog</option></select></label>
 <label>Aged film <input type="range" id="pol-age" min="0" max="100" value="14"><output>14%</output></label>
 <label>Aged frame <input type="range" id="pol-frame-age" min="0" max="100" value="0"><output>0%</output></label>
-<label><span><input type="checkbox" id="pol-leak"> Warm corner light leak</span></label>
+<input type="checkbox" id="pol-leak" hidden>
 <label><span><input type="checkbox" id="pol-date"> Retro quartz LED date</span></label>
+<div class="bar" style="margin:6px 0"><button type="button" id="pol-dust-seed" style="flex:1">Randomize dust pattern</button></div>
 <label>Caption <input type="text" id="pol-cap" maxlength="38" placeholder="Write on the Polaroid…"></label>
 <label>Caption style <select id="pol-font"><option value="sharpie" selected>Sharpie Marker</option><option value="hand">Handwritten Note</option><option value="pen">Ballpoint Pen</option><option value="script">Brush Script</option><option value="typewriter">Vintage Typewriter</option><option value="mono">Archive Mono</option></select></label>
 <label>Ink color <span class="pol-ink-row" id="pol-ink-swatches"><button type="button" data-ink="#1c1b1a" style="background:#1c1b1a" title="Sharpie Black"></button><button type="button" data-ink="#1d4ed8" style="background:#1d4ed8" title="Blue Ballpoint"></button><button type="button" data-ink="#dc2626" style="background:#dc2626" title="Red Marker"></button><button type="button" data-ink="#b48a38" style="background:#b48a38" title="Gold Sharpie"></button><button type="button" data-ink="#f5f5f7" style="background:#f5f5f7" title="White Chalk"></button><input type="color" id="pol-ink" value="#1c1b1a" aria-label="Custom ink color"></span></label>
@@ -2435,7 +2484,14 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v15.1.0
+<pre id="patch-notes-text" class="patch-notes-pre">v16.0.0
+- Totone Photo &amp; RAW App Edition (Installable PWA + Native Electron Desktop App)
+  - Real Camera RAW Photo Decoder &amp; 16-bit Linear Develop Studio (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW, TIFF): binary EXIF parser, linear Bayer DNG demosaic, full-res RAW preview extraction, linear EV/Highlights/Shadows/Whites/Blacks, Kelvin White Balance presets, 7 Camera Profiles, ACES Filmic roll-off, Chroma &amp; Luma Denoise, Chromatic Aberration, Lens Vignette &amp; built-in 16-bit HDR Sample RAW
+  - Dedicated Photo &amp; RAW Darkroom Mode (Alt+2): clutter-free photography workspace with floating live EXIF HUD bar and instant Before/After &amp; Polaroid shortcuts
+  - Upgraded Polaroid &amp; Authentic Analog Film Overlays: 18 film &amp; Polaroid stocks, 10 one-click analog recipes, red highlight halation bloom, instant direct flash falloff, Polaroid chemical spread &amp; glossy surface sheen, procedural film dust/lint/scratches, 7 optical light leak styles &amp; 16 frames (Polaroid 600 Glossy, Instax Mini, 120 Medium Format with Hasselblad V-notches, Super 8)
+  - Installable Native-Feel PWA (window-controls-overlay, OS RAW file associations via file_handlers, app shortcuts, 1-click Install App button) + standalone Electron Desktop App wrapper (desktop/ folder with native OS menus &amp; RAW file open)
+
+v15.1.0
 - Zero-Divider Tonal Darkroom &amp; Elevated Typography (Plus Jakarta Sans + Inter)
   - Eliminated all harsh divider lines and hairline box borders across the Homepage, Floating Top Bar, Left Workspace Rail, Right Inspector, Pop-Out Panels, and Modals in favor of pure tonal elevation and whitespace
   - Paired Plus Jakarta Sans headings with crisp un-squished Inter UI typography (fixing legacy condensed font-stretch) for razor-sharp legibility
@@ -3631,7 +3687,24 @@ v1.0.0
 <button type="button" id="mos-busy-cancel" style="margin-top:8px">Cancel Upload</button>
 </div>
 </div>
-<script defer src="js/core.js?v=103"></script>
+<dialog id="app-install-dialog" class="studio-dialog" style="width:min(480px,94vw)" aria-label="Install Totone Studio App">
+<h2>Totone Studio App</h2>
+<p class="note">Run Totone as a dedicated standalone app on Windows, macOS, iOS, or Android with offline support and OS RAW file opening (.dng, .cr2, .cr3, .nef, .arw, .raf).</p>
+<div class="bg-rm-box" style="margin:12px 0">
+<h4 style="margin:0 0 6px">Browser App (Instant Install)</h4>
+<p class="note" style="margin:0">In Chrome or Edge, click the <strong>Install icon</strong> in the address bar (or Menu → Cast, save, and share → Install Totone Studio). On iPhone/iPad Safari, tap <strong>Share → Add to Home Screen</strong>.</p>
+</div>
+<div class="bg-rm-box" style="margin:0 0 14px">
+<h4 style="margin:0 0 6px">Native Windows / macOS Desktop App</h4>
+<p class="note" style="margin:0">Open the included <code>desktop/</code> folder in this repo and run <code>Launch-Totone-App.bat</code> (or <code>npm install &amp;&amp; npm start</code>) for a standalone Electron desktop window with native RAW file dialogs and menus.</p>
+</div>
+<div class="bar">
+<button type="button" id="app-open-photo-mode" class="pri" style="flex:1">Launch Photo &amp; RAW Mode</button>
+<button type="button" id="app-open-sample-raw">Try Sample RAW</button>
+<button type="button" id="app-install-close">Close</button>
+</div>
+</dialog>
+<script defer src="js/core.js?v=160"></script>
 <script defer src="js/studio-canva.js?v=98"></script>
 <script defer src="js/studio-ps.js?v=130"></script>
 <script defer src="js/studio-ux.js?v=122"></script>
@@ -3652,7 +3725,7 @@ v1.0.0
 <script defer src="js/studio-wave6.js"></script>
 <script defer src="js/studio-wave7.js"></script>
 <script defer src="js/studio-crop-pro.js"></script>
-<script defer src="js/studio-polaroid.js"></script>
+<script defer src="js/studio-polaroid.js?v=160"></script>
 <script defer src="js/studio-stickers.js"></script>
 <script defer src="js/studio-creative.js"></script>
 <script defer src="js/studio-fontmaker.js"></script>
@@ -3669,10 +3742,12 @@ v1.0.0
 <script defer src="js/studio-mosaic.js?v=103"></script>
 <script defer src="js/studio-workspace.js?v=120"></script>
 <script defer src="js/studio-ascii.js?v=120"></script>
-<script defer src="js/studio-modes.js?v=130"></script>
+<script defer src="js/studio-modes.js?v=160"></script>
 <script defer src="js/studio-hf-gen.js?v=130"></script>
-<script defer src="js/studio-atelier.js?v=151"></script>
-<script defer src="js/studio-v2.js?v=155"></script>
+<script defer src="js/studio-atelier.js?v=160"></script>
+<script defer src="js/studio-raw.js?v=160"></script>
+<script defer src="js/studio-app.js?v=160"></script>
+<script defer src="js/studio-v2.js?v=160"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

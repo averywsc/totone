@@ -1,0 +1,81 @@
+{
+  "name": "totone-studio-desktop",
+  "productName": "Totone Studio",
+  "version": "16.0.0",
+  "description": "Totone Studio Desktop — Native RAW Photo Editor, Lightroom-Style Darkroom, Polaroid & Analog Film Overlays, AI Studio & Design App",
+  "main": "main.js",
+  "author": "Avery Beuth",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "start:photo": "electron . --photo-mode",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "xyz.averybeuth.totone",
+    "productName": "Totone Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../",
+        "to": "web",
+        "filter": [
+          "index.html",
+          "manifest.json",
+          "sw.js",
+          "icon-512.png",
+          "og-preview.png",
+          "css/**/*",
+          "js/**/*"
+        ]
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["dng", "cr2", "cr3", "nef", "arw", "raf", "orf", "rw2", "pef", "srw", "tif", "tiff"],
+        "name": "Camera RAW Photo",
+        "role": "Editor"
+      },
+      {
+        "ext": ["jpg", "jpeg", "png", "webp", "totone"],
+        "name": "Totone Image / Project",
+        "role": "Editor"
+      }
+    ],
+    "win": {
+      "icon": "../icon-512.png",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "icon": "../icon-512.png",
+      "category": "public.app-category.photography",
+      "target": ["dmg"]
+    },
+    "linux": {
+      "icon": "../icon-512.png",
+      "category": "Graphics",
+      "target": ["AppImage"]
+    }
+  }
+}

@@ -1,19 +1,76 @@
 {
   "name": "Totone Studio",
   "short_name": "Totone",
-  "description": "Free browser photo editor, Lightroom-style color grader, AI studio & Canva design tool.",
+  "description": "Free RAW photo editor, Lightroom-style darkroom, Polaroid & analog film overlays, AI studio & design app.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#050c1f",
-  "theme_color": "#050c1f",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#0b0b0e",
+  "theme_color": "#0b0b0e",
   "orientation": "any",
   "categories": ["photo", "graphics", "design", "productivity"],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23050c1f'/%3E%3Cpath d='M112 128h288v80H296v208h-80V208H112z' fill='%23ffffff'/%3E%3C/svg%3E",
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0b0e'/%3E%3Cpath d='M116 132h280v74H294v178h-76V206H116z' fill='%23ffffff'/%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Photo & RAW Darkroom",
+      "short_name": "Photo & RAW",
+      "description": "Dedicated Camera RAW & photo editing workspace",
+      "url": "./index.html?mode=photo"
+    },
+    {
+      "name": "Polaroid & Film Studio",
+      "short_name": "Polaroid & Film",
+      "description": "18 instant & analog film stocks, halation, leaks & frames",
+      "url": "./index.html?mode=film"
+    },
+    {
+      "name": "Open 16-bit Sample RAW",
+      "short_name": "Sample RAW",
+      "description": "Try linear HDR exposure & highlight recovery immediately",
+      "url": "./index.html?sample=raw"
+    },
+    {
+      "name": "ASCII Studio",
+      "short_name": "ASCII",
+      "description": "Live ASCII & Braille art studio",
+      "url": "./index.html?mode=ascii"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./index.html?mode=photo",
+      "accept": {
+        "image/x-adobe-dng": [".dng"],
+        "image/x-canon-cr2": [".cr2"],
+        "image/x-canon-cr3": [".cr3"],
+        "image/x-nikon-nef": [".nef"],
+        "image/x-sony-arw": [".arw"],
+        "image/x-fuji-raf": [".raf"],
+        "image/x-olympus-orf": [".orf"],
+        "image/x-panasonic-rw2": [".rw2"],
+        "image/tiff": [".tif", ".tiff"],
+        "image/jpeg": [".jpg", ".jpeg"],
+        "image/png": [".png"],
+        "image/webp": [".webp"],
+        "application/octet-stream": [".dng", ".cr2", ".cr3", ".nef", ".arw", ".raf", ".orf", ".rw2", ".totone"]
+      }
     }
   ]
 }

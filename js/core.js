@@ -133,6 +133,9 @@ let imageRequest=0;
 function workingScale(w,h){return Math.min(1,+$('mx').value/Math.max(w,h),Math.sqrt(18000000/(w*h)))}
 async function load(f){
   if(/\.totone$/i.test(f?.name||''))return openProject(f);
+  if(typeof window._totoneIsRawFile==='function'&&window._totoneIsRawFile(f)&&typeof window._totoneLoadRawFile==='function'){
+    return window._totoneLoadRawFile(f);
+  }
   const firstPhoto=!base,request=++imageRequest;
   let bmp;
   try {bmp=await createImageBitmap(f)} catch {
@@ -147,7 +150,7 @@ async function load(f){
   window._totoneFirstUpload={W,H,data:new Uint8ClampedArray(base.data),name:f?.name||'Image'};
   versions=[];resetCorrectionTools();projectTitle=(f.name||'Totone').replace(/\.[^.]+$/,'');cancelPathInput();film?.reset(true,firstPhoto);$('zoom').value='0';$('zoom').onchange();
   lasso=[];cropSrc=null;updCropRestoreUI();CR=tab==='crop'?cropInit():null;if(CR)cropInfo();
-  setTypeDrawing(false);undoStack=[];redoS=[];edits=[];maskIdx=-1;sel=null;layers=[];active=null;refreshLayers();drawEdits();updInfo();c.style.display='block';$('empty').style.display='none';extract();film?.afterOpen();showP($('q').value.toLowerCase());draw();syncActionStates();if(typeof showToast==='function')showToast(`Opened ${W} × ${H} px`,1600);return true;
+  setTypeDrawing(false);undoStack=[];redoS=[];edits=[];maskIdx=-1;sel=null;layers=[];active=null;refreshLayers();drawEdits();updInfo();c.style.display='block';$('empty').style.display='none';extract();film?.afterOpen();showP($('q').value.toLowerCase());draw();syncActionStates();if(typeof window._totoneReadPhotoExif==='function'&&f instanceof Blob)window._totoneReadPhotoExif(f);if(typeof showToast==='function')showToast(`Opened ${W} × ${H} px`,1600);return true;
 }
 function extract(){
   if(!base)return;const K=+$('k').value,n=W*H,pts=[];

@@ -14,11 +14,23 @@ const STUDIO_MODES=[
   id:'all',
   name:'All Studio',
   short:'All Studio',
-  desc:'Full photo, AI, grading, design & ASCII suite',
+  desc:'Full photo, RAW, AI, grading, design & ASCII suite',
   tools:'Every tool enabled',
   ico:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   cats:null,tabs:null,docks:null,
   defaultTab:'tone'
+ },
+ {
+  id:'photo',
+  name:'Photo & RAW',
+  short:'Photo & RAW',
+  desc:'Dedicated darkroom for Camera RAW, Lightroom grading & Polaroid film',
+  tools:'RAW Develop, Presets, Grade, Film & Polaroid, Crop, Masks',
+  ico:'<path d="M4 7h3l2-2h6l2 2h3a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  cats:['color','edit'],
+  tabs:['raw','tone','grade','adjust','film','crop','masking','glints'],
+  docks:['grade','crop','hist','sessions','settings'],
+  defaultTab:'raw'
  },
  {
   id:'basic',
@@ -228,7 +240,7 @@ function renderHeaderModeMenu(){
  const menu=$('hdr-mode-menu');if(!menu)return;
  menu.innerHTML=`
   <div class="smm-head">
-   <div><strong>Workspace Modes</strong><small>Switch anytime with Alt+1 to Alt+8</small></div>
+   <div><strong>Workspace Modes</strong><small>Switch anytime with Alt+1 to Alt+9</small></div>
    ${currentMode!=='all'?'<button type="button" class="smm-all-btn" data-smode="all">Reset to All</button>':''}
   </div>
   <div class="smm-grid">
@@ -292,10 +304,10 @@ function initStudioModes(){
   const menu=$('hdr-mode-menu');
   if(menu&&!menu.hidden&&!e.target.closest('#hdr-mode-menu')&&!e.target.closest('#hdr-mode-btn')&&!e.target.closest('#aside-mode-switch'))menu.hidden=true;
  });
- // Alt+1 .. Alt+8 quick mode switching!
+ // Alt+1 .. Alt+9 quick mode switching!
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){const menu=$('hdr-mode-menu');if(menu&&!menu.hidden)menu.hidden=true;return}
-  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-8]$/.test(e.key)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){
    const target=STUDIO_MODES[Number(e.key)-1];
    if(target){e.preventDefault();applyStudioMode(target.id,{fromUser:true,switchTab:true,announce:true})}
   }

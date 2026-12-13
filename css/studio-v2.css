@@ -1319,8 +1319,12 @@ body.ui-v2 .v2-home-primary-stack button[hidden]{
 body.ui-v2 .v2-home-side-foot{
  margin-top:auto;
  padding-top:8px;
+ display:flex;
+ flex-direction:column;
+ gap:4px;
 }
-body.ui-v2 #v2-home-settings-btn{
+body.ui-v2 #v2-home-settings-btn,
+body.ui-v2 #v2-home-install-btn{
  width:100%;
  height:38px!important;
  min-height:38px!important;
@@ -1337,7 +1341,13 @@ body.ui-v2 #v2-home-settings-btn{
  cursor:pointer;
  transition:background .14s ease,color .14s ease;
 }
-body.ui-v2 #v2-home-settings-btn svg{
+body.ui-v2 #v2-home-install-btn{
+ background:var(--v2-card)!important;
+ color:var(--v2-heading)!important;
+}
+body.ui-v2 #v2-home-install-btn[hidden]{display:none!important}
+body.ui-v2 #v2-home-settings-btn svg,
+body.ui-v2 #v2-home-install-btn svg{
  width:16px;
  height:16px;
  fill:none;
@@ -1347,8 +1357,9 @@ body.ui-v2 #v2-home-settings-btn svg{
  stroke-linejoin:round;
  flex:none;
 }
-body.ui-v2 #v2-home-settings-btn:hover{
- background:var(--v2-hover)!important;
+body.ui-v2 #v2-home-settings-btn:hover,
+body.ui-v2 #v2-home-install-btn:hover{
+ background:var(--v2-hover-2)!important;
  color:var(--v2-heading)!important;
 }
 body.ui-v2 #recover-empty{
@@ -1917,6 +1928,154 @@ body.ui-v2 #settings-dialog summary,
 body.ui-v2 #settings-dialog h3{color:var(--v2-ink)!important}
 body.ui-v2 #settings-dialog .set-row,
 body.ui-v2 #settings-dialog .set-sec{border:0!important}
+
+/* --- v16.0.0 RAW Develop Studio, Photo EXIF HUD & Analog Film Recipes --- */
+.raw-exif-card{
+ background:var(--v2-well,var(--bg));
+ border-radius:11px;
+ padding:11px 12px;
+ margin:8px 0 4px;
+ display:flex;
+ flex-direction:column;
+ gap:4px;
+}
+.raw-exif-empty{
+ font-size:12px;
+ color:var(--v2-mute,var(--mute));
+ line-height:1.5;
+}
+.raw-exif-top{
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+.raw-exif-top strong{
+ font-size:13px;
+ font-weight:600;
+ color:var(--v2-heading,var(--ink));
+}
+.raw-badge{
+ display:inline-flex;
+ align-items:center;
+ padding:2px 7px;
+ border-radius:6px;
+ font-size:10.5px;
+ font-weight:700;
+ letter-spacing:.04em;
+ background:var(--v2-white,var(--acc));
+ color:var(--v2-white-ink,var(--accink));
+}
+.raw-exif-lens{
+ font-size:12px;
+ color:var(--v2-ink-2,var(--ink));
+}
+.raw-exif-specs{
+ font-size:12px;
+ font-weight:500;
+ font-variant-numeric:tabular-nums;
+ color:var(--v2-heading,var(--ink));
+}
+.raw-exif-mode{
+ font-size:11px;
+ color:var(--v2-mute,var(--mute));
+}
+
+/* Floating Live EXIF & Quick Darkroom HUD Strip inside #stage */
+#photo-exif-hud{
+ position:fixed;
+ top:76px;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:31;
+ display:inline-flex;
+ align-items:center;
+ gap:14px;
+ padding:6px 8px 6px 12px;
+ border-radius:999px;
+ background:var(--v2-glass,var(--panel));
+ backdrop-filter:blur(var(--v2-blur,24px));
+ box-shadow:var(--v2-pill-shadow,0 8px 24px rgba(0,0,0,.4));
+ font-size:12px;
+ color:var(--v2-ink,var(--ink));
+ max-width:calc(100vw - 480px);
+ white-space:nowrap;
+}
+#photo-exif-hud[hidden],
+body.is-home #photo-exif-hud,
+body.zen-view #photo-exif-hud{display:none!important}
+#photo-exif-hud-text{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+#photo-exif-hud .peh-specs{color:var(--v2-ink-2,var(--ink));font-variant-numeric:tabular-nums}
+#photo-exif-hud .peh-dim{color:var(--v2-mute,var(--mute));font-variant-numeric:tabular-nums}
+#photo-exif-hud .peh-acts{display:inline-flex;align-items:center;gap:4px;flex:none}
+#photo-exif-hud .peh-acts button{
+ height:26px!important;
+ min-height:26px!important;
+ padding:0 10px!important;
+ border-radius:999px!important;
+ border:0!important;
+ background:var(--v2-hover,rgba(255,255,255,.08))!important;
+ color:var(--v2-ink,var(--ink))!important;
+ font-size:11.5px!important;
+ font-weight:500!important;
+ cursor:pointer;
+}
+#photo-exif-hud .peh-acts button:hover{
+ background:var(--v2-white,var(--acc))!important;
+ color:var(--v2-white-ink,var(--accink))!important;
+}
+
+/* 10 One-Click Analog Film & Polaroid Overlay Recipes */
+.pol-recipes-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:6px;
+ margin:8px 0 12px;
+}
+.pol-rec-chip{
+ text-align:left!important;
+ padding:7px 10px!important;
+ min-height:31px!important;
+ font-size:11.5px!important;
+ font-weight:500!important;
+ border-radius:9px!important;
+ background:var(--v2-well,var(--bg))!important;
+ color:var(--v2-ink-2,var(--ink))!important;
+ border:0!important;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ cursor:pointer;
+}
+.pol-rec-chip:hover{
+ background:var(--v2-ctrl-h,var(--line))!important;
+ color:var(--v2-heading,var(--ink))!important;
+}
+.pol-rec-chip.on{
+ background:var(--v2-white,var(--acc))!important;
+ color:var(--v2-white-ink,var(--accink))!important;
+ font-weight:600!important;
+}
+
+/* Native Desktop / PWA Window Controls Overlay Drag Region */
+body.is-desktop-app header,
+body.is-pwa-standalone header{
+ -webkit-app-region:drag;
+}
+body.is-desktop-app header button,
+body.is-desktop-app header input,
+body.is-desktop-app header select,
+body.is-desktop-app header h1,
+body.is-pwa-standalone header button,
+body.is-pwa-standalone header input,
+body.is-pwa-standalone header select{
+ -webkit-app-region:no-drag;
+}
 
 /* --- 11. Responsive Narrow Desktop & Mobile Support --- */
 @media (max-width:1220px){
