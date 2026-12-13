@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Download Totone Studio - Free Camera RAW Editor, Polaroid Film &amp; Design App</title>
+<meta name="description" content="Download Totone Studio for Windows, macOS, Linux, or install instantly as a native web app. Edit 16-bit Camera RAW photos (DNG, CR2, CR3, NEF, ARW, RAF), apply authentic Polaroid &amp; analog film overlays, and run local WebGPU AI, 100% free and private.">
+<link rel="canonical" href="https://totone.averybeuth.xyz/download/">
+<meta property="og:title" content="Download Totone Studio - Free Camera RAW &amp; Polaroid Photo App">
+<meta property="og:description" content="Free desktop &amp; installable photo darkroom with 16-bit linear Camera RAW, Polaroid 600 / SX-70 overlays, 52 live FX, ASCII Studio, and local WebGPU AI.">
+<meta property="og:image" content="https://totone.averybeuth.xyz/og-preview.png">
+<meta name="theme-color" content="#0b0b0e">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" type="image/png" href="../icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&family=Space+Mono&display=swap" rel="stylesheet">
+<script>
+(function(){try{
+ var s=JSON.parse(localStorage.getItem('totone_settings_v1')||'null');
+ if(s&&s.bg){document.documentElement.style.background=s.bg;document.documentElement.style.setProperty('--v2-void',s.bg)}
+}catch(e){}})();
+</script>
+<link rel="stylesheet" href="download.css?v=1">
+</head>
+<body>
+
+<!-- Floating Frosted Top Navigation (Same UI as Totone 2.0) -->
+<div class="dl-nav-wrap">
+ <nav class="dl-nav" aria-label="Primary navigation">
+  <a class="dl-brand" href="../">
+   <span class="dl-brand-mark" aria-hidden="true">T</span>
+   <span>Totone Studio</span>
+  </a>
+  <div class="dl-nav-links">
+   <a href="#demo">Demo Reel</a>
+   <a href="#platforms">Download</a>
+   <a href="#compare">Before / After</a>
+   <a href="#features">Features</a>
+   <a href="../?mode=photo">Photo &amp; RAW</a>
+  </div>
+  <div class="dl-nav-right">
+   <button type="button" class="dl-theme-cycle" id="dl-theme-btn" title="Switch live theme">
+    <span class="dl-theme-dot"></span>
+    <span class="lbl" id="dl-theme-name">Obsidian</span>
+   </button>
+   <a class="dl-btn-pri" href="../">Open Web App</a>
+  </div>
+ </nav>
+</div>
+
+<main class="dl-main">
+
+ <!-- Hero -->
+ <section class="dl-hero">
+  <div class="dl-pill-tag"><span class="dl-pill-dot"></span> Totone Studio v16 - Desktop App &amp; Installable PWA</div>
+  <h1>The photo darkroom built to run anywhere.</h1>
+  <p class="dl-hero-sub">Edit 16-bit Camera RAW photos, apply authentic Polaroid &amp; analog film overlays, grade with Lightroom-style precision, and run local WebGPU AI. Completely free, offline-ready, with zero accounts.</p>
+  <div class="dl-hero-acts">
+   <a class="dl-btn-pri dl-btn-lg" id="hero-dl-btn" href="#platforms">Download Totone App</a>
+   <a class="dl-btn-sec dl-btn-lg" href="../?mode=photo">Launch Photo &amp; RAW Mode</a>
+   <a class="dl-btn-sec dl-btn-lg" href="../?sample=raw">Try Sample 16-bit RAW</a>
+  </div>
+  <div class="dl-hero-meta">
+   <span>Windows, macOS, Linux, iOS, Android</span>
+   <span>DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2</span>
+   <span>100% Local, Zero Cloud Uploads</span>
+  </div>
+ </section>
+
+ <!-- Live Interactive 60fps Demo Video Player -->
+ <section class="dl-demo-sec" id="demo" aria-label="Interactive product demo video">
+  <div class="dl-demo-frame">
+   <div class="dl-win-bar">
+    <div class="dl-win-left">
+     <span class="dl-win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+     <div class="dl-win-menus">
+      <span>File</span><span>Edit</span><span>Photo</span><span>Film &amp; FX</span><span>AI &amp; Layers</span><span>Workspace</span><span>View</span>
+     </div>
+    </div>
+    <div class="dl-win-badge" id="demo-badge"><span class="dl-rec-dot"></span> 01 / Camera RAW Develop (Leica Q3 DNG)</div>
+   </div>
+
+   <div class="dl-demo-stage" title="Click to play or pause">
+    <canvas id="demo-canvas" width="1280" height="768" aria-label="Totone Studio animated product demo video"></canvas>
+   </div>
+
+   <div class="dl-player-bar">
+    <button type="button" class="dl-play-btn" id="demo-play" aria-label="Pause demo"></button>
+    <span class="dl-time" id="demo-time">0:00 / 0:30</span>
+    <div class="dl-scrub-wrap" id="demo-scrub" role="slider" aria-label="Demo timeline">
+     <div class="dl-scrub-track"><div class="dl-scrub-fill" id="demo-fill"></div></div>
+    </div>
+    <button type="button" class="dl-rec-btn" id="demo-rec-btn" title="Record this live demo as a shareable .webm video file">Save Demo .webm</button>
+   </div>
+  </div>
+
+  <div class="dl-chapters" role="tablist" aria-label="Demo chapters">
+   <button type="button" class="dl-chap on"><small>0:00</small><strong>16-bit Camera RAW</strong></button>
+   <button type="button" class="dl-chap"><small>0:06</small><strong>Polaroid &amp; Film</strong></button>
+   <button type="button" class="dl-chap"><small>0:12</small><strong>Fisheye &amp; 52 FX</strong></button>
+   <button type="button" class="dl-chap"><small>0:18</small><strong>ASCII &amp; Local AI</strong></button>
+   <button type="button" class="dl-chap"><small>0:24</small><strong>9 Adaptive Themes</strong></button>
+  </div>
+ </section>
+
+ <!-- Platform Download Cards -->
+ <section id="platforms">
+  <div class="dl-sec-head">
+   <h2>Download Totone Studio</h2>
+   <p>Run the native Electron desktop app with full OS menus and RAW file associations, or install the zero-wait web app in one click.</p>
+  </div>
+
+  <div class="dl-plat-grid">
+   <!-- Windows Desktop -->
+   <div class="dl-plat-card" id="card-win">
+    <div class="dl-plat-top">
+     <div class="dl-plat-ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></div>
+     <span class="dl-os-tag">Windows 10 / 11</span>
+    </div>
+    <h3>Windows Desktop App</h3>
+    <p>Standalone native darkroom window with the full 7-menu creative bar, double-click RAW opening, and zero browser chrome.</p>
+    <ul class="dl-plat-list">
+     <li>Native File, Edit, Photo, Film &amp; FX, AI, Workspace &amp; View menus</li>
+     <li>Open .DNG, .CR2, .CR3, .NEF, .ARW, .RAF right from Explorer</li>
+     <li>1-click <code>Launch-Totone-App.bat</code> or build standalone <code>.exe</code></li>
+    </ul>
+    <div class="dl-plat-acts">
+     <a class="dl-btn-pri" href="https://github.com/averywsc/totone/archive/refs/heads/main.zip">Download Windows App Bundle (.zip)</a>
+     <a class="dl-btn-sec" href="https://github.com/averywsc/totone/tree/main/desktop" target="_blank" rel="noopener">View Desktop Source on GitHub</a>
+     <div class="dl-cmd-box">
+      <code>cd desktop &amp;&amp; Launch-Totone-App.bat</code>
+      <button type="button" class="dl-copy-btn" data-copy="cd desktop && Launch-Totone-App.bat">Copy</button>
+     </div>
+    </div>
+   </div>
+
+   <!-- macOS & Linux Desktop -->
+   <div class="dl-plat-card" id="card-mac">
+    <div class="dl-plat-top">
+     <div class="dl-plat-ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+     <span class="dl-os-tag">macOS / Linux</span>
+    </div>
+    <h3>macOS &amp; Linux Desktop</h3>
+    <p>Run natively on Apple Silicon, Intel Macs, and Linux via Electron, or package your own signed <code>.dmg</code> or <code>.AppImage</code>.</p>
+    <ul class="dl-plat-list">
+     <li>Full WebGPU acceleration for Local AI &amp; 16-bit linear RAW</li>
+     <li>Native macOS Cmd shortcuts &amp; Finder Open-With support</li>
+     <li>Build <code>.dmg</code> or <code>.AppImage</code> with one command</li>
+    </ul>
+    <div class="dl-plat-acts">
+     <a class="dl-btn-pri" href="https://github.com/averywsc/totone/archive/refs/heads/main.zip">Download Desktop Source (.zip)</a>
+     <div class="dl-cmd-box">
+      <code>cd desktop &amp;&amp; npm install &amp;&amp; npm start</code>
+      <button type="button" class="dl-copy-btn" data-copy="cd desktop && npm install && npm start">Copy</button>
+     </div>
+     <div class="dl-cmd-box">
+      <code>npm run build:mac</code>
+      <button type="button" class="dl-copy-btn" data-copy="npm run build:mac">Copy</button>
+     </div>
+    </div>
+   </div>
+
+   <!-- Instant Installable PWA -->
+   <div class="dl-plat-card" id="card-pwa">
+    <div class="dl-plat-top">
+     <div class="dl-plat-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+     <span class="dl-os-tag">Instant Install</span>
+    </div>
+    <h3>Installable Web App (PWA)</h3>
+    <p>Installs straight to your Windows taskbar, macOS Dock, or phone Home Screen in 2 seconds with full offline caching.</p>
+    <ul class="dl-plat-list">
+     <li>Works 100% offline via Service Worker cache</li>
+     <li>Registers OS RAW file handlers in Chrome &amp; Edge</li>
+     <li>Auto-updates automatically whenever new tools ship</li>
+    </ul>
+    <div class="dl-plat-acts">
+     <button type="button" class="dl-btn-pri" id="pwa-install-btn">Install App / Open Studio</button>
+     <a class="dl-btn-sec" href="../?mode=film">Open Polaroid &amp; Film Studio</a>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- Supported Camera RAW & Studio Formats -->
+ <section class="dl-formats-card" aria-label="Supported RAW and image formats">
+  <div class="dl-sec-head" style="margin-bottom:0">
+   <h2 style="font-size:20px">Native Camera RAW &amp; Studio Format Support</h2>
+   <p style="font-size:13.5px">Every file decodes 100% locally in memory with binary EXIF metadata extraction and real-time linear float32 development.</p>
+  </div>
+  <div class="dl-formats-row">
+   <span class="dl-fmt-pill">.DNG <small>Adobe / Leica / Phone RAW</small></span>
+   <span class="dl-fmt-pill">.CR2 / .CR3 <small>Canon</small></span>
+   <span class="dl-fmt-pill">.NEF / .NRW <small>Nikon</small></span>
+   <span class="dl-fmt-pill">.ARW <small>Sony</small></span>
+   <span class="dl-fmt-pill">.RAF <small>Fujifilm</small></span>
+   <span class="dl-fmt-pill">.ORF <small>Olympus / OM</small></span>
+   <span class="dl-fmt-pill">.RW2 <small>Panasonic Lumix</small></span>
+   <span class="dl-fmt-pill">.PEF / .SRW <small>Pentax / Samsung</small></span>
+   <span class="dl-fmt-pill">.TIFF <small>16-bit Linear</small></span>
+   <span class="dl-fmt-pill">.PSD <small>Layered</small></span>
+   <span class="dl-fmt-pill">.TOTONE <small>Project</small></span>
+  </div>
+ </section>
+
+ <!-- Interactive Before / After Comparison -->
+ <section id="compare">
+  <div class="dl-sec-head">
+   <h2>Drag to compare live output</h2>
+   <p>Test linear 16-bit highlight recovery, Polaroid SX-70 color science with warm light leaks, and 8mm optical fisheye distortion.</p>
+  </div>
+  <div class="dl-ba-grid">
+   <div class="dl-ba-wrap" id="ba-wrap">
+    <canvas id="ba-canvas" width="720" height="450" aria-label="Interactive before and after comparison"></canvas>
+    <div class="dl-ba-handle" id="ba-handle"><div class="dl-ba-knob"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></div></div>
+    <span class="dl-ba-lbl l">Before (Unprocessed RAW)</span>
+    <span class="dl-ba-lbl r" id="ba-r-lbl">After (16-bit RAW Develop)</span>
+   </div>
+   <div class="dl-ba-info">
+    <h3 style="font-size:20px">Non-destructive from start to finish</h3>
+    <p style="margin:0;color:var(--v2-mute);font-size:13.5px;line-height:1.6">Every slider, film recipe, curve, mask, and optical distortion stays live and 60-step undoable, with a 1-click Reset back to your exact original upload.</p>
+    <div class="dl-ba-modes" id="ba-modes">
+     <button type="button" class="on" data-bam="raw">16-bit RAW Develop</button>
+     <button type="button" data-bam="polaroid">Polaroid SX-70 + Leak</button>
+     <button type="button" data-bam="fisheye">8mm Optical Fisheye</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+     <a class="dl-btn-pri" href="../?sample=raw">Try This RAW Live</a>
+     <a class="dl-btn-sec" href="../?mode=film">Open Film Studio</a>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- Feature Bento Grid -->
+ <section id="features">
+  <div class="dl-sec-head">
+   <h2>Everything inside one fast app</h2>
+   <p>Switch cleanly between dedicated Photo &amp; RAW Darkroom mode or unlock all 9 specialized studios whenever you need them.</p>
+  </div>
+  <div class="dl-bento">
+   <div class="dl-feat">
+    <div class="dl-feat-ic"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7z"/><circle cx="12" cy="13.5" r="3.5"/></svg></div>
+    <h3>Dedicated Photo &amp; RAW Mode</h3>
+    <p>One shortcut (Alt+2) strips away design tools and opens a focused darkroom with live EXIF HUD, linear RAW sliders, Lightroom curves, and masks.</p>
+   </div>
+   <div class="dl-feat">
+    <div class="dl-feat-ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><rect x="6.5" y="5.5" width="11" height="10" rx="1"/></svg></div>
+    <h3>Polaroid &amp; Analog Overlays</h3>
+    <p>18 authentic film stocks, 10 one-click analog recipes, red highlight halation bloom, instant flash falloff, chemical pod bleed, dust &amp; 16 physical frames.</p>
+   </div>
+   <div class="dl-feat">
+    <div class="dl-feat-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/></svg></div>
+    <h3>52 Live FX &amp; Optical Fisheye</h3>
+    <p>Visual 2-column live thumbnails for every filter plus a cinema-grade Optical Fisheye studio with 8mm circular, VX1000 skate, defish &amp; edge prism CA.</p>
+   </div>
+   <div class="dl-feat">
+    <div class="dl-feat-ic"><svg viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg></div>
+    <h3>100% Local On-Device AI</h3>
+    <p>Background removal, depth bokeh, ESRGAN upscaling, and a Hugging Face WebGPU local image generator with zero API keys and zero cloud servers.</p>
+   </div>
+   <div class="dl-feat">
+    <div class="dl-feat-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 10l2.5 2L7 14M12 14h5"/></svg></div>
+    <h3>Live ASCII &amp; Braille Studio</h3>
+    <p>Convert images, videos, or live webcam feeds into 14 ASCII &amp; Braille character sets with Sobel edges, CRT glow, and PNG/SVG/TXT/WebM export.</p>
+   </div>
+   <div class="dl-feat">
+    <div class="dl-feat-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18" opacity=".45"/></svg></div>
+    <h3>9 Zero-Divider Themes</h3>
+    <p>Obsidian, Paper Light, Frutiger Aero, Sakura Dusk, Warm Film, Cybercore Lime, Totone Navy, Midnight OLED, and Studio Neutral, all WCAG verified.</p>
+   </div>
+  </div>
+ </section>
+
+ <footer class="dl-footer">
+  <span>Totone Studio. Free, open-source, and 100% local in your browser or desktop app.</span>
+  <div class="dl-footer-links">
+   <a href="../">Open Studio</a>
+   <a href="../?mode=photo">Photo &amp; RAW</a>
+   <a href="../?mode=film">Polaroid &amp; Film</a>
+   <a href="https://github.com/averywsc/totone" target="_blank" rel="noopener">GitHub</a>
+  </div>
+ </footer>
+
+</main>
+<script defer src="demo-reel.js?v=1"></script>
+</body>
+</html>
