@@ -398,7 +398,7 @@ async function initDemoAndCompare(){
    ctx.strokeStyle='rgba(255,255,255,0.88)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(35,38,7.2,0,Math.PI*2);ctx.stroke();
    ctx.fillStyle='#ffffff';ctx.fillRect(31,34.5,8,1.8);ctx.fillRect(34.1,36.8,1.8,5.2);
    ctx.restore();
-   ctx.fillStyle=pal.heading;ctx.font='600 15px "Geist",Inter,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+   ctx.fillStyle=pal.heading;ctx.font='700 15px "Satoshi","Instrument Sans",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
    ctx.fillText('Totone',53,38);
    ctx.fillStyle=pal.acc;roundRect(114,24,104,28,8);ctx.fill();
    ctx.fillStyle=pal.accInk;ctx.font='600 11.5px Inter,sans-serif';ctx.textAlign='center';
@@ -443,7 +443,7 @@ async function initDemoAndCompare(){
    ctx.shadowColor='rgba(0,0,0,0.4)';ctx.shadowBlur=32;ctx.shadowOffsetY=12;
    ctx.fillStyle=pal.glass;roundRect(dx,74,dw,dh,16);ctx.fill();
    ctx.restore();
-   ctx.fillStyle=pal.heading;ctx.font='600 15px "Geist",Inter,sans-serif';ctx.textAlign='left';
+   ctx.fillStyle=pal.heading;ctx.font='700 15px "Satoshi","Instrument Sans",sans-serif';ctx.textAlign='left';
    ctx.fillText(panelTitle,dx+18,100);
 
    let tx=dx+16;

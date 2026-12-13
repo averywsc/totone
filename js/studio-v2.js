@@ -94,7 +94,7 @@ function applyV2HomeLayout(enable){
   const btnPhotoRaw=document.createElement('button');
   btnPhotoRaw.type='button';
   btnPhotoRaw.id='v2-home-photoraw-btn';
-  btnPhotoRaw.textContent='Photo & RAW Darkroom';
+  btnPhotoRaw.textContent='Photo & RAW';
   btnPhotoRaw.addEventListener('click',()=>{
    forceHomeOverlay=false;
    window._totoneSetStudioMode?.('photo');

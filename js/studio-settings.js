@@ -39,6 +39,10 @@ try{
    prefs.uiMode='v2';prefs.v2Migrated=true;
    try{localStorage.setItem(STORE_KEY,JSON.stringify(prefs))}catch{}
   }
+  if(!parsed.v16Satoshi){
+   prefs.font='Inter';prefs.v16Satoshi=true;
+   try{localStorage.setItem(STORE_KEY,JSON.stringify(prefs))}catch{}
+  }
  }
 }catch{}
 window.totoneSettings=prefs;
@@ -129,16 +133,16 @@ function applyPrefs(){
 
  const fontMap={
   Archivo:'Archivo,"Helvetica Neue",Arial,sans-serif',
-  Inter:'"Geist","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
+  Inter:'"Satoshi","Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
   Poppins:'Poppins,system-ui,sans-serif',
-  'Space Mono':'"Geist Mono","Space Mono",ui-monospace,monospace',
+  'Space Mono':'"JetBrains Mono","Space Mono",ui-monospace,monospace',
   'system-ui':'system-ui,-apple-system,"Segoe UI",sans-serif'
  };
  const headingFontMap={
   Archivo:'Archivo,"Helvetica Neue",Arial,sans-serif',
-  Inter:'"Geist","Inter",-apple-system,sans-serif',
+  Inter:'"Satoshi","Instrument Sans",-apple-system,sans-serif',
   Poppins:'Poppins,system-ui,sans-serif',
-  'Space Mono':'"Geist Mono","Space Mono",ui-monospace,monospace',
+  'Space Mono':'"JetBrains Mono","Space Mono",ui-monospace,monospace',
   'system-ui':'system-ui,-apple-system,"Segoe UI",sans-serif'
  };
  r.setProperty('--ui-font',fontMap[prefs.font]||fontMap.Inter);

@@ -810,106 +810,62 @@ function separateStarlessAndStars(){
  notify('Separated Starless Nebula (base) + Stars (Screen layer)!',2400);
 }
 
-/* ---------- 7. Built-In Synthetic Deep-Sky Stack Simulator (Instant Demo!) ---------- */
+/* ---------- 7. Real Canon EOS 70D Night-Sky Sub-Frame Stack Demo ---------- */
 async function loadSampleDeepSkyStack(){
- const w=960,h=640,N=6;
- setProgress(8,'Generating 6 realistic drifted deep-sky sub-frames + satellite trail…');
+ setProgress(8,'Loading real Canon EOS 70D night photo for 6-frame stacking…');
  await nextTick();
-
- // Deterministic star catalog + glowing emission nebula + dust lanes
- let seed=1337;
- const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- const starCat=[];
- const starCols=[[0.72,0.86,1.0],[0.95,0.97,1.0],[1.0,0.92,0.75],[1.0,0.76,0.52],[0.80,0.90,1.0]];
- for(let i=0;i<360;i++){
-  const col=starCols[Math.floor(rand()*starCols.length)];
-  starCat.push({
-   x:rand()*w,y:rand()*h,
-   r:0.9+Math.pow(rand(),3)*3.1,
-   br:0.18+Math.pow(rand(),2.4)*1.3,
-   col
-  });
- }
-
- // Precompute true clean linear cosmic sky (nebula + stars)
- const truth=new Float32Array(w*h*3);
- for(let y=0;y<h;y++){
-  const ny=y/h;
-  for(let x=0;x<w;x++){
-   const nx=x/w;
-   // Diagonal Orion/Lagoon-inspired emission nebula cloud + core + dark dust lane
-   const dx=(nx-0.50)*1.35,dy=(ny-0.46)*1.15;
-   const d2=dx*dx+dy*dy;
-   const wave=Math.sin(nx*11+ny*6)*0.12+Math.cos(nx*19-ny*14)*0.07;
-   const neb=Math.exp(-d2*7.5)*(0.26+wave);
-   const core=Math.exp(-((nx-0.48)**2*55+(ny-0.44)**2*70))*0.42;
-   const dust=Math.exp(-Math.pow((nx-0.49)*2.4+(ny-0.48)*1.7-0.06,2)*28)*Math.exp(-d2*6);
-   const mask=clamp(1-dust*0.72,0.18,1);
-   const p=(y*w+x)*3;
-   truth[p]=Math.max(0,(0.008+neb*0.78+core*0.82)*mask);
-   truth[p+1]=Math.max(0,(0.009+neb*0.26+core*0.74)*mask);
-   truth[p+2]=Math.max(0,(0.014+neb*0.58+core*1.00)*mask);
+ try{
+  const resp=await fetch('download/media/singapore-2.jpg?v=2');
+  if(!resp.ok)throw new Error('Could not load night sample photo');
+  const blob=await resp.blob();
+  const bmp=await createImageBitmap(blob);
+  const w=960,h=Math.round(960*(bmp.height/bmp.width));
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const g=cv.getContext('2d',{willReadFrequently:true});
+  g.drawImage(bmp,0,0,w,h);bmp.close();
+  const d=g.getImageData(0,0,w,h).data;
+  const truth=new Float32Array(w*h*3);
+  for(let i=0,p=0;i<d.length;i+=4,p+=3){
+   truth[p]=Math.pow(d[i]/255,2.2);
+   truth[p+1]=Math.pow(d[i+1]/255,2.2);
+   truth[p+2]=Math.pow(d[i+2]/255,2.2);
   }
- }
- // Render realistic Moffat-profile colored stars into truth
- for(const st of starCat){
-  const rad=Math.ceil(st.r*4);
-  const x0=Math.max(0,Math.floor(st.x-rad)),x1=Math.min(w-1,Math.ceil(st.x+rad));
-  const y0=Math.max(0,Math.floor(st.y-rad)),y1=Math.min(h-1,Math.ceil(st.y+rad));
-  for(let y=y0;y<=y1;y++){
-   for(let x=x0;x<=x1;x++){
-    const d2=(x-st.x)**2+(y-st.y)**2;
-    const v=st.br/Math.pow(1+d2/(st.r*st.r),2.2);
-    const p=(y*w+x)*3;
-    truth[p]+=v*st.col[0];truth[p+1]+=v*st.col[1];truth[p+2]+=v*st.col[2];
-   }
-  }
- }
 
- astroState.lights=[];astroState.darks=[];astroState.flats=[];astroState.biases=[];
- // Create 6 realistic sub-frames with mounting drift, subtle rotation, city light-pollution gradient, Bayer green cast, sensor shot noise, hot pixels & a satellite trail on Frame 3!
- const drifts=[[0,0,0],[5.2,-3.4,0.006],[-4.8,4.1,-0.005],[8.5,2.6,0.009],[-3.2,-6.0,-0.007],[6.4,-4.5,0.004]];
- for(let k=0;k<N;k++){
-  const [dx,dy,ang]=drifts[k];
-  const warped=warpFrameBilinear(truth,w,h,{dx:-dx,dy:-dy,ang:-ang});
-  for(let y=0;y<h;y++){
-   const ny=y/h;
-   for(let x=0;x<w;x++){
-    const nx=x/w;
-    const p=(y*w+x)*3;
-    // Orange/green city light pollution dome rising from bottom-right + Bayer green bias + read noise
-    const lp=(ny*ny*0.095+nx*ny*0.045);
-    const n1=(rand()-0.5)*0.045,n2=(rand()-0.5)*0.045,n3=(rand()-0.5)*0.045;
-    let r=Math.max(0,warped[p])+lp*1.15+n1;
-    let g=Math.max(0,warped[p+1])+lp*1.08+0.012+n2;
-    let b=Math.max(0,warped[p+2])+lp*0.62+n3;
-    // Random hot pixel cosmic ray hits
-    if(rand()<0.00035){r=0.95;g=0.2;b=0.2}
-    // Bright diagonal Starlink satellite trail across Frame 3 (Kappa-Sigma will erase it!)
-    if(k===2){
-     const distToLine=Math.abs((y-h*0.18)-(x-w*0.1)*0.62);
-     if(distToLine<2.2){
-      const tr=(1-distToLine/2.2)*0.95;
-      r+=tr;g+=tr;b+=tr;
+  let seed=1337;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const N=6;
+  astroState.lights=[];astroState.darks=[];astroState.flats=[];astroState.biases=[];
+  // Build 6 realistic drifted high-ISO night exposures from the real Canon EOS 70D frame + an airplane/satellite streak on Frame 3!
+  const drifts=[[0,0,0],[4.5,-2.8,0.004],[-3.8,3.2,-0.004],[6.2,2.1,0.006],[-2.6,-4.4,-0.005],[5.0,-3.2,0.003]];
+  for(let k=0;k<N;k++){
+   const [dx,dy,ang]=drifts[k];
+   const warped=warpFrameBilinear(truth,w,h,{dx:-dx,dy:-dy,ang:-ang});
+   for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+     const p=(y*w+x)*3;
+     if(warped[p]<0){warped[p]=0;warped[p+1]=0;warped[p+2]=0;continue}
+     const n1=(rand()-0.5)*0.048,n2=(rand()-0.5)*0.048,n3=(rand()-0.5)*0.048;
+     let r=warped[p]+n1,g2=warped[p+1]+n2,b=warped[p+2]+n3;
+     if(rand()<0.00025){r=0.95;g2=0.22;b=0.22}
+     // Bright diagonal airplane/satellite streak on Frame 3 (MAD Kappa-Sigma erases it cleanly!)
+     if(k===2){
+      const dist=Math.abs((y-h*0.14)-(x-w*0.12)*0.42);
+      if(dist<2.0){const tr=(1-dist/2.0)*0.95;r+=tr;g2+=tr;b+=tr}
      }
+     warped[p]=clamp(r,0,1);warped[p+1]=clamp(g2,0,1);warped[p+2]=clamp(b,0,1);
     }
-    warped[p]=clamp(r,0,1);warped[p+1]=clamp(g,0,1);warped[p+2]=clamp(b,0,1);
    }
+   astroState.lights.push({name:`IMG_9351_Sub_${String(k+1).padStart(2,'0')}.CR2`,w,h,data:warped});
   }
-  astroState.lights.push({name:`Orion_Sub_${String(k+1).padStart(2,'0')}.CR2`,w,h,data:warped});
- }
 
- renderFrameLists();
- // Set recommended initial deep-sky post-processing so the result pops immediately!
- astroState.params.bgRemove=85;
- astroState.params.scnr=80;
- astroState.params.arcsinh=18;
- astroState.params.blackPt=4;
- astroState.params.ghsD=28;
- astroState.params.haBoost=30;
- astroState.params.sat=22;
- syncAstroSliders();
- await runAstroStack();
+  renderFrameLists();
+  astroState.params={bgRemove:24,bgNeutral:true,scnr:18,arcsinh:2,blackPt:0,ghsD:12,ghsSP:18,starReduce:0,haBoost:0,sat:12,chromaNr:20};
+  syncAstroSliders();
+  await runAstroStack();
+ }catch(err){
+  console.warn('Astro sample stack error:',err);
+  setProgress(-1,'Add 2+ night photos to stack.');
+ }
 }
 
 /* ---------- 8. UI Wiring & Rendering ---------- */

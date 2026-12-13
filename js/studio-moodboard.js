@@ -869,7 +869,31 @@
   });
  });
 
- // Board Quick Toolbar: Undo, Auto-Fit, Shuffle, Clear Photos
+ // Board Quick Toolbar: Sample Photos, Undo, Auto-Fit, Shuffle, Clear Photos
+ async function loadSampleBoardPhotos(){
+  if(!cur)return;
+  const urls=['download/media/bali-1.jpg?v=2','download/media/bali-2.jpg?v=2','download/media/singapore-1.jpg?v=2','download/media/singapore-2.jpg?v=2'];
+  const imgs=[];
+  for(const u of urls){
+   try{
+    const im=await new Promise((res,rej)=>{
+     const el=new Image();el.crossOrigin='anonymous';
+     el.onload=()=>res(el);el.onerror=rej;el.src=u;
+    });
+    imgs.push(im);
+   }catch{}
+  }
+  if(!imgs.length)return;
+  pushMbUndo();
+  const mode=$('mb-layout-mode')?.value||'auto';
+  autoArrangeSlots(imgs,mode==='auto'||mode==='template'?(cur.id==='polaroid-pinboard'?'polaroid':'grid'):mode);
+  autoExtractPalette();
+  syncBoardControls();
+  refreshPreview();
+  notify(`Loaded ${imgs.length} real sample photos onto your board`);
+ }
+ window._totoneLoadSampleBoardPhotos=loadSampleBoardPhotos;
+ $('mb-load-samples')?.addEventListener('click',loadSampleBoardPhotos);
  $('mb-undo')?.addEventListener('click',popMbUndo);
  dlg?.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z')&&!e.shiftKey&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){

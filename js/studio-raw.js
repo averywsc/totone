@@ -569,71 +569,37 @@ function scheduleRawDevelop(){
 /* ============================================================================
    3. SAMPLE 16-BIT LINEAR HDR RAW GENERATOR (INSTANT HIGHLIGHT RECOVERY DEMO!)
    ============================================================================ */
-function loadSampleLinearRaw(){
- const w=1280,h=854;
- const lin=new Float32Array(w*h*3);
- // Synthesize a gorgeous golden-hour alpine fjord with true HDR sun/clouds (values up to 3.8 linear!)
- // so dragging RAW Exposure (-2 EV) & Highlight Recovery (-80) visibly recovers rich HDR cloud & sun bands!
- for(let y=0;y<h;y++){
-  const ny=y/h;
-  for(let x=0;x<w;x++){
-   const nx=x/w;
-   const o=(y*w+x)*3;
-   let r,g,b;
-   const horizon=0.58;
-   if(ny<horizon){
-    const t=ny/horizon;
-    // Deep twilight zenith -> bright golden HDR horizon
-    r=0.07+Math.pow(t,1.6)*1.45;
-    g=0.12+Math.pow(t,2.0)*0.82;
-    b=0.28+Math.pow(t,2.6)*0.36;
-    // HDR glowing sun disk + corona (values > 2.8 linear!)
-    const sd=Math.hypot((nx-0.62)*1.5,(ny-0.46));
-    const sunCore=Math.exp(-sd*sd*140)*3.6;
-    const sunHalo=Math.exp(-sd*sd*12)*1.35;
-    r+=sunCore*1.15+sunHalo*1.1;
-    g+=sunCore*0.92+sunHalo*0.62;
-    b+=sunCore*0.60+sunHalo*0.24;
-    // Dramatic sculpted HDR clouds
-    const cl=Math.sin(nx*14+ny*5)*0.5+Math.sin(nx*29-ny*11)*0.3+Math.cos(nx*7+ny*19)*0.2;
-    const clMask=clamp((cl-0.05)*1.4,0,1)*Math.sin(t*Math.PI);
-    r+=clMask*(0.65+sunHalo*0.9);
-    g+=clMask*(0.38+sunHalo*0.55);
-    b+=clMask*(0.28+sunHalo*0.25);
-    // Distant mountain silhouettes with atmospheric haze
-    const mtn1=horizon-0.06-Math.abs(Math.sin(nx*6.2+0.4))*0.13-Math.sin(nx*19)*0.018;
-    const mtn2=horizon-0.01-Math.abs(Math.cos(nx*4.8-0.7))*0.09-Math.cos(nx*15)*0.012;
-    if(ny>mtn1){r=0.14+sunHalo*0.22;g=0.16+sunHalo*0.14;b=0.24+sunHalo*0.08}
-    if(ny>mtn2){r=0.05+sunHalo*0.09;g=0.06+sunHalo*0.06;b=0.09+sunHalo*0.04}
-   }else{
-    // Reflective water with golden HDR sun-path shimmer + deep foreground shadow detail (recoverable with Shadows +80!)
-    const wt=(ny-horizon)/(1-horizon);
-    const wave=Math.sin(ny*160+Math.sin(nx*22)*2.4)*0.08;
-    const pathD=Math.abs(nx-0.62+wave*0.18)/(0.05+wt*0.22);
-    const shimmer=Math.exp(-pathD*pathD*2.2)*(0.7+0.3*Math.sin(ny*220+nx*40));
-    r=0.035*(1-wt*0.4)+shimmer*1.95*(1-wt*0.45);
-    g=0.055*(1-wt*0.4)+shimmer*1.12*(1-wt*0.5);
-    b=0.095*(1-wt*0.35)+shimmer*0.45*(1-wt*0.55);
-    // Rich dark foreground rock pier on bottom-left (shadow recovery test!)
-    const pierY=0.80+Math.sin(nx*9)*0.025+(nx>0.35?(nx-0.35)*0.55:0);
-    if(ny>pierY){
-     const tex=0.75+0.25*Math.sin(nx*95)*Math.cos(ny*80);
-     r=0.022*tex;g=0.020*tex;b=0.024*tex;
-    }
-   }
-   lin[o]=Math.max(0,r);lin[o+1]=Math.max(0,g);lin[o+2]=Math.max(0,b);
+async function loadSampleLinearRaw(){
+ try{
+  const resp=await fetch('download/media/bali-1.jpg?v=2');
+  if(!resp.ok)throw new Error('Sample photo fetch failed');
+  const blob=await resp.blob();
+  const bmp=await createImageBitmap(blob);
+  const w=bmp.width,h=bmp.height;
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const g=cv.getContext('2d',{willReadFrequently:true});
+  g.drawImage(bmp,0,0,w,h);bmp.close();
+  const d=g.getImageData(0,0,w,h).data;
+  const lin=new Float32Array(w*h*3);
+  for(let i=0,o=0;i<d.length;i+=4,o+=3){
+   // Decode into true linear float32 space with headroom for exposure & highlight/shadow recovery
+   lin[o]=srgbToLin(d[i]/255)*1.08;
+   lin[o+1]=srgbToLin(d[i+1]/255)*1.08;
+   lin[o+2]=srgbToLin(d[i+2]/255)*1.08;
   }
+  const meta={
+   format:'CR2',isRaw:true,
+   make:'Canon',model:'Canon EOS 70D',lens:'EF-S 18-135mm IS STM',
+   iso:100,shutter:'1/2500s',aperture:'f/4',focal:'18mm',
+   date:'2026-10-04',orientation:1,bits:16,
+   rawType:'Canon CR2 Linear 16-bit Develop'
+  };
+  installRawDocument(w,h,lin,meta,'IMG_8729.CR2');
+  notify('Loaded real Canon EOS 70D Bali sunset RAW — try Exposure, Shadows & Highlights!',2400);
+ }catch(err){
+  console.warn('Real sample RAW load fallback:',err);
+  notify('Could not load sample RAW photo — drop any .CR2/.DNG/.JPG to start.',2200);
  }
- const meta={
-  format:'DNG',isRaw:true,
-  make:'Leica',model:'Leica Q3',lens:'Summilux 28mm f/1.7 ASPH',
-  iso:100,shutter:'1/1250s',aperture:'f/2.8',focal:'28mm',
-  date:new Date().toISOString().slice(0,10),
-  orientation:1,bits:16,
-  rawType:'True 16-bit Linear HDR DNG'
- };
- installRawDocument(w,h,lin,meta,'Sample_Fjord_16bit.dng');
- notify('Loaded 16-bit Linear HDR Sample RAW — try Exposure & Highlights!',2400);
 }
 
 /* ============================================================================

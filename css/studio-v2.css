@@ -48,7 +48,7 @@ body.ui-v2.theme-light{
 body.ui-v2{
  background:var(--v2-void)!important;
  color:var(--v2-ink)!important;
- font-family:var(--ui-font,"Geist","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif)!important;
+ font-family:var(--ui-font,"Satoshi","Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif)!important;
  font-size:13px!important;
  font-weight:400!important;
  font-stretch:100%!important;
@@ -85,7 +85,7 @@ body.ui-v2 h1,
 body.ui-v2 h2,
 body.ui-v2 #v2-aside-title,
 body.ui-v2 .home-shelf-head h2{
- font-family:var(--ui-heading-font,"Geist","Inter",-apple-system,sans-serif)!important;
+ font-family:var(--ui-heading-font,"Satoshi","Instrument Sans",-apple-system,sans-serif)!important;
 }
 body.ui-v2 hr,
 body.ui-v2 .v2-fm-sep,
@@ -820,7 +820,7 @@ body.ui-v2 .mdock-body details > summary{
  align-items:center!important;
  justify-content:space-between!important;
  padding:10px 0!important;
- font-family:"Geist","Inter",sans-serif!important;
+ font-family:"Satoshi","Instrument Sans",sans-serif!important;
  font-size:13px!important;
  font-weight:600!important;
  letter-spacing:-.01em!important;
@@ -852,7 +852,7 @@ body.ui-v2 aside .bg-rm-box{
 }
 body.ui-v2 aside .bg-rm-box h4,
 body.ui-v2 aside h3{
- font-family:"Geist","Inter",sans-serif!important;
+ font-family:"Satoshi","Instrument Sans",sans-serif!important;
  font-size:13.5px!important;
  font-weight:600!important;
  letter-spacing:-.01em!important;
@@ -1315,40 +1315,23 @@ body.ui-v2 .home-brand-lockup{
  gap:12px;
 }
 body.ui-v2 .home-brand-icon{
- width:44px;
- height:44px;
- border-radius:11px;
+ width:38px;
+ height:38px;
+ border-radius:10px;
  flex:none;
- box-shadow:0 8px 24px rgba(0,0,0,.42);
+ box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 18px rgba(255,255,255,.08);
  transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease;
 }
 body.ui-v2 .home-brand-lockup:hover .home-brand-icon{
  transform:scale(1.05) rotate(8deg);
  box-shadow:0 0 26px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.45);
 }
-body.ui-v2 .home-brand-tag{
- display:block;
- font-size:10.5px;
- font-weight:500;
- letter-spacing:.09em;
- text-transform:uppercase;
- color:var(--v2-mute);
- margin-top:2px;
-}
-body.ui-v2 .home-prism-bar{
- width:44px;
- height:2px;
- border-radius:999px;
- background:var(--v2-white);
- opacity:.75;
- box-shadow:0 0 12px rgba(255,255,255,.45);
-}
 body.ui-v2 .v2-home-brand .empty-title{
- font-family:"Geist","Inter",sans-serif!important;
- font-size:24px!important;
+ font-family:"Satoshi","Instrument Sans",sans-serif!important;
+ font-size:22px!important;
  font-weight:700!important;
  letter-spacing:-.035em!important;
- line-height:1.05!important;
+ line-height:1!important;
  color:var(--v2-heading)!important;
  text-align:left!important;
  margin:0!important;
@@ -2012,7 +1995,7 @@ body.ui-v2 .empty-presets button:hover::before{
  box-shadow:0 0 10px rgba(255,255,255,.22);
 }
 body.ui-v2 .empty-presets button strong{
- font-family:"Geist","Inter",sans-serif;
+ font-family:"Satoshi","Instrument Sans",sans-serif;
  font-size:13px;
  font-weight:600;
  letter-spacing:-.01em;
