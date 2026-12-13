@@ -334,11 +334,11 @@ function computeHistogram(cv){
    ============================================================================ */
 const DURATION=30;
 const CHAPTERS=[
- {t:0,end:6,title:'Camera RAW',badge:'Canon EOS 70D / IMG_8729.CR2 (RAW Develop)',halo:'rgba(245,130,52,0.26)'},
- {t:6,end:12,title:'Polaroid & Film',badge:'Canon EOS 70D / IMG_8616.CR2 (Polaroid 600)',halo:'rgba(45,180,170,0.22)'},
- {t:12,end:18,title:'Optical Fisheye',badge:'Canon EOS 70D / IMG_9423.CR2 (8mm Fisheye)',halo:'rgba(124,92,255,0.26)'},
- {t:18,end:24,title:'ASCII & AI',badge:'Canon EOS 70D / IMG_9351.CR2 (ASCII Studio)',halo:'rgba(56,189,248,0.22)'},
- {t:24,end:30,title:'9 Themes',badge:'Canon EOS 70D / IMG_9351.CR2 (9 Themes)',halo:'rgba(244,114,182,0.24)'}
+ {t:0,end:6,title:'Camera RAW',badge:'Canon EOS 70D / IMG_8729.CR2 (RAW Develop)',halo:'rgba(255,255,255,0.14)'},
+ {t:6,end:12,title:'Polaroid & Film',badge:'Canon EOS 70D / IMG_8616.CR2 (Polaroid 600)',halo:'rgba(255,255,255,0.13)'},
+ {t:12,end:18,title:'Optical Fisheye',badge:'Canon EOS 70D / IMG_9423.CR2 (8mm Fisheye)',halo:'rgba(255,255,255,0.15)'},
+ {t:18,end:24,title:'ASCII & AI',badge:'Canon EOS 70D / IMG_9351.CR2 (ASCII Studio)',halo:'rgba(255,255,255,0.13)'},
+ {t:24,end:30,title:'9 Themes',badge:'Canon EOS 70D / IMG_9351.CR2 (9 Themes)',halo:'rgba(255,255,255,0.14)'}
 ];
 
 async function initDemoAndCompare(){
@@ -387,19 +387,18 @@ async function initDemoAndCompare(){
   function drawUiShell(pal,activeRail,panelTitle,subTabs,activeSub,exifText,sliders){
    ctx.fillStyle=pal.void;ctx.fillRect(0,0,W,H);
 
-   // Floating Top Bar with Signature Totone Prism Aperture Mark
+   // Floating Top Bar with Glowing White Monochrome Aperture Mark
    ctx.save();
    ctx.shadowColor='rgba(0,0,0,0.35)';ctx.shadowBlur=24;ctx.shadowOffsetY=8;
    ctx.fillStyle=pal.glass;roundRect(14,14,W-28,48,14);ctx.fill();
    ctx.restore();
    ctx.save();
-   const mg=ctx.createLinearGradient(24,28,44,48);
-   mg.addColorStop(0,'#fbbf24');mg.addColorStop(0.35,'#fb7185');mg.addColorStop(0.7,'#a78bfa');mg.addColorStop(1,'#38bdf8');
-   ctx.fillStyle='#0c0c12';roundRect(24,27,22,22,6);ctx.fill();
-   ctx.strokeStyle=mg;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(35,38,7.2,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle='#0c0c10';roundRect(24,27,22,22,6);ctx.fill();
+   ctx.shadowColor='rgba(255,255,255,0.55)';ctx.shadowBlur=5;
+   ctx.strokeStyle='rgba(255,255,255,0.88)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(35,38,7.2,0,Math.PI*2);ctx.stroke();
    ctx.fillStyle='#ffffff';ctx.fillRect(31,34.5,8,1.8);ctx.fillRect(34.1,36.8,1.8,5.2);
    ctx.restore();
-   ctx.fillStyle=pal.heading;ctx.font='700 15px "Plus Jakarta Sans",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+   ctx.fillStyle=pal.heading;ctx.font='600 15px "Geist",Inter,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
    ctx.fillText('Totone',53,38);
    ctx.fillStyle=pal.acc;roundRect(114,24,104,28,8);ctx.fill();
    ctx.fillStyle=pal.accInk;ctx.font='600 11.5px Inter,sans-serif';ctx.textAlign='center';
@@ -444,7 +443,7 @@ async function initDemoAndCompare(){
    ctx.shadowColor='rgba(0,0,0,0.4)';ctx.shadowBlur=32;ctx.shadowOffsetY=12;
    ctx.fillStyle=pal.glass;roundRect(dx,74,dw,dh,16);ctx.fill();
    ctx.restore();
-   ctx.fillStyle=pal.heading;ctx.font='600 15px "Plus Jakarta Sans",sans-serif';ctx.textAlign='left';
+   ctx.fillStyle=pal.heading;ctx.font='600 15px "Geist",Inter,sans-serif';ctx.textAlign='left';
    ctx.fillText(panelTitle,dx+18,100);
 
    let tx=dx+16;

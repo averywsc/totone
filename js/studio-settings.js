@@ -129,16 +129,16 @@ function applyPrefs(){
 
  const fontMap={
   Archivo:'Archivo,"Helvetica Neue",Arial,sans-serif',
-  Inter:'"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
+  Inter:'"Geist","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
   Poppins:'Poppins,system-ui,sans-serif',
-  'Space Mono':'"Space Mono",ui-monospace,monospace',
+  'Space Mono':'"Geist Mono","Space Mono",ui-monospace,monospace',
   'system-ui':'system-ui,-apple-system,"Segoe UI",sans-serif'
  };
  const headingFontMap={
   Archivo:'Archivo,"Helvetica Neue",Arial,sans-serif',
-  Inter:'"Plus Jakarta Sans","Inter",-apple-system,sans-serif',
+  Inter:'"Geist","Inter",-apple-system,sans-serif',
   Poppins:'Poppins,system-ui,sans-serif',
-  'Space Mono':'"Space Mono",ui-monospace,monospace',
+  'Space Mono':'"Geist Mono","Space Mono",ui-monospace,monospace',
   'system-ui':'system-ui,-apple-system,"Segoe UI",sans-serif'
  };
  r.setProperty('--ui-font',fontMap[prefs.font]||fontMap.Inter);

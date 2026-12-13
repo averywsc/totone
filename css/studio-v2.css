@@ -35,13 +35,14 @@
  --v2-float-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 20px 56px rgba(0,0,0,.58);
  --v2-pill-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 32px rgba(0,0,0,.5);
  --v2-canvas-shadow:0 28px 90px rgba(0,0,0,.78);
- --totone-prism:linear-gradient(95deg,#fbbf24 0%,#fb7185 34%,#a78bfa 68%,#38bdf8 100%);
+ --totone-prism:linear-gradient(90deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.95) 50%,rgba(255,255,255,.15) 100%);
+ --totone-glow:0 0 22px rgba(255,255,255,.18),0 0 4px rgba(255,255,255,.28);
 }
 
 body.ui-v2{
  background:var(--v2-void)!important;
  color:var(--v2-ink)!important;
- font-family:var(--ui-font,"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif)!important;
+ font-family:var(--ui-font,"Geist","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif)!important;
  font-size:13px!important;
  font-weight:400!important;
  font-stretch:100%!important;
@@ -78,7 +79,7 @@ body.ui-v2 h1,
 body.ui-v2 h2,
 body.ui-v2 #v2-aside-title,
 body.ui-v2 .home-shelf-head h2{
- font-family:var(--ui-heading-font,"Plus Jakarta Sans","Inter",-apple-system,sans-serif)!important;
+ font-family:var(--ui-heading-font,"Geist","Inter",-apple-system,sans-serif)!important;
 }
 body.ui-v2 hr,
 body.ui-v2 .v2-fm-sep,
@@ -806,7 +807,7 @@ body.ui-v2 .mdock-body details > summary{
  align-items:center!important;
  justify-content:space-between!important;
  padding:10px 0!important;
- font-family:"Plus Jakarta Sans","Inter",sans-serif!important;
+ font-family:"Geist","Inter",sans-serif!important;
  font-size:13px!important;
  font-weight:600!important;
  letter-spacing:-.01em!important;
@@ -838,7 +839,7 @@ body.ui-v2 aside .bg-rm-box{
 }
 body.ui-v2 aside .bg-rm-box h4,
 body.ui-v2 aside h3{
- font-family:"Plus Jakarta Sans","Inter",sans-serif!important;
+ font-family:"Geist","Inter",sans-serif!important;
  font-size:13.5px!important;
  font-weight:600!important;
  letter-spacing:-.01em!important;
@@ -1264,9 +1265,12 @@ body.ui-v2 #empty::before{
  position:fixed;
  inset:-120px -10% auto 220px;
  height:420px;
- background:radial-gradient(48% 60% at 32% 18%,rgba(251,113,133,.08),transparent 70%),radial-gradient(45% 60% at 72% 14%,rgba(56,189,248,.075),transparent 72%);
+ background:radial-gradient(50% 62% at 50% 8%,rgba(255,255,255,.055),transparent 72%);
  pointer-events:none;
  z-index:0;
+}
+body.ui-v2.theme-light #empty::before{
+ background:radial-gradient(50% 62% at 50% 8%,rgba(15,23,42,.04),transparent 72%);
 }
 body.ui-v2 .v2-home-side{
  position:relative;
@@ -1307,26 +1311,27 @@ body.ui-v2 .home-brand-icon{
 }
 body.ui-v2 .home-brand-lockup:hover .home-brand-icon{
  transform:scale(1.05) rotate(8deg);
- box-shadow:0 10px 28px rgba(167,139,250,.28),0 4px 16px rgba(0,0,0,.45);
+ box-shadow:0 0 26px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.45);
 }
 body.ui-v2 .home-brand-tag{
  display:block;
  font-size:10.5px;
- font-weight:600;
- letter-spacing:.08em;
+ font-weight:500;
+ letter-spacing:.09em;
  text-transform:uppercase;
  color:var(--v2-mute);
  margin-top:2px;
 }
 body.ui-v2 .home-prism-bar{
  width:44px;
- height:2.5px;
+ height:2px;
  border-radius:999px;
- background:var(--totone-prism);
- opacity:.9;
+ background:var(--v2-white);
+ opacity:.75;
+ box-shadow:0 0 12px rgba(255,255,255,.45);
 }
 body.ui-v2 .v2-home-brand .empty-title{
- font-family:"Plus Jakarta Sans","Inter",sans-serif!important;
+ font-family:"Geist","Inter",sans-serif!important;
  font-size:24px!important;
  font-weight:700!important;
  letter-spacing:-.035em!important;
@@ -1378,18 +1383,10 @@ body.ui-v2 .v2-home-primary-stack button.pri{
  color:var(--v2-white-ink)!important;
  font-weight:600!important;
  justify-content:flex-start!important;
- position:relative;
- overflow:hidden;
+ box-shadow:0 0 22px rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.35)!important;
 }
-body.ui-v2 .v2-home-primary-stack button.pri::after{
- content:"";
- position:absolute;
- left:0;
- right:0;
- bottom:0;
- height:2px;
- background:var(--totone-prism);
- opacity:.85;
+body.ui-v2.theme-light .v2-home-primary-stack button.pri{
+ box-shadow:0 4px 14px rgba(15,23,42,.16)!important;
 }
 body.ui-v2 .v2-home-primary-stack button.pri:hover{
  background:var(--v2-white-h)!important;
@@ -1939,7 +1936,7 @@ body.ui-v2 .empty-presets button:hover{
  transform:translateY(-1px);
 }
 body.ui-v2 .empty-presets button strong{
- font-family:"Plus Jakarta Sans","Inter",sans-serif;
+ font-family:"Geist","Inter",sans-serif;
  font-size:13.5px;
  font-weight:600;
  color:var(--v2-heading);
