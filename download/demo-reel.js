@@ -291,39 +291,40 @@ function computeHistogram(cv){
    ============================================================================ */
 const DURATION=30;
 const CHAPTERS=[
- {t:0,end:6,title:'Camera RAW',badge:'Canon EOS 70D · IMG_9305.CR2 (RAW Develop)',halo:'rgba(245,112,68,0.24)'},
- {t:6,end:12,title:'Polaroid & Film',badge:'Canon EOS 70D · IMG_7920.CR2 (Polaroid 600)',halo:'rgba(245,172,88,0.25)'},
- {t:12,end:18,title:'Optical Fisheye',badge:'Canon EOS 70D · IMG_9305.CR2 (8mm Fisheye)',halo:'rgba(255,105,65,0.24)'},
- {t:18,end:24,title:'ASCII & AI',badge:'Canon EOS 70D · IMG_7407.CR2 (ASCII Studio)',halo:'rgba(56,189,248,0.22)'},
- {t:24,end:30,title:'9 Themes',badge:'Canon EOS 70D · IMG_9918.CR2 (9 Themes)',halo:'rgba(244,114,182,0.24)'}
+ {t:0,end:6,title:'Camera RAW',badge:'Canon EOS 70D / IMG_8729.CR2 (RAW Develop)',halo:'rgba(245,130,52,0.26)'},
+ {t:6,end:12,title:'Polaroid & Film',badge:'Canon EOS 70D / IMG_8616.CR2 (Polaroid 600)',halo:'rgba(45,180,170,0.22)'},
+ {t:12,end:18,title:'Optical Fisheye',badge:'Canon EOS 70D / IMG_9423.CR2 (8mm Fisheye)',halo:'rgba(124,92,255,0.26)'},
+ {t:18,end:24,title:'ASCII & AI',badge:'Canon EOS 70D / IMG_9351.CR2 (ASCII Studio)',halo:'rgba(56,189,248,0.22)'},
+ {t:24,end:30,title:'9 Themes',badge:'Canon EOS 70D / IMG_9351.CR2 (9 Themes)',halo:'rgba(244,114,182,0.24)'}
 ];
 
 async function initDemoAndCompare(){
  const [sg1,sg2,bali1,bali2]=await Promise.all([
-  loadImg('/download/media/singapore-1.jpg'),
-  loadImg('/download/media/singapore-2.jpg'),
-  loadImg('/download/media/bali-1.jpg'),
-  loadImg('/download/media/bali-2.jpg')
+  loadImg('/download/media/singapore-1.jpg?v=2'),
+  loadImg('/download/media/singapore-2.jpg?v=2'),
+  loadImg('/download/media/bali-1.jpg?v=2'),
+  loadImg('/download/media/bali-2.jpg?v=2')
  ]);
 
  /* --- A. Pre-render real processed keyframes for silky 60fps demo reel --- */
- const sg1Raw=processPhoto(sg1,680,453,{ev:-0.12,shLift:0,sat:0.96,con:0.96});
- const sg1Dev=processPhoto(sg1,680,453,{ev:0.42,shLift:0.82,hiRec:0.35,sat:1.24,con:1.12,warm:0.16});
- const sg1Fish=processPhoto(sg1,680,453,{ev:0.36,shLift:0.75,sat:1.20,con:1.12,fisheye:1.0});
+ const bali1Raw=processPhoto(bali1,680,453,{ev:-0.25,shLift:0,sat:0.92,con:0.95});
+ const bali1Dev=processPhoto(bali1,680,453,{ev:0.58,shLift:0.94,hiRec:0.42,sat:1.30,con:1.12,warm:0.24});
 
- const bali2Base=processPhoto(bali2,460,600,{ev:0.25,shLift:0.55,sat:1.06,con:1.04});
- const bali2Pol=processPhoto(bali2,460,600,{ev:0.35,shLift:0.65,sat:1.02,con:1.06,warm:0.22,polaroid:0.92,leak:0.92});
+ const bali2Base=processPhoto(bali2,520,520,{ev:0.06,shLift:0.22,sat:1.06,con:1.04});
+ const bali2Pol=processPhoto(bali2,520,520,{ev:0.24,shLift:0.46,sat:1.05,con:1.08,warm:0.26,polaroid:0.92,leak:0.88});
 
- const bali1Dev=processPhoto(bali1,680,453,{ev:0.32,shLift:0.62,sat:1.22,con:1.12});
- const sg2Dev=processPhoto(sg2,680,453,{ev:0.18,shLift:0.32,sat:1.15,con:1.08});
+ const sg1Dev=processPhoto(sg1,680,453,{ev:0.28,shLift:0.55,sat:1.28,con:1.14});
+ const sg1Fish=processPhoto(sg1,680,453,{ev:0.34,shLift:0.64,sat:1.34,con:1.16,fisheye:1.0});
 
- const histBefore=computeHistogram(sg1Raw);
- const histAfter=computeHistogram(sg1Dev);
+ const sg2Dev=processPhoto(sg2,680,453,{ev:0.34,shLift:0.62,hiRec:0.25,sat:1.24,con:1.14});
 
- // Pre-compute ASCII character luminance grid from real Bali ocean photo
- const ascCols=84,ascRows=46;
+ const histBefore=computeHistogram(bali1Raw);
+ const histAfter=computeHistogram(bali1Dev);
+
+ // Pre-compute ASCII character luminance grid from Marina Bay Sands night photo
+ const ascCols=86,ascRows=46;
  const tmp=document.createElement('canvas');tmp.width=ascCols;tmp.height=ascRows;
- const tg=tmp.getContext('2d');tg.drawImage(bali1Dev,0,0,ascCols,ascRows);
+ const tg=tmp.getContext('2d');tg.drawImage(sg2Dev,0,0,ascCols,ascRows);
  const ascData=tg.getImageData(0,0,ascCols,ascRows).data;
  const ascChars=' .:-=+*#%@';
 
@@ -453,32 +454,32 @@ async function initDemoAndCompare(){
    const stageX=104,stageY=126,stageW=W-344-stageX-26,stageH=H-stageY-64;
 
    if(chapIdx===0){
-    // Chapter 1: Real Canon EOS 70D Singapore Supertree RAW Develop
-    const ev=lerp(0.0,0.45,sm);
-    const sh=Math.round(lerp(0,82,sm));
-    const hi=Math.round(lerp(0,-35,sm));
-    const temp=Math.round(lerp(5500,6150,sm));
-    drawUiShell(pal,0,'Color',['RAW','Presets','Grade','Film'],0,'Canon EOS 70D   24mm   f/4.5   1/320s   ISO 1000',[
+    // Chapter 1: Real Canon EOS 70D Bali Ocean Sunset RAW Develop
+    const ev=lerp(0.0,0.58,sm);
+    const sh=Math.round(lerp(0,94,sm));
+    const hi=Math.round(lerp(0,-42,sm));
+    const temp=Math.round(lerp(5400,6350,sm));
+    drawUiShell(pal,0,'Color',['RAW','Presets','Grade','Film'],0,'Canon EOS 70D   18mm   f/4   1/2500s   ISO 100',[
      {lbl:'Exposure (EV)',val:'+'+ev.toFixed(2),pct:(ev+4)/8,center:true},
      {lbl:'Shadows',val:'+'+sh,pct:(sh+100)/200,center:true},
      {lbl:'Highlights',val:String(hi),pct:(hi+100)/200,center:true},
      {lbl:'Temp (K)',val:temp+'K',pct:(temp-2200)/9300,center:false},
-     {lbl:'Vibrance',val:'+'+Math.round(sm*28),pct:0.5+sm*0.18,center:true}
+     {lbl:'Vibrance',val:'+'+Math.round(sm*32),pct:0.5+sm*0.20,center:true}
     ]);
     const iw=stageW*0.92,ih=iw*(453/680),ix=stageX+(stageW-iw)/2,iy=stageY+(stageH-ih)/2;
     ctx.save();
     ctx.shadowColor='rgba(0,0,0,0.72)';ctx.shadowBlur=44;ctx.shadowOffsetY=18;
     roundRect(ix,iy,iw,ih,8);ctx.clip();
-    ctx.drawImage(sg1Raw,ix,iy,iw,ih);
+    ctx.drawImage(bali1Raw,ix,iy,iw,ih);
     ctx.globalAlpha=sm;
-    ctx.drawImage(sg1Dev,ix,iy,iw,ih);
+    ctx.drawImage(bali1Dev,ix,iy,iw,ih);
     ctx.restore();
 
     // Real Pixel RGB Histogram inside Inspector
     const hx=W-326,hy=475,hw=294,hh=96;
     ctx.fillStyle=pal.card;roundRect(hx,hy,hw,hh,12);ctx.fill();
     ctx.fillStyle=pal.mute;ctx.font='600 10px Inter,sans-serif';ctx.textAlign='left';
-    ctx.fillText('LIVE RGB HISTOGRAM (IMG_9305.CR2)',hx+12,hy+18);
+    ctx.fillText('LIVE RGB HISTOGRAM (IMG_8729.CR2)',hx+12,hy+18);
     const cols=['rgba(239,68,68,0.58)','rgba(34,197,94,0.55)','rgba(59,130,246,0.58)'];
     cols.forEach((col,ci)=>{
      ctx.beginPath();ctx.moveTo(hx+12,hy+hh-10);
@@ -489,21 +490,20 @@ async function initDemoAndCompare(){
      ctx.lineTo(hx+hw-12,hy+hh-10);ctx.closePath();ctx.fillStyle=col;ctx.fill();
     });
    }else if(chapIdx===1){
-    // Chapter 2: Real Bali Seaweed Harvester inside Polaroid 600 Glossy + Warm Leak
-    drawUiShell(pal,0,'Color',['RAW','Presets','Grade','Film'],3,'Canon EOS 70D   135mm   f/5.6   1/500s   ISO 100',[
+    // Chapter 2: Real Bali Surf & Red Flag inside classic Square Polaroid 600 Glossy
+    drawUiShell(pal,0,'Color',['RAW','Presets','Grade','Film'],3,'Canon EOS 70D   135mm   f/5.6   1/2500s   ISO 125',[
      {lbl:'Film Strength',val:Math.round(lerp(40,92,sm))+'%',pct:lerp(0.4,0.92,sm)},
      {lbl:'Halation Bloom',val:Math.round(lerp(0,48,sm))+'%',pct:lerp(0,0.48,sm)},
      {lbl:'Chemical & Gloss',val:Math.round(lerp(0,68,sm))+'%',pct:lerp(0,0.68,sm)},
      {lbl:'Dust & Grain',val:Math.round(lerp(0,26,sm))+'%',pct:lerp(0,0.26,sm)},
      {lbl:'Light Leak',val:'Warm Burn',pct:0.80}
     ]);
-    const ph=stageH*0.96,pw=ph*0.78,px=stageX+(stageW-pw)/2,py=stageY+(stageH-ph)/2;
+    const ph=stageH*0.95,pw=ph*0.825,px=stageX+(stageW-pw)/2,py=stageY+(stageH-ph)/2;
     ctx.save();
     ctx.shadowColor='rgba(0,0,0,0.75)';ctx.shadowBlur=48;ctx.shadowOffsetY=20;
-    const pad=Math.round(pw*0.062),chin=Math.round(ph*0.185);
+    const pad=Math.round(pw*0.062),innerW=pw-pad*2,innerH=innerW,chin=ph-pad-innerH;
     ctx.fillStyle='#f6f4ed';roundRect(px,py,pw,ph,5);ctx.fill();
     ctx.restore();
-    const innerW=pw-pad*2,innerH=ph-pad-chin;
     ctx.save();
     roundRect(px+pad,py+pad,innerW,innerH,2);ctx.clip();
     ctx.drawImage(bali2Base,px+pad,py+pad,innerW,innerH);
@@ -513,18 +513,18 @@ async function initDemoAndCompare(){
     gr.addColorStop(0,'rgba(255,255,255,0.14)');gr.addColorStop(0.35,'rgba(255,255,255,0)');gr.addColorStop(0.7,'rgba(255,250,240,0.08)');gr.addColorStop(1,'rgba(255,255,255,0)');
     ctx.fillStyle=gr;ctx.fillRect(px+pad,py+pad,innerW,innerH);
     ctx.restore();
-    const fullCap='Bali Coast  135mm';
+    const fullCap='Bali Surf  135mm';
     const visChars=Math.floor(clamp((local-0.18)*2.0,0,1)*fullCap.length);
     if(visChars>0){
      ctx.save();
-     ctx.translate(px+pw/2,py+ph-chin*0.48);ctx.rotate(-0.016);
+     ctx.translate(px+pw/2,py+ph-chin*0.48);ctx.rotate(-0.014);
      ctx.fillStyle='#1c1b1a';ctx.font='600 21px "Plus Jakarta Sans",cursive,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
      ctx.fillText(fullCap.slice(0,visChars),0,0);
      ctx.restore();
     }
    }else if(chapIdx===2){
-    // Chapter 3: Real Singapore Supertree through 8mm Optical Fisheye Lens Studio
-    drawUiShell(pal,5,'FX & Filters',['Filters','ASCII','Retro','Pro Lab'],0,'Optical Fisheye Studio   IMG_9305.CR2   8mm Circular',[
+    // Chapter 3: Real Neon Supertree Grove Lattice through 8mm Optical Fisheye Lens Studio
+    drawUiShell(pal,5,'FX & Filters',['Filters','ASCII','Retro','Pro Lab'],0,'Optical Fisheye Studio   IMG_9423.CR2   8mm Circular',[
      {lbl:'Fisheye Curve',val:Math.round(lerp(0,92,sm))+'%',pct:lerp(0,0.92,sm)},
      {lbl:'Edge Prism CA',val:Math.round(lerp(0,68,sm))+'%',pct:lerp(0,0.68,sm)},
      {lbl:'Barrel Softness',val:'24%',pct:0.24},
@@ -539,19 +539,19 @@ async function initDemoAndCompare(){
     ctx.drawImage(sg1Fish,ix,iy,iw,ih);
     ctx.restore();
    }else if(chapIdx===3){
-    // Chapter 4: Real Bali Ocean & Bougainvillea morphed into Live ASCII Studio
-    drawUiShell(pal,5,'FX & Filters',['Filters','ASCII','Retro','Pro Lab'],1,'Canon EOS 70D   IMG_7407.CR2   ASCII & WebGPU AI',[
+    // Chapter 4: Real Marina Bay Sands & Supertree Canopy morphed into Live ASCII Studio
+    drawUiShell(pal,5,'FX & Filters',['Filters','ASCII','Retro','Pro Lab'],1,'Canon EOS 70D   IMG_9351.CR2   ASCII & WebGPU AI',[
      {lbl:'Cell Density',val:'11 px',pct:0.45},
      {lbl:'ASCII Blend',val:Math.round(sm*100)+'%',pct:sm},
-     {lbl:'CRT Phosphor Glow',val:'40%',pct:0.40},
+     {lbl:'CRT Phosphor Glow',val:'42%',pct:0.42},
      {lbl:'WebGPU Local AI',val:'FP16 Ready',pct:1.0}
     ]);
     const iw=stageW*0.92,ih=iw*(453/680),ix=stageX+(stageW-iw)/2,iy=stageY+(stageH-ih)/2;
     ctx.save();
     roundRect(ix,iy,iw,ih,10);ctx.clip();
     ctx.fillStyle='#06090c';ctx.fillRect(ix,iy,iw,ih);
-    ctx.globalAlpha=1-sm*0.76;
-    ctx.drawImage(bali1Dev,ix,iy,iw,ih);
+    ctx.globalAlpha=1-sm*0.74;
+    ctx.drawImage(sg2Dev,ix,iy,iw,ih);
     ctx.globalAlpha=clamp(sm*1.3,0,1);
     const cw=iw/ascCols,ch=ih/ascRows;
     ctx.font=`700 ${Math.max(8,Math.floor(ch*0.95))}px ui-monospace,Consolas,monospace`;
@@ -560,26 +560,26 @@ async function initDemoAndCompare(){
      for(let c=0;c<ascCols;c++){
       const q=(r*ascCols+c)*4;
       const R=ascData[q],G=ascData[q+1],B=ascData[q+2];
-      const lum=(0.299*R+0.587*G+0.114*B)/255;
+      const lum=Math.pow(clamp((0.299*R+0.587*G+0.114*B)/255,0,1),0.78);
       const chIdx=Math.min(ascChars.length-1,Math.floor(lum*ascChars.length));
       const glyph=ascChars[chIdx];
       if(glyph===' ')continue;
-      ctx.fillStyle=`rgb(${Math.round(lerp(R,110,0.2))},${Math.round(lerp(G,220,0.2))},${Math.round(lerp(B,255,0.2))})`;
+      ctx.fillStyle=`rgb(${Math.round(lerp(R,130,0.22))},${Math.round(lerp(G,215,0.22))},${Math.round(lerp(B,255,0.22))})`;
       ctx.fillText(glyph,ix+(c+0.5)*cw,iy+(r+0.5)*ch);
      }
     }
     ctx.restore();
    }else{
-    // Chapter 5: Real Singapore Macro Flowers across 9 Adaptive Themes
-    drawUiShell(pal,0,'Themes & Studio',['RAW','Presets','Grade','Film'],2,`Theme: ${pal.name}   Canon EOS 70D   87mm   f/5.6`,[
-     {lbl:'Exposure',val:'+0.18',pct:0.54,center:true},
+    // Chapter 5: Real Marina Bay Sands at Night across 9 Adaptive Themes
+    drawUiShell(pal,0,'Themes & Studio',['RAW','Presets','Grade','Film'],2,`Theme: ${pal.name}   Canon EOS 70D   26mm   f/4.5`,[
+     {lbl:'Exposure',val:'+0.34',pct:0.58,center:true},
      {lbl:'Contrast',val:'+14',pct:0.57,center:true},
-     {lbl:'Shadows',val:'+32',pct:0.66,center:true},
+     {lbl:'Shadows',val:'+62',pct:0.81,center:true},
      {lbl:'Vibrance',val:'+24',pct:0.62,center:true}
     ]);
     const iw=stageW*0.90,ih=iw*(453/680),ix=stageX+(stageW-iw)/2,iy=stageY+(stageH-ih)/2;
     ctx.save();
-    ctx.shadowColor='rgba(0,0,0,0.38)';ctx.shadowBlur=40;ctx.shadowOffsetY=14;
+    ctx.shadowColor='rgba(0,0,0,0.44)';ctx.shadowBlur=40;ctx.shadowOffsetY=14;
     roundRect(ix,iy,iw,ih,10);ctx.clip();
     ctx.drawImage(sg2Dev,ix,iy,iw,ih);
     ctx.restore();
@@ -663,21 +663,21 @@ async function initDemoAndCompare(){
 
   const pairs={
    raw:{
-    before:processPhoto(sg1,BW,BH,{ev:-0.15,shLift:0,sat:0.95,con:0.96}),
-    after:processPhoto(sg1,BW,BH,{ev:0.48,shLift:0.86,hiRec:0.35,sat:1.26,con:1.12,warm:0.18}),
-    l:'Before (IMG_9305.CR2)',
+    before:processPhoto(bali1,BW,BH,{ev:-0.25,shLift:0,sat:0.92,con:0.95}),
+    after:processPhoto(bali1,BW,BH,{ev:0.58,shLift:0.94,hiRec:0.42,sat:1.30,con:1.12,warm:0.24}),
+    l:'Before (IMG_8729.CR2)',
     r:'After (16-bit RAW Develop)'
    },
    polaroid:{
-    before:processPhoto(bali1,BW,BH,{ev:0,shLift:0,sat:1.0,con:1.0}),
-    after:processPhoto(bali1,BW,BH,{ev:0.32,shLift:0.55,sat:1.08,con:1.08,warm:0.24,polaroid:0.92,leak:0.92}),
-    l:'Before (IMG_7407.CR2)',
+    before:processPhoto(bali2,BW,BH,{ev:0.02,shLift:0.08,sat:1.0,con:1.0}),
+    after:processPhoto(bali2,BW,BH,{ev:0.24,shLift:0.46,sat:1.06,con:1.08,warm:0.26,polaroid:0.92,leak:0.88}),
+    l:'Before (IMG_8616.CR2)',
     r:'After (Polaroid SX-70 + Leak)'
    },
    fisheye:{
-    before:processPhoto(sg2,BW,BH,{ev:0.08,shLift:0.1,sat:1.05,con:1.02}),
-    after:processPhoto(sg2,BW,BH,{ev:0.20,shLift:0.28,sat:1.22,con:1.10,fisheye:1.0}),
-    l:'Before (IMG_9918.CR2)',
+    before:processPhoto(sg1,BW,BH,{ev:0.18,shLift:0.35,sat:1.16,con:1.08}),
+    after:processPhoto(sg1,BW,BH,{ev:0.34,shLift:0.64,sat:1.34,con:1.16,fisheye:1.0}),
+    l:'Before (IMG_9423.CR2)',
     r:'After (8mm Optical Fisheye)'
    }
   };
