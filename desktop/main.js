@@ -204,7 +204,7 @@ if (!gotLock) {
       title: 'Totone Studio',
       backgroundColor: '#0b0b0e',
       icon: path.join(getWebRoot(), 'icon-512.png'),
-      show: false,
+      show: true,
       autoHideMenuBar: false,
       webPreferences: {
         preload: path.join(__dirname, 'preload.js'),
@@ -215,7 +215,8 @@ if (!gotLock) {
     });
 
     mainWindow.once('ready-to-show', () => {
-      mainWindow.show();
+      if (!mainWindow.isVisible()) mainWindow.show();
+      mainWindow.focus();
     });
 
     mainWindow.webContents.setWindowOpenHandler(({ url }) => {
