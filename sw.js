@@ -1,8 +1,8 @@
 /* Totone PWA Offline Service Worker (Network-First so updates apply immediately, offline cache fallback) */
-const CACHE='totone-app-v16.16';
+const CACHE='totone-app-v16.17';
 const CORE=[
  './','./index.html','./download/','./download/index.html','./download/download.css?v=7','./download/demo-reel.js?v=8','./download/icon.ico','./download/media/singapore-1.jpg?v=2','./download/media/singapore-2.jpg?v=2','./download/media/bali-1.jpg?v=2','./download/media/bali-2.jpg?v=2','./manifest.json','./icon.svg?v=3','./icon-512.png?v=3','./icon-192.png?v=3','./og-preview.png',
- './css/core.css?v=5','./css/studio.css?v=4','./css/studio-pro-ui.css?v=54','./css/studio-v2.css?v=14','./css/seo-landing.css',
+ './css/core.css?v=5','./css/studio.css?v=4','./css/studio-pro-ui.css?v=54','./css/studio-v2.css?v=15','./css/seo-landing.css',
  './js/seo-landing.js',
  './js/core.js?v=161','./js/studio-canva.js?v=98','./js/studio-ps.js?v=130','./js/studio-ux.js?v=122',
  './js/studio-lightroom.js','./js/studio-ai.js?v=932','./js/studio-pro.js',
