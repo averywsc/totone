@@ -118,8 +118,13 @@ function buildAppMenu() {
     {
       label: 'File',
       submenu: [
+        { label: 'Home & Projects', click: () => send('home') },
+        { type: 'separator' },
         { label: 'Open Photo / Camera RAW…', accelerator: 'CmdOrCtrl+O', click: openNativeFileDialog },
         { label: 'Open Sample 16-bit HDR RAW', click: () => send('sample-raw') },
+        { label: 'New Blank Canvas…', accelerator: 'CmdOrCtrl+N', click: () => send('new-canvas') },
+        { label: 'Previous Sessions…', click: () => send('sessions') },
+        { label: 'Save / Open .totone Project…', accelerator: 'CmdOrCtrl+S', click: () => send('project') },
         { type: 'separator' },
         { label: 'Export Photo…', accelerator: 'CmdOrCtrl+E', click: () => send('export') },
         { type: 'separator' },
@@ -127,33 +132,117 @@ function buildAppMenu() {
       ]
     },
     {
-      label: 'Workspace',
-      submenu: [
-        { label: 'Photo & RAW Darkroom', accelerator: 'Alt+2', click: () => send('mode-photo') },
-        { label: 'Polaroid & Analog Film Studio', click: () => send('polaroid') },
-        { label: 'All Studio Tools', accelerator: 'Alt+1', click: () => send('mode-all') },
-        { type: 'separator' },
-        { label: 'Themes & Settings…', accelerator: 'CmdOrCtrl+,', click: () => send('settings') }
-      ]
-    },
-    {
       label: 'Edit',
       submenu: [
-        { role: 'undo' },
-        { role: 'redo' },
+        { label: 'Undo', accelerator: 'CmdOrCtrl+Z', click: () => send('undo') },
+        { label: 'Redo', accelerator: 'CmdOrCtrl+Shift+Z', click: () => send('redo') },
+        { label: 'Reset to Original Upload', click: () => send('reset-orig') },
         { type: 'separator' },
         { role: 'cut' },
         { role: 'copy' },
         { role: 'paste' },
-        { role: 'selectAll' }
+        { type: 'separator' },
+        { label: 'Select All Canvas', click: () => send('sel-all') },
+        { label: 'Invert Selection', click: () => send('sel-inv') },
+        { label: 'Clear Selection', click: () => send('sel-clr') },
+        { type: 'separator' },
+        { label: 'Search All Tools (Spotlight)…', accelerator: 'CmdOrCtrl+K', click: () => send('cmd') }
+      ]
+    },
+    {
+      label: 'Photo',
+      submenu: [
+        { label: 'RAW Develop Studio', click: () => send('tab:raw') },
+        { label: 'Presets Browser (Pop-Out)', click: () => send('popout-presets') },
+        { label: 'Color Grading & Curves', click: () => send('tab:grade') },
+        { label: 'Light & Levels', click: () => send('tab:adjust') },
+        { label: 'Color Palette & Replace', click: () => send('tab:colour') },
+        { type: 'separator' },
+        { label: 'Auto Enhance Tone', click: () => send('auto-tone') },
+        { label: 'Toggle Black & White', click: () => send('toggle-bw') },
+        { label: 'Toggle HDR', click: () => send('toggle-hdr') },
+        { type: 'separator' },
+        { label: 'Crop & Straighten', click: () => send('tab:crop') },
+        { label: 'Masking & Retouch', click: () => send('tab:masking') },
+        { type: 'separator' },
+        { label: 'Compare Before / After', click: () => send('cmp') },
+        { label: 'Split Before / After View', click: () => send('split-cmp') }
+      ]
+    },
+    {
+      label: 'Film & FX',
+      submenu: [
+        { label: 'Polaroid & Analog Film Studio', click: () => send('polaroid') },
+        {
+          label: '1-Click Polaroid & Film Recipes',
+          submenu: [
+            { label: 'SX-70 Golden Leak', click: () => send('pol-recipe:sx70-gold') },
+            { label: 'Polaroid 600 Glossy', click: () => send('pol-recipe:p600-gloss') },
+            { label: 'Instax Flash Party', click: () => send('pol-recipe:instax-party') },
+            { label: 'CineStill 800T Halation', click: () => send('pol-recipe:cine-hal') },
+            { label: '120 Medium Format Portra', click: () => send('pol-recipe:med120') },
+            { label: 'Super 8 Warm Burn', click: () => send('pol-recipe:super8') },
+            { label: 'Expired 1998 Dust', click: () => send('pol-recipe:exp98') },
+            { label: 'Contax T2 Direct Flash', click: () => send('pol-recipe:contax-flash') },
+            { label: '35mm Contact Strip', click: () => send('pol-recipe:strip35') },
+            { label: 'Analog Filter Only (Clean)', click: () => send('pol-recipe:clean-grain') }
+          ]
+        },
+        { type: 'separator' },
+        { label: '52 Live Filters Studio', click: () => send('tab:filters') },
+        { label: 'Optical Fisheye Lens Studio', click: () => send('fisheye') },
+        { label: 'Old Paper, Grain & Light Leaks', click: () => send('tab:glints') },
+        { label: 'Borders & Frames', click: () => send('tab:borders') },
+        { type: 'separator' },
+        { label: 'ASCII Studio', click: () => send('mode:ascii') }
+      ]
+    },
+    {
+      label: 'AI & Layers',
+      submenu: [
+        { label: 'AI Studio (Remove BG / Upscale / Bokeh)', click: () => send('tab:ai') },
+        { label: 'Local AI Image Generator (WebGPU)…', click: () => send('ai-gen') },
+        { type: 'separator' },
+        { label: 'Layers Panel', click: () => send('tab:layers') },
+        { label: 'Typography & Text', click: () => send('tab:text') },
+        { label: 'Design & Stickers', click: () => send('tab:design') },
+        { label: 'Mood Boards & Grids', click: () => send('tab:boards') },
+        { type: 'separator' },
+        { label: 'Flatten All Layers', click: () => send('flatten') }
+      ]
+    },
+    {
+      label: 'Workspace',
+      submenu: [
+        { label: 'All Studio', accelerator: 'Alt+1', click: () => send('mode:all') },
+        { label: 'Photo & RAW Darkroom', accelerator: 'Alt+2', click: () => send('mode:photo') },
+        { label: 'Basic Editor', accelerator: 'Alt+3', click: () => send('mode:basic') },
+        { label: 'Presets & Film', accelerator: 'Alt+4', click: () => send('mode:presets') },
+        { label: 'AI & Cutout', accelerator: 'Alt+5', click: () => send('mode:ai') },
+        { label: 'FX & Optical', accelerator: 'Alt+6', click: () => send('mode:fx') },
+        { label: 'Design & Print', accelerator: 'Alt+7', click: () => send('mode:design') },
+        { label: 'ASCII Studio', accelerator: 'Alt+8', click: () => send('mode:ascii') },
+        { label: 'Video Frames', accelerator: 'Alt+9', click: () => send('mode:video') },
+        { type: 'separator' },
+        { label: 'Split Panels Menu…', click: () => send('split-panels') }
       ]
     },
     {
       label: 'View',
       submenu: [
+        { label: 'Zoom In', accelerator: 'CmdOrCtrl+=', click: () => send('zoom-in') },
+        { label: 'Zoom Out', accelerator: 'CmdOrCtrl+-', click: () => send('zoom-out') },
+        { label: 'Fit to Screen', accelerator: 'CmdOrCtrl+0', click: () => send('zoom-fit') },
+        { label: '1:1 Actual Print Size', click: () => send('zoom-1to1') },
+        { type: 'separator' },
+        { label: 'Toggle Clean View (Hide Panels)', click: () => send('zen') },
+        { label: 'Toggle Measuring cm Grid', click: () => send('cmgrid') },
+        { label: 'Toggle Live RGB Histogram', click: () => send('hist') },
+        { type: 'separator' },
+        { label: 'Themes & Settings…', accelerator: 'CmdOrCtrl+,', click: () => send('settings') },
+        { type: 'separator' },
         { role: 'reload' },
         { role: 'forceReload' },
-        { type: 'separator' },
         { role: 'togglefullscreen' },
         { role: 'toggleDevTools' }
       ]

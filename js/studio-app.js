@@ -9,19 +9,19 @@ const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||
 const isDesktop=()=>!!window.totoneDesktop?.isDesktop;
 
 function syncAppBadges(){
+ const inApp=isDesktop()||isStandalone();
  document.body.classList.toggle('is-pwa-standalone',isStandalone());
  document.body.classList.toggle('is-desktop-app',isDesktop());
  const installBtn=$('v2-home-install-btn');
  if(installBtn){
-  if(isDesktop()){
-   installBtn.hidden=true;
-  }else if(isStandalone()){
-   installBtn.hidden=true;
-  }else{
-   installBtn.hidden=false;
-   installBtn.querySelector('span').textContent=deferredPrompt?'Install Totone App':'Get Desktop / App';
+  installBtn.hidden=inApp;
+  if(!inApp){
+   const sp=installBtn.querySelector('span');
+   if(sp)sp.textContent=deferredPrompt?'Install Totone App':'Get Desktop / App';
   }
  }
+ const fmInstall=document.querySelector('#v2-file-menu [data-v2f="install"]');
+ if(fmInstall)fmInstall.hidden=inApp;
 }
 
 async function triggerAppInstall(){
@@ -80,19 +80,64 @@ function wireDesktopBridge(){
   });
  }
  if(typeof api.onMenuAction==='function'){
+  const openTab=(t)=>{
+   document.body.classList.remove('v2-panel-closed');
+   const btn=document.querySelector(`.tabs button[data-t="${t}"]`);
+   if(btn){
+    const cat=btn.dataset.cat;
+    if(cat)document.querySelector(`#cat-tabs button[data-cat="${cat}"]`)?.click();
+    btn.click();
+   }
+  };
   api.onMenuAction(action=>{
-   if(action==='open')$('file')?.click();
-   else if(action==='open-raw'){
-    window._totoneSetStudioMode?.('photo');
-    $('file')?.click();
-   }else if(action==='sample-raw'){
-    window._totoneSetStudioMode?.('photo');
-    window._totoneLoadSampleRaw?.();
-   }else if(action==='mode-photo')window._totoneSetStudioMode?.('photo');
-   else if(action==='mode-all')window._totoneSetStudioMode?.('all');
-   else if(action==='polaroid')window.openPolaroidMode?.();
+   if(!action)return;
+   if(action==='home')window._totoneOpenHome?.();
+   else if(action==='open')$('file')?.click();
+   else if(action==='open-raw'){window._totoneSetStudioMode?.('photo');$('file')?.click()}
+   else if(action==='sample-raw'){window._totoneSetStudioMode?.('photo');window._totoneLoadSampleRaw?.()}
+   else if(action==='new-canvas')$('new-canvas-open')?.click();
+   else if(action==='sessions')$('sessions-open')?.click();
+   else if(action==='project')$('project-menu')?.click();
    else if(action==='export')$('export')?.click();
-   else if(action==='settings')window.openTotoneSettings?.('theme');
+   else if(action==='undo')$('undo')?.click();
+   else if(action==='redo')$('redo')?.click();
+   else if(action==='reset-orig')window._totoneTrueReset?.();
+   else if(action==='sel-all')$('sall')?.click();
+   else if(action==='sel-inv')$('inv')?.click();
+   else if(action==='sel-clr')$('clr')?.click();
+   else if(action==='cmd')$('cmd-open')?.click();
+   else if(action==='auto-tone'){openTab('grade');$('lr-auto')?.click()}
+   else if(action==='toggle-bw'){openTab('grade');$('lr-bw')?.click()}
+   else if(action==='toggle-hdr'){openTab('grade');$('lr-hdr')?.click()}
+   else if(action==='popout-presets'){openTab('tone');$('popout-presets-btn')?.click()}
+   else if(action==='cmp')$('hud-cmp')?.click();
+   else if(action==='split-cmp')$('hud-split')?.click();
+   else if(action==='polaroid')window.openPolaroidMode?.();
+   else if(action.startsWith('pol-recipe:')){
+    const rid=action.slice(11);
+    window.openPolaroidMode?.();
+    setTimeout(()=>document.querySelector(`#pol-recipes-grid [data-pr="${rid}"]`)?.click(),80);
+   }else if(action==='fisheye'){
+    openTab('filters');
+    setTimeout(()=>{
+     const det=$('psfx-fisheye-det')||document.querySelector('#p-filters details');
+     if(det){det.open=true;det.scrollIntoView({behavior:'smooth',block:'start'})}
+    },60);
+   }else if(action==='ai-gen')window.openTotoneLocalGen?.();
+   else if(action==='flatten')$('lflt')?.click();
+   else if(action==='split-panels')$('split-panel-btn')?.click();
+   else if(action==='zoom-in')$('hud-zin')?.click();
+   else if(action==='zoom-out')$('hud-zout')?.click();
+   else if(action==='zoom-fit')$('hud-zoom-val')?.click();
+   else if(action==='zoom-1to1')$('hud-actual')?.click();
+   else if(action==='zen')$('hud-zen')?.click();
+   else if(action==='cmgrid')$('hud-cmgrid')?.click();
+   else if(action==='hist'){
+    const h=$('hist-hud');
+    if(h){h.hidden=!h.hidden;if($('set-hist')){$('set-hist').checked=!h.hidden;$('set-hist').dispatchEvent(new Event('change',{bubbles:true}))}}
+   }else if(action==='settings')window.openTotoneSettings?.('theme');
+   else if(action.startsWith('mode:'))window._totoneSetStudioMode?.(action.slice(5));
+   else if(action.startsWith('tab:'))openTab(action.slice(4));
   });
  }
 }

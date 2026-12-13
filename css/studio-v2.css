@@ -1345,7 +1345,11 @@ body.ui-v2 #v2-home-install-btn{
  background:var(--v2-card)!important;
  color:var(--v2-heading)!important;
 }
-body.ui-v2 #v2-home-install-btn[hidden]{display:none!important}
+body.ui-v2 #v2-home-install-btn[hidden],
+body.is-desktop-app #v2-home-install-btn,
+body.is-desktop-app #v2-file-menu [data-v2f="install"],
+body.is-pwa-standalone #v2-home-install-btn,
+body.is-pwa-standalone #v2-file-menu [data-v2f="install"]{display:none!important}
 body.ui-v2 #v2-home-settings-btn svg,
 body.ui-v2 #v2-home-install-btn svg{
  width:16px;
