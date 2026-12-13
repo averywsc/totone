@@ -11,7 +11,9 @@
 <meta property="og:image" content="https://totone.averybeuth.xyz/og-preview.png">
 <meta name="theme-color" content="#0b0b0e">
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" type="image/png" href="/icon-512.png">
+<link rel="icon" type="image/svg+xml" href="/icon.svg?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=2">
+<link rel="apple-touch-icon" href="/icon-512.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&family=Space+Mono&display=swap" rel="stylesheet">
@@ -21,7 +23,7 @@
  if(s&&s.bg){document.documentElement.style.background=s.bg;document.documentElement.style.setProperty('--v2-void',s.bg)}
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="/download/download.css?v=5">
+<link rel="stylesheet" href="/download/download.css?v=6">
 </head>
 <body>
 <div class="dl-bg-aura" aria-hidden="true"></div>
@@ -47,15 +49,19 @@
 
 <main class="dl-main">
 
- <!-- Minimal Hero -->
+ <!-- Minimal Hero with Sculptural Brand Icon & 1-Click Download -->
  <section class="dl-hero dl-reveal is-in">
+  <div class="dl-hero-icon-wrap" aria-hidden="true">
+   <div class="dl-hero-icon-glow"></div>
+   <img class="dl-hero-icon" src="/icon.svg?v=2" alt="Totone Studio Icon" width="76" height="76">
+  </div>
   <h1>Edit, grade, and design anywhere.</h1>
   <p class="dl-hero-sub">Photo editing, 16-bit Camera RAW, Polaroid film, design layers, and local WebGPU AI in one fast app. Completely free with zero uploads or accounts.</p>
   <div class="dl-hero-acts">
-   <a class="dl-btn-pri dl-btn-lg" id="hero-dl-btn" href="#platforms">Download Totone App</a>
-   <a class="dl-btn-sec dl-btn-lg" href="/?mode=photo">Open Photo &amp; RAW Mode</a>
+   <a class="dl-btn-pri dl-btn-lg dl-btn-prism" id="hero-dl-btn" href="/download/Totone-Studio-Installer.bat" download="Totone-Studio-Installer.bat">Download for Windows</a>
+   <a class="dl-btn-sec dl-btn-lg" id="hero-shortcut-btn" href="/download/Create-Totone-Shortcut.bat" download="Create-Totone-Shortcut.bat">Add Desktop Shortcut</a>
   </div>
-  <p class="dl-hero-note">Windows, macOS, Linux &amp; Web</p>
+  <p class="dl-hero-note" id="hero-dl-note">Double-click to install and pin Totone Studio to your Desktop &amp; Start Menu</p>
  </section>
 
  <!-- Compact Centered Demo Video with Reactive Ambient Halo -->
@@ -97,17 +103,15 @@
    <!-- Windows -->
    <div class="dl-plat-card dl-sheen-card" id="card-win">
     <div class="dl-plat-top">
-     <div class="dl-plat-ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></div>
+     <img class="dl-plat-app-ic" src="/icon.svg?v=2" alt="" width="42" height="42">
      <span class="dl-os-tag">Windows 10 / 11</span>
     </div>
     <h3>Windows Desktop</h3>
-    <p>Native Electron app with the 7-menu creative bar and double-click RAW file support.</p>
+    <p>1-click installer sets up Totone Studio with its custom icon on your Desktop and Start Menu.</p>
     <div class="dl-plat-acts">
-     <a class="dl-btn-pri" href="https://github.com/averywsc/totone/archive/refs/heads/main.zip">Download App (.zip)</a>
-     <div class="dl-cmd-box">
-      <code>desktop\Launch-Totone-App.bat</code>
-      <button type="button" class="dl-copy-btn" data-copy="cd desktop && Launch-Totone-App.bat">Copy</button>
-     </div>
+     <a class="dl-btn-pri dl-btn-prism" href="/download/Totone-Studio-Installer.bat" download="Totone-Studio-Installer.bat">Download Windows Installer</a>
+     <a class="dl-btn-sec" href="/download/Create-Totone-Shortcut.bat" download="Create-Totone-Shortcut.bat">Quick Desktop Shortcut Only</a>
+     <a class="dl-sub-link" href="https://github.com/averywsc/totone/archive/refs/heads/main.zip">Or download full source (.zip)</a>
     </div>
    </div>
 
@@ -120,7 +124,7 @@
     <h3>macOS &amp; Linux</h3>
     <p>Full WebGPU speed on Apple Silicon, Intel, and Linux, or build a standalone .dmg / .AppImage.</p>
     <div class="dl-plat-acts">
-     <a class="dl-btn-pri" href="https://github.com/averywsc/totone/archive/refs/heads/main.zip">Download Source (.zip)</a>
+     <a class="dl-btn-pri" href="https://github.com/averywsc/totone/archive/refs/heads/main.zip">Download App (.zip)</a>
      <div class="dl-cmd-box">
       <code>cd desktop &amp;&amp; npm install &amp;&amp; npm start</code>
       <button type="button" class="dl-copy-btn" data-copy="cd desktop && npm install && npm start">Copy</button>
@@ -135,9 +139,9 @@
      <span class="dl-os-tag">Instant App</span>
     </div>
     <h3>Web &amp; Mobile App</h3>
-    <p>Installs to your Dock, Taskbar, or Home Screen in seconds with full offline support.</p>
+    <p>Installs directly to your Dock, Taskbar, or Home Screen in seconds with full offline support.</p>
     <div class="dl-plat-acts">
-     <button type="button" class="dl-btn-pri" id="pwa-install-btn">Install App / Launch</button>
+     <button type="button" class="dl-btn-pri" id="pwa-install-btn">Install App / Pin Shortcut</button>
      <a class="dl-btn-sec" href="/?sample=raw">Try Sample 16-bit RAW</a>
     </div>
    </div>
@@ -200,6 +204,6 @@
  </footer>
 
 </main>
-<script defer src="/download/demo-reel.js?v=5"></script>
+<script defer src="/download/demo-reel.js?v=7"></script>
 </body>
 </html>

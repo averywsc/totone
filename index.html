@@ -21,7 +21,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050c1f'/%3E%3Cpath d='M14 16h36v10H37v26H27V26H14z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=2">
+<link rel="apple-touch-icon" href="icon-512.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
@@ -51,11 +53,11 @@
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
 <link rel="stylesheet" href="css/studio-pro-ui.css?v=54">
-<link rel="stylesheet" href="css/studio-v2.css?v=8">
+<link rel="stylesheet" href="css/studio-v2.css?v=9">
 </head>
 <body class="ui-v2 is-home">
 <header>
-<div class="hdr-brand"><h1>Totone</h1><div class="hdr-mode-wrap"><button type="button" id="hdr-mode-btn" title="Switch workspace mode (All, Basic, Presets &amp; Film, FX &amp; Optical, Design, ASCII)"><span id="hdr-mode-lbl">All Tools</span><svg class="hdr-mode-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="hdr-mode-menu" hidden></div></div></div>
+<div class="hdr-brand"><img class="hdr-totone-mark" src="icon.svg?v=2" alt="" width="24" height="24"><h1>Totone</h1><div class="hdr-mode-wrap"><button type="button" id="hdr-mode-btn" title="Switch workspace mode (All, Basic, Presets &amp; Film, FX &amp; Optical, Design, ASCII)"><span id="hdr-mode-lbl">All Tools</span><svg class="hdr-mode-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="hdr-mode-menu" hidden></div></div></div>
 <div class="hdr-files"><button id="open" title="Open image or .totone project (O)">Open</button><button id="new-canvas-open" title="New blank design or Magic Resize">New</button><button id="sessions-open" title="Previous Sessions &amp; Saved Browser Projects">Sessions</button><button id="project-menu" title="Save or open .totone project">Project</button></div>
 <div class="hdr-hist"><button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span class="lbl">Undo</span></button><button id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg><span class="lbl">Redo</span></button><button id="hdr-reset-look" title="Complete Reset Photo / Look" aria-label="Reset photo"><svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Reset</span></button></div>
 <div class="hdr-view"><button id="cmp" title="Hold to compare original (\)">Compare</button>
@@ -142,8 +144,15 @@
 <section id="stage"><div id="empty" class="studio-home">
 <div class="home-topbar">
 <div class="home-brand-copy">
+<div class="home-brand-lockup">
+<img class="home-brand-icon" src="icon.svg?v=2" alt="" width="44" height="44">
+<div>
 <h1 class="empty-title">Totone</h1>
-<p class="empty-sub">Photo editor, color grader, and design studio.</p>
+<span class="home-brand-tag">Darkroom &amp; Studio</span>
+</div>
+</div>
+<div class="home-prism-bar" aria-hidden="true"></div>
+<p class="empty-sub">Photo editor, 16-bit RAW darkroom, Polaroid lab, and design studio.</p>
 </div>
 <div class="home-top-right">
 <div class="home-search-wrap">
@@ -3688,20 +3697,28 @@ v1.0.0
 </div>
 </div>
 <dialog id="app-install-dialog" class="studio-dialog" style="width:min(480px,94vw)" aria-label="Install Totone Studio App">
-<h2>Totone Studio App</h2>
-<p class="note">Run Totone as a dedicated standalone app on Windows, macOS, iOS, or Android with offline support and OS RAW file opening (.dng, .cr2, .cr3, .nef, .arw, .raf).</p>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+<img src="icon.svg?v=2" alt="" width="40" height="40" style="border-radius:10px;flex:none">
+<div>
+<h2 style="margin:0">Totone Studio App</h2>
+<p class="note" style="margin:2px 0 0">Pin to your Desktop or run offline with native RAW support.</p>
+</div>
+</div>
 <div class="bg-rm-box" style="margin:12px 0">
-<h4 style="margin:0 0 6px">Browser App (Instant Install)</h4>
-<p class="note" style="margin:0">In Chrome or Edge, click the <strong>Install icon</strong> in the address bar (or Menu → Cast, save, and share → Install Totone Studio). On iPhone/iPad Safari, tap <strong>Share → Add to Home Screen</strong>.</p>
+<h4 style="margin:0 0 6px">1-Click Windows Desktop Shortcut &amp; Installer</h4>
+<p class="note" style="margin:0 0 10px">Download and double-click to place Totone Studio on your Desktop and Start Menu with its custom icon.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<a href="download/Totone-Studio-Installer.bat" download="Totone-Studio-Installer.bat" class="pri" style="flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:9px;min-height:34px;padding:0 12px;font-weight:600;font-size:12.5px">Download Windows Installer</a>
+<a href="download/Create-Totone-Shortcut.bat" download="Create-Totone-Shortcut.bat" style="flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:9px;min-height:34px;padding:0 12px;font-weight:500;font-size:12.5px;background:var(--v2-ctrl);color:var(--v2-ink)">Add Desktop Shortcut</a>
+</div>
 </div>
 <div class="bg-rm-box" style="margin:0 0 14px">
-<h4 style="margin:0 0 6px">Native Windows / macOS Desktop App</h4>
-<p class="note" style="margin:0">Open the included <code>desktop/</code> folder in this repo and run <code>Launch-Totone-App.bat</code> (or <code>npm install &amp;&amp; npm start</code>) for a standalone Electron desktop window with native RAW file dialogs and menus.</p>
+<h4 style="margin:0 0 6px">Browser App (macOS, iOS, Android, Chrome, Edge)</h4>
+<p class="note" style="margin:0">Click the <strong>Install icon</strong> in your browser address bar, or tap <strong>Share &gt; Add to Home Screen</strong> on iPhone/iPad.</p>
 </div>
 <div class="bar">
-<a href="download/" class="pri" style="flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:9px;min-height:34px;font-weight:600;font-size:12.5px">Open Download Page</a>
-<button type="button" id="app-open-photo-mode">Photo &amp; RAW Mode</button>
-<button type="button" id="app-open-sample-raw">Sample RAW</button>
+<a href="download/" style="flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:9px;min-height:34px;font-weight:600;font-size:12.5px;background:var(--v2-ctrl);color:var(--v2-ink)">Open Download Page</a>
+<button type="button" id="app-open-photo-mode">Photo &amp; RAW</button>
 <button type="button" id="app-install-close">Close</button>
 </div>
 </dialog>
@@ -3748,7 +3765,7 @@ v1.0.0
 <script defer src="js/studio-atelier.js?v=160"></script>
 <script defer src="js/studio-raw.js?v=161"></script>
 <script defer src="js/studio-app.js?v=161"></script>
-<script defer src="js/studio-v2.js?v=161"></script>
+<script defer src="js/studio-v2.js?v=162"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

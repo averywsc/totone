@@ -28,6 +28,7 @@
  --v2-sheen:rgba(255,255,255,.065);
  --v2-aura:rgba(120,145,255,.11);
  --v2-halo:rgba(245,168,90,.20);
+ --totone-prism:linear-gradient(95deg,#fbbf24 0%,#fb7185 34%,#a78bfa 68%,#38bdf8 100%);
  --v2-float-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 28px 72px rgba(0,0,0,.52);
  --v2-pill-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 32px rgba(0,0,0,.44);
 }
@@ -56,12 +57,12 @@ h1,h2,h3,h4{
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer;border:0}
 
-/* Subtle Ambient Top Darkroom Glow (Zero Clutter) */
+/* Subtle Ambient Top Darkroom Prism Glow (Zero Clutter) */
 .dl-bg-aura{
  position:fixed;
  inset:-20% -10% auto -10%;
  height:560px;
- background:radial-gradient(60% 70% at 50% 10%,var(--v2-aura),transparent 72%);
+ background:radial-gradient(42% 55% at 38% 12%,rgba(251,113,133,.10),transparent 70%),radial-gradient(45% 58% at 62% 14%,rgba(56,189,248,.10),transparent 72%),radial-gradient(60% 70% at 50% 10%,var(--v2-aura),transparent 74%);
  pointer-events:none;
  z-index:0;
  transition:background .6s ease;
@@ -160,6 +161,20 @@ button{font-family:inherit;cursor:pointer;border:0}
  transform:translateY(-1px);
 }
 .dl-btn-pri:active{transform:scale(.98)}
+.dl-btn-prism{
+ position:relative;
+ overflow:hidden;
+}
+.dl-btn-prism::after{
+ content:"";
+ position:absolute;
+ left:0;
+ right:0;
+ bottom:0;
+ height:2.5px;
+ background:var(--totone-prism);
+ opacity:.9;
+}
 .dl-btn-sec{
  display:inline-flex;
  align-items:center;
@@ -212,7 +227,7 @@ section[id]{
  transform:translateY(0);
 }
 
-/* --- Airy Minimal Hero --- */
+/* --- Airy Minimal Hero with Sculptural Optical App Icon --- */
 .dl-hero{
  text-align:center;
  display:flex;
@@ -220,6 +235,40 @@ section[id]{
  align-items:center;
  gap:16px;
  max-width:680px;
+}
+.dl-hero-icon-wrap{
+ position:relative;
+ width:82px;
+ height:82px;
+ display:grid;
+ place-items:center;
+ margin-bottom:2px;
+}
+.dl-hero-icon-glow{
+ position:absolute;
+ inset:-18px;
+ border-radius:50%;
+ background:conic-gradient(from 40deg,rgba(251,191,36,.32),rgba(251,113,133,.32),rgba(167,139,250,.32),rgba(56,189,248,.32),rgba(251,191,36,.32));
+ filter:blur(22px);
+ opacity:.72;
+ pointer-events:none;
+ transition:opacity .35s ease,transform .5s ease;
+}
+.dl-hero-icon{
+ position:relative;
+ width:76px;
+ height:76px;
+ border-radius:20px;
+ display:block;
+ box-shadow:0 18px 42px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);
+ transition:transform .4s cubic-bezier(.2,.8,.2,1);
+}
+.dl-hero-icon-wrap:hover .dl-hero-icon{
+ transform:scale(1.05) rotate(6deg);
+}
+.dl-hero-icon-wrap:hover .dl-hero-icon-glow{
+ opacity:1;
+ transform:scale(1.12);
 }
 .dl-hero h1{
  font-size:clamp(38px,5vw,58px);
@@ -270,6 +319,7 @@ section[id]{
  transition:background .7s ease;
 }
 .dl-demo-frame{
+ position:relative;
  width:100%;
  border-radius:18px;
  background:var(--v2-glass-strong);
@@ -278,6 +328,18 @@ section[id]{
  display:flex;
  flex-direction:column;
  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease;
+}
+.dl-demo-frame::before{
+ content:"";
+ position:absolute;
+ top:0;
+ left:0;
+ right:0;
+ height:1.5px;
+ background:var(--totone-prism);
+ opacity:.55;
+ z-index:3;
+ pointer-events:none;
 }
 .dl-demo-frame:hover{
  transform:translateY(-2px);
@@ -447,6 +509,21 @@ section[id]{
  display:grid;
  place-items:center;
 }
+.dl-plat-app-ic{
+ width:42px;
+ height:42px;
+ border-radius:11px;
+ display:block;
+ box-shadow:0 6px 18px rgba(0,0,0,.4);
+}
+.dl-sub-link{
+ text-align:center;
+ font-size:12px;
+ color:var(--v2-mute);
+ padding:4px 0 0;
+ transition:color .15s ease;
+}
+.dl-sub-link:hover{color:var(--v2-heading)}
 .dl-plat-ic svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dl-os-tag{
  font-size:11.5px;

@@ -109,17 +109,60 @@ function initPlatformCards(){
  const isMac=/Macintosh|Mac OS/i.test(ua)&&!/iPhone|iPad/i.test(ua);
  const isLin=/Linux/i.test(ua)&&!/Android/i.test(ua);
  const cardWin=$('card-win'),cardMac=$('card-mac'),cardPwa=$('card-pwa');
- const heroBtn=$('hero-dl-btn');
+ const heroBtn=$('hero-dl-btn'),shortcutBtn=$('hero-shortcut-btn'),heroNote=$('hero-dl-note');
  if(isWin){
   cardWin?.classList.add('is-rec-os');
-  if(heroBtn)heroBtn.textContent='Download for Windows';
+  if(heroBtn){
+   heroBtn.textContent='Download for Windows';
+   heroBtn.setAttribute('href','/download/Totone-Studio-Installer.bat');
+   heroBtn.setAttribute('download','Totone-Studio-Installer.bat');
+  }
+  if(shortcutBtn){
+   shortcutBtn.textContent='Add Desktop Shortcut';
+   shortcutBtn.setAttribute('href','/download/Create-Totone-Shortcut.bat');
+   shortcutBtn.setAttribute('download','Create-Totone-Shortcut.bat');
+  }
+  if(heroNote)heroNote.textContent='Double-click the downloaded file to install and pin Totone Studio to your Desktop';
  }else if(isMac||isLin){
   cardMac?.classList.add('is-rec-os');
-  if(heroBtn)heroBtn.textContent=`Download for ${isMac?'macOS':'Linux'}`;
+  if(heroBtn){
+   heroBtn.textContent=`Download for ${isMac?'macOS':'Linux'}`;
+   heroBtn.setAttribute('href','https://github.com/averywsc/totone/archive/refs/heads/main.zip');
+   heroBtn.removeAttribute('download');
+  }
+  if(shortcutBtn){
+   shortcutBtn.textContent='Install Web App';
+   shortcutBtn.setAttribute('href','#platforms');
+   shortcutBtn.removeAttribute('download');
+   shortcutBtn.addEventListener('click',e=>{
+    if(deferredPrompt){e.preventDefault();$('pwa-install-btn')?.click()}
+   });
+  }
+  if(heroNote)heroNote.textContent='Runs natively on Apple Silicon, Intel, and Linux, or install directly from your browser';
  }else{
   cardPwa?.classList.add('is-rec-os');
-  if(heroBtn)heroBtn.textContent='Install Totone App';
+  if(heroBtn){
+   heroBtn.textContent='Install Totone App';
+   heroBtn.setAttribute('href','/?mode=photo');
+   heroBtn.removeAttribute('download');
+   heroBtn.addEventListener('click',e=>{
+    if(deferredPrompt){e.preventDefault();$('pwa-install-btn')?.click()}
+   });
+  }
+  if(shortcutBtn){
+   shortcutBtn.textContent='Open Web Studio';
+   shortcutBtn.setAttribute('href','/');
+   shortcutBtn.removeAttribute('download');
+  }
+  if(heroNote)heroNote.textContent='Installs straight to your Home Screen with full offline support';
  }
+
+ heroBtn?.addEventListener('click',()=>{
+  if(isWin&&heroNote)heroNote.textContent='Downloading Totone-Studio-Installer.bat - double-click it to finish setup and add your Desktop shortcut';
+ });
+ shortcutBtn?.addEventListener('click',()=>{
+  if(isWin&&heroNote)heroNote.textContent='Downloading Create-Totone-Shortcut.bat - double-click it to pin Totone Studio to your Desktop';
+ });
 
  $('pwa-install-btn')?.addEventListener('click',async()=>{
   if(deferredPrompt){
@@ -344,20 +387,27 @@ async function initDemoAndCompare(){
   function drawUiShell(pal,activeRail,panelTitle,subTabs,activeSub,exifText,sliders){
    ctx.fillStyle=pal.void;ctx.fillRect(0,0,W,H);
 
-   // Floating Top Bar
+   // Floating Top Bar with Signature Totone Prism Aperture Mark
    ctx.save();
    ctx.shadowColor='rgba(0,0,0,0.35)';ctx.shadowBlur=24;ctx.shadowOffsetY=8;
    ctx.fillStyle=pal.glass;roundRect(14,14,W-28,48,14);ctx.fill();
    ctx.restore();
+   ctx.save();
+   const mg=ctx.createLinearGradient(24,28,44,48);
+   mg.addColorStop(0,'#fbbf24');mg.addColorStop(0.35,'#fb7185');mg.addColorStop(0.7,'#a78bfa');mg.addColorStop(1,'#38bdf8');
+   ctx.fillStyle='#0c0c12';roundRect(24,27,22,22,6);ctx.fill();
+   ctx.strokeStyle=mg;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(35,38,7.2,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle='#ffffff';ctx.fillRect(31,34.5,8,1.8);ctx.fillRect(34.1,36.8,1.8,5.2);
+   ctx.restore();
    ctx.fillStyle=pal.heading;ctx.font='700 15px "Plus Jakarta Sans",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
-   ctx.fillText('Totone',32,38);
-   ctx.fillStyle=pal.acc;roundRect(102,24,104,28,8);ctx.fill();
+   ctx.fillText('Totone',53,38);
+   ctx.fillStyle=pal.acc;roundRect(114,24,104,28,8);ctx.fill();
    ctx.fillStyle=pal.accInk;ctx.font='600 11.5px Inter,sans-serif';ctx.textAlign='center';
-   ctx.fillText('Photo & RAW',154,38);
-   ctx.fillStyle=pal.ctrl;roundRect(216,24,54,28,8);ctx.fill();
-   ctx.fillStyle=pal.ink2;ctx.fillText('File ▾',243,38);
-   ctx.fillStyle=pal.ctrl;roundRect(280,24,84,28,8);ctx.fill();
-   ctx.fillStyle=pal.ink2;ctx.font='500 13px Inter,sans-serif';ctx.fillText('↶   ↷   ↺',322,38);
+   ctx.fillText('Photo & RAW',166,38);
+   ctx.fillStyle=pal.ctrl;roundRect(228,24,54,28,8);ctx.fill();
+   ctx.fillStyle=pal.ink2;ctx.fillText('File ▾',255,38);
+   ctx.fillStyle=pal.ctrl;roundRect(292,24,84,28,8);ctx.fill();
+   ctx.fillStyle=pal.ink2;ctx.font='500 13px Inter,sans-serif';ctx.fillText('↶   ↷   ↺',334,38);
    ctx.fillStyle=pal.ctrl;roundRect(W-450,23,200,30,9);ctx.fill();
    ctx.fillStyle=pal.mute;ctx.font='400 11.5px Inter,sans-serif';ctx.textAlign='left';
    ctx.fillText('Search tools, filters, AI…',W-436,38);
@@ -724,14 +774,26 @@ function initVisualEffects(){
    card.style.setProperty('--my',(e.clientY-rect.top)+'px');
   });
  });
- const els=document.querySelectorAll('.dl-reveal:not(.is-in)');
+ const els=[...document.querySelectorAll('.dl-reveal:not(.is-in)')];
+ const revealVisible=()=>{
+  const vh=window.innerHeight||900;
+  els.forEach(el=>{
+   if(el.classList.contains('is-in'))return;
+   const r=el.getBoundingClientRect();
+   if(r.top<vh+120&&r.bottom>-120)el.classList.add('is-in');
+  });
+ };
  if('IntersectionObserver' in window&&els.length){
   const io=new IntersectionObserver(entries=>{
    entries.forEach(en=>{
     if(en.isIntersecting){en.target.classList.add('is-in');io.unobserve(en.target)}
    });
-  },{threshold:0.10,rootMargin:'0px 0px -24px 0px'});
+  },{threshold:0.01,rootMargin:'100px 0px 100px 0px'});
   els.forEach(el=>io.observe(el));
+  window.addEventListener('scroll',revealVisible,{passive:true});
+  window.addEventListener('resize',revealVisible,{passive:true});
+  setTimeout(revealVisible,120);
+  setTimeout(()=>els.forEach(el=>el.classList.add('is-in')),1200);
  }else{
   els.forEach(el=>el.classList.add('is-in'));
  }

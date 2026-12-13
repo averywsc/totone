@@ -1,7 +1,7 @@
 {
   "name": "Totone Studio",
   "short_name": "Totone",
-  "description": "Free RAW photo editor, Lightroom-style darkroom, Polaroid & analog film overlays, AI studio & design app.",
+  "description": "Free photo editor, 16-bit Camera RAW darkroom, Polaroid & analog film studio, design layers, and local WebGPU AI.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -15,14 +15,20 @@
   },
   "icons": [
     {
-      "src": "./icon-512.png",
+      "src": "./icon-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0b0e'/%3E%3Cpath d='M116 132h280v74H294v178h-76V206H116z' fill='%23ffffff'/%3E%3C/svg%3E",
-      "sizes": "512x512",
+      "src": "./icon-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg?v=2",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     }

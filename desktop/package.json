@@ -1,7 +1,7 @@
 {
   "name": "totone-studio-desktop",
   "productName": "Totone Studio",
-  "version": "16.0.0",
+  "version": "16.4.0",
   "description": "Totone Studio Desktop — Native RAW Photo Editor, Lightroom-Style Darkroom, Polaroid & Analog Film Overlays, AI Studio & Design App",
   "main": "main.js",
   "author": "Avery Beuth",
@@ -26,7 +26,8 @@
     "files": [
       "main.js",
       "preload.js",
-      "package.json"
+      "package.json",
+      "icon.ico"
     ],
     "extraResources": [
       {
@@ -36,7 +37,9 @@
           "index.html",
           "manifest.json",
           "sw.js",
+          "icon.svg",
           "icon-512.png",
+          "icon-192.png",
           "og-preview.png",
           "css/**/*",
           "js/**/*"
@@ -56,16 +59,18 @@
       }
     ],
     "win": {
-      "icon": "../icon-512.png",
+      "icon": "icon.ico",
       "target": [
         { "target": "nsis", "arch": ["x64"] },
         { "target": "portable", "arch": ["x64"] }
       ]
     },
     "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Totone Studio"
     },
     "mac": {
       "icon": "../icon-512.png",

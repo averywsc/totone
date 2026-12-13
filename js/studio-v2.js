@@ -213,9 +213,14 @@ function setupFileMenu(){
  `;
  brand.appendChild(wrap);
  const logo=brand.querySelector('h1');
+ const logoMark=brand.querySelector('.hdr-totone-mark');
  if(logo){
   logo.title='Go to Home & Projects';
   logo.addEventListener('click',openV2Home);
+ }
+ if(logoMark){
+  logoMark.title='Go to Home & Projects';
+  logoMark.addEventListener('click',openV2Home);
  }
  const btn=$('v2-file-btn'),menu=$('v2-file-menu'),mxMirror=$('v2-mx-mirror');
  if(mxMirror&&$('mx')){

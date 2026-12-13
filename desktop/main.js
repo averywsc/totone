@@ -3,9 +3,14 @@
    - Native OS Menus (File -> Open RAW, Sample 16-bit RAW, Photo & RAW Mode, Polaroid Studio, Export)
    - OS Double-Click / Open-With file associations for DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, TIFF, JPG, PNG, .totone */
 const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
+const { execFile } = require('child_process');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+
+if (process.platform === 'win32') {
+  app.setAppUserModelId('xyz.averybeuth.totone');
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -117,6 +122,32 @@ async function openNativeFileDialog() {
   }
 }
 
+function createWindowsDesktopShortcut() {
+  if (process.platform !== 'win32') {
+    dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'Totone Studio',
+      message: 'On macOS and Linux, drag Totone Studio to your Applications folder or Dock.'
+    });
+    return;
+  }
+  const bat = path.join(__dirname, 'Create-Desktop-Shortcut.bat');
+  if (fs.existsSync(bat)) {
+    execFile('cmd.exe', ['/c', bat, '--silent'], { windowsHide: true }, (err) => {
+      if (err) {
+        dialog.showErrorBox('Shortcut Error', 'Could not create Desktop shortcut: ' + err.message);
+      } else {
+        dialog.showMessageBox(mainWindow, {
+          type: 'info',
+          title: 'Totone Studio',
+          message: 'Desktop & Start Menu shortcuts created!',
+          detail: 'You can now launch Totone Studio right from your Desktop or Start Menu.'
+        });
+      }
+    });
+  }
+}
+
 function buildAppMenu() {
   const send = (action) => mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents.send('totone:menu', action);
   const template = [
@@ -132,6 +163,8 @@ function buildAppMenu() {
         { label: 'Save / Open .totone Project…', accelerator: 'CmdOrCtrl+S', click: () => send('project') },
         { type: 'separator' },
         { label: 'Export Photo…', accelerator: 'CmdOrCtrl+E', click: () => send('export') },
+        { type: 'separator' },
+        { label: 'Create Desktop Shortcut…', click: createWindowsDesktopShortcut },
         { type: 'separator' },
         { role: 'quit' }
       ]
@@ -290,6 +323,11 @@ if (!gotLock) {
     const startInPhoto = process.argv.includes('--photo-mode');
     pendingFilePath = pendingFilePath || findArgFile(process.argv);
 
+    const winIco = path.join(__dirname, 'icon.ico');
+    const appIcon = (process.platform === 'win32' && fs.existsSync(winIco))
+      ? winIco
+      : path.join(getWebRoot(), 'icon-512.png');
+
     mainWindow = new BrowserWindow({
       width: 1440,
       height: 920,
@@ -297,7 +335,7 @@ if (!gotLock) {
       minHeight: 620,
       title: 'Totone Studio',
       backgroundColor: '#0b0b0e',
-      icon: path.join(getWebRoot(), 'icon-512.png'),
+      icon: appIcon,
       show: true,
       autoHideMenuBar: false,
       webPreferences: {

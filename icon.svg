@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <!-- Machined Obsidian Lens Body -->
+    <radialGradient id="bodyGrad" cx="38%" cy="24%" r="82%">
+      <stop offset="0%" stop-color="#222230"/>
+      <stop offset="48%" stop-color="#111118"/>
+      <stop offset="100%" stop-color="#07070a"/>
+    </radialGradient>
+    <!-- Inner Optical Chamber -->
+    <radialGradient id="chamberGrad" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#181926"/>
+      <stop offset="72%" stop-color="#0b0b11"/>
+      <stop offset="100%" stop-color="#050508"/>
+    </radialGradient>
+    <!-- Multi-Coated Optical Prism Ring (Zeiss/Leica Lens Glint) -->
+    <linearGradient id="prismRing" x1="76" y1="76" x2="436" y2="436" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="28%" stop-color="#fb7185"/>
+      <stop offset="62%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <!-- Subtle Inner Lens Reflection -->
+    <linearGradient id="rimHighlight" x1="90" y1="24" x2="420" y2="490" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.22)"/>
+      <stop offset="35%" stop-color="rgba(255,255,255,0.04)"/>
+      <stop offset="70%" stop-color="rgba(255,255,255,0.01)"/>
+      <stop offset="100%" stop-color="rgba(167,139,250,0.16)"/>
+    </linearGradient>
+    <!-- Sculpted Pure-White T Monogram Gradient -->
+    <linearGradient id="tGrad" x1="168" y1="156" x2="344" y2="366" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="70%" stop-color="#eef0f7"/>
+      <stop offset="100%" stop-color="#cfd5e6"/>
+    </linearGradient>
+    <!-- Signature Optical Rangefinder Accent Bar -->
+    <linearGradient id="accentBar" x1="152" y1="168" x2="360" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="42%" stop-color="#fb7185"/>
+      <stop offset="76%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <!-- Soft Prism Ambient Glow -->
+    <radialGradient id="prismGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="56%" stop-color="rgba(167,139,250,0)"/>
+      <stop offset="78%" stop-color="rgba(251,113,133,0.14)"/>
+      <stop offset="92%" stop-color="rgba(56,189,248,0.12)"/>
+      <stop offset="100%" stop-color="rgba(56,189,248,0)"/>
+    </radialGradient>
+    <filter id="tShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Rounded Squircle Housing -->
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#bodyGrad)"/>
+  <rect x="18" y="18" width="476" height="476" rx="114" stroke="url(#rimHighlight)" stroke-width="4"/>
+
+  <!-- Subtle Optical Multi-Coating Halo -->
+  <circle cx="256" cy="256" r="218" fill="url(#prismGlow)"/>
+
+  <!-- Precision Knurled Darkroom Lens Barrel Ring -->
+  <circle cx="256" cy="256" r="184" fill="url(#chamberGrad)" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+
+  <!-- Multi-Coated Optical Prism Aperture Ring -->
+  <circle cx="256" cy="256" r="172" stroke="url(#prismRing)" stroke-width="5.5" stroke-opacity="0.92"/>
+  <circle cx="256" cy="256" r="154" stroke="rgba(255,255,255,0.07)" stroke-width="1.5"/>
+
+  <!-- 6 Subtle Camera Aperture Blade Geometry Lines -->
+  <g stroke="rgba(255,255,255,0.075)" stroke-width="2" stroke-linecap="round">
+    <line x1="172" y1="108" x2="342" y2="108"/>
+    <line x1="342" y1="108" x2="424" y2="256"/>
+    <line x1="424" y1="256" x2="342" y2="404"/>
+    <line x1="342" y1="404" x2="172" y2="404"/>
+    <line x1="172" y1="404" x2="88" y2="256"/>
+    <line x1="88" y1="256" x2="172" y2="108"/>
+  </g>
+
+  <!-- Precision Viewfinder Corner Ticks (4 cardinal darkroom focus marks) -->
+  <g stroke="rgba(255,255,255,0.22)" stroke-width="2.5" stroke-linecap="round">
+    <line x1="256" y1="62" x2="256" y2="74"/>
+    <line x1="256" y1="438" x2="256" y2="450"/>
+    <line x1="62" y1="256" x2="74" y2="256"/>
+    <line x1="438" y1="256" x2="450" y2="256"/>
+  </g>
+
+  <!-- Sculpted Totone Optical "T" Monogram -->
+  <g filter="url(#tShadow)">
+    <!-- Prism-Split Top Viewfinder Bar -->
+    <rect x="150" y="160" width="212" height="46" rx="14" fill="url(#tGrad)"/>
+    <!-- Signature Optical Spectrum Slit along Top Edge of T -->
+    <rect x="166" y="160" width="180" height="7" rx="3.5" fill="url(#accentBar)"/>
+    <!-- Sculpted Tapered Stem with Aperture Cutout Notch -->
+    <path d="M230 220 H282 V350 C282 361 273 370 262 370 H250 C239 370 230 361 230 350 V220 Z" fill="url(#tGrad)"/>
+  </g>
+
+  <!-- Signature Rangefinder Golden-Coral Optical Dot (Top-Right of Barrel) -->
+  <circle cx="386" cy="126" r="11" fill="#0b0b11" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+  <circle cx="386" cy="126" r="6" fill="#fb7185"/>
+  <circle cx="384" cy="124" r="2" fill="#fde68a"/>
+</svg>
