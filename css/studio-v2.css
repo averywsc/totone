@@ -261,7 +261,9 @@ body.ui-v2 #top-proj-name:focus{
  position:relative;
  display:inline-flex;
  align-items:center;
+ gap:6px;
 }
+#v2-new-proj-btn,
 #v2-file-btn,
 body.ui-v2 #hdr-mode-btn{
  display:inline-flex!important;
@@ -279,6 +281,12 @@ body.ui-v2 #hdr-mode-btn{
  cursor:pointer;
  transition:background .14s ease,color .14s ease;
 }
+#v2-new-proj-btn{
+ background:var(--v2-card)!important;
+ color:var(--v2-heading)!important;
+ font-weight:600!important;
+}
+#v2-new-proj-btn:hover,
 #v2-file-btn:hover,
 body.ui-v2 #hdr-mode-btn:hover{
  background:var(--v2-hover-2)!important;
@@ -1657,6 +1665,242 @@ body.ui-v2 .v2-home-main .home-actions{
 body.ui-v2 .v2-home-main .home-actions[hidden]{
  display:none!important;
 }
+
+/* --- Upgraded Interactive Mood Board & Photo Board Studio UI --- */
+.mb-stage canvas,
+#mb-preview{
+ display:block!important;
+ max-width:100%!important;
+ width:auto!important;
+ height:auto!important;
+ border:0!important;
+ border-radius:8px;
+ box-shadow:0 12px 32px rgba(0,0,0,.5);
+}
+.board-tpl-card canvas{
+ display:block!important;
+ border:0!important;
+}
+.mb-stage-toolbar{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:6px;
+ margin-bottom:8px;
+ width:100%;
+}
+.mb-tool-seg{
+ display:inline-flex;
+ padding:3px;
+ border-radius:10px;
+ background:var(--v2-well,#101015);
+ gap:3px;
+}
+.mb-tool-seg button{
+ height:28px;
+ padding:0 11px;
+ border-radius:7px;
+ border:0;
+ background:transparent;
+ color:var(--v2-ink-2,#c8c8d4);
+ font-size:12px;
+ font-weight:500;
+ cursor:pointer;
+ transition:background .14s ease,color .14s ease;
+}
+.mb-tool-seg button.on{
+ background:var(--v2-white,#fff);
+ color:var(--v2-white-ink,#0a0b0f);
+ font-weight:600;
+}
+.mb-stage-quick{
+ display:inline-flex;
+ align-items:center;
+ gap:5px;
+ flex-wrap:wrap;
+}
+.mb-stage-quick button{
+ height:28px;
+ padding:0 10px;
+ border-radius:8px;
+ border:0;
+ background:var(--v2-ctrl,#22222c);
+ color:var(--v2-ink,#f4f4f6);
+ font-size:12px;
+ font-weight:500;
+ cursor:pointer;
+}
+.mb-stage-quick button:hover{background:var(--v2-ctrl-h,#2b2b37)}
+.mb-photo-strip{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ width:100%;
+ margin-top:10px;
+ padding:7px 8px;
+ border-radius:11px;
+ background:var(--v2-well,#101015);
+ overflow-x:auto;
+ scrollbar-width:thin;
+}
+.mb-strip-tile{
+ position:relative;
+ flex:none;
+ width:52px;
+ height:52px;
+ border-radius:8px;
+ overflow:hidden;
+ background:var(--v2-card,#1a1a21);
+ border:2px solid transparent;
+ cursor:pointer;
+ display:grid;
+ place-items:center;
+ padding:0;
+}
+.mb-strip-tile.on{
+ border-color:var(--v2-white,#ffffff);
+}
+.mb-strip-tile img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ display:block;
+}
+.mb-strip-tile .mb-st-num{
+ position:absolute;
+ left:3px;
+ bottom:3px;
+ padding:1px 5px;
+ border-radius:4px;
+ background:rgba(0,0,0,.72);
+ color:#fff;
+ font-size:10px;
+ font-weight:600;
+ line-height:1.2;
+}
+.mb-strip-tile .mb-st-del{
+ position:absolute;
+ top:2px;
+ right:2px;
+ width:16px;
+ height:16px;
+ border-radius:50%;
+ border:0;
+ background:rgba(0,0,0,.78);
+ color:#fff;
+ font-size:10px;
+ line-height:1;
+ display:grid;
+ place-items:center;
+ opacity:0;
+ cursor:pointer;
+ transition:opacity .12s ease;
+}
+.mb-strip-tile:hover .mb-st-del,
+.mb-strip-tile.on .mb-st-del{opacity:1}
+.mb-strip-add{
+ flex:none;
+ height:52px;
+ padding:0 13px;
+ border-radius:8px;
+ border:1px dashed var(--v2-ring,rgba(255,255,255,.18));
+ background:transparent;
+ color:var(--v2-ink-2,#c8c8d4);
+ font-size:12px;
+ font-weight:600;
+ cursor:pointer;
+ white-space:nowrap;
+}
+.mb-strip-add:hover{
+ background:var(--v2-hover,rgba(255,255,255,.07));
+ color:var(--v2-heading,#fff);
+}
+.mb-ctrl-tabs{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:4px;
+ padding:3px;
+ border-radius:10px;
+ background:var(--v2-well,#101015);
+ margin-bottom:10px;
+}
+.mb-ctrl-tabs button{
+ height:30px;
+ border-radius:7px;
+ border:0;
+ background:transparent;
+ color:var(--v2-ink-2,#c8c8d4);
+ font-size:12px;
+ font-weight:500;
+ cursor:pointer;
+}
+.mb-ctrl-tabs button.on{
+ background:var(--v2-white,#fff);
+ color:var(--v2-white-ink,#0a0b0f);
+ font-weight:600;
+}
+.mb-ctrl-pane[hidden]{display:none!important}
+.mb-drop-active #mb-preview{
+ outline:2px dashed var(--v2-white,#fff);
+ outline-offset:4px;
+}
+
+/* --- Astrophotography & Stacking Studio Controls --- */
+.astro-cal-grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:6px;
+ margin:8px 0;
+}
+.astro-cal-grid button,
+.astro-cal-stat{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:2px;
+ padding:8px 4px;
+ border-radius:10px;
+ border:0;
+ background:var(--v2-card,#1a1a21);
+ color:var(--v2-ink,#f4f4f6);
+ cursor:pointer;
+ transition:background .14s ease;
+}
+.astro-cal-stat{
+ background:var(--v2-well,#101015);
+ cursor:default;
+}
+.astro-cal-grid button:hover{background:var(--v2-card-h,#22222b)}
+.astro-cal-grid strong,.astro-cal-stat strong{font-size:11.5px;font-weight:600}
+.astro-cal-grid small,.astro-cal-stat small{font-size:11px;color:var(--v2-mute,#868696);font-variant-numeric:tabular-nums}
+.astro-lights-list{
+ max-height:112px;
+ overflow-y:auto;
+ display:flex;
+ flex-direction:column;
+ gap:4px;
+ margin:6px 0 8px;
+}
+.astro-f-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ padding:5px 8px;
+ border-radius:8px;
+ background:var(--v2-well,#101015);
+ font-size:11.5px;
+ color:var(--v2-ink-2,#c8c8d4);
+}
+.astro-f-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.astro-f-row small{color:var(--v2-mute,#868696);font-size:10.5px;flex:none}
+.astro-f-row button{
+ width:20px;height:20px;min-height:20px;padding:0;border:0;border-radius:6px;
+ background:var(--v2-ctrl,#22222c);color:var(--v2-ink,#f4f4f6);cursor:pointer;flex:none;
+}
+.astro-f-row button:hover{background:var(--v2-ctrl-h,#2b2b37)}
 body.ui-v2 .v2-home-main .home-act{
  height:38px!important;
  min-height:38px!important;

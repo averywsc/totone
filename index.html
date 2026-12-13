@@ -53,7 +53,7 @@
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
 <link rel="stylesheet" href="css/studio-pro-ui.css?v=54">
-<link rel="stylesheet" href="css/studio-v2.css?v=11">
+<link rel="stylesheet" href="css/studio-v2.css?v=13">
 </head>
 <body class="ui-v2 is-home">
 <header>
@@ -248,6 +248,7 @@
 <button type="button" data-cat="design" title="Sticker Mode, Templates, Shapes &amp; Typography">Design</button>
 <button type="button" data-cat="fx" title="38 Filters, Optical Fisheye, Retro/Pixel &amp; Pro Lab Tools">FX</button>
 <button type="button" data-cat="video" title="Upload Videos, Step Frame-by-Frame &amp; Extract Contact Sheets">Video</button>
+<button type="button" data-cat="astro" title="Astrophotography Image Stacking, Calibration, Star Alignment, Background Extraction, Arcsinh Stretch &amp; Star Reduction">Astro</button>
 </nav>
 <div class="tabs" role="tablist">
 <button role="tab" data-t="ai" data-cat="ai" hidden>AI Studio</button>
@@ -274,6 +275,7 @@
 <button role="tab" data-t="pixel" data-cat="fx" hidden title="Pixel art, dithering &amp; retro effects">Retro</button>
 <button role="tab" data-t="lab" data-cat="fx" hidden title="SVG Trace, GIF, Mockups, Low-Poly, Pixel Sort, Scanner &amp; more">Pro Lab</button>
 <button role="tab" data-t="video" data-cat="video" hidden title="Upload Video, Frame-by-Frame Inspector &amp; Contact Sheet Studio">Video Frames</button>
+<button role="tab" data-t="astro" data-cat="astro" hidden title="Astrophotography Stacking, Light/Dark/Flat/Bias Calibration, Star Alignment, Light Pollution Removal, SCNR, Arcsinh &amp; Star Reduction">Astro Studio</button>
 </div>
 <nav id="panel-jump-bar" aria-label="Jump to section in active tab" hidden></nav>
 <div id="aside-win-bar" aria-label="Multi-window quick actions">
@@ -1767,6 +1769,72 @@
 <div class="bar asc-foot-bar">
 <button type="button" id="asc-side-apply" class="pri" style="flex:1">Apply to Canvas</button>
 <button type="button" id="asc-side-png">Save PNG</button>
+</div>
+</div>
+<div class="pn" id="p-astro">
+<h3>Astrophotography &amp; Stacking</h3>
+<p class="note">Stack multiple night-sky exposures locally in linear Float32 with automatic star alignment, satellite trail rejection (Kappa-Sigma), calibration frames, and deep-sky stretching.</p>
+
+<div class="bar">
+<button type="button" id="astro-add-lights" class="pri" style="flex:1">+ Add Light Frames</button>
+<input type="file" id="astro-lights-file" accept="image/*,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.tif,.tiff" multiple hidden>
+<button type="button" id="astro-sample-btn" title="Generate 6 drifted Orion-style sub-frames + satellite trail and run a live stack">Sample Stack</button>
+</div>
+
+<div class="astro-cal-grid">
+<button type="button" id="astro-add-darks" title="Sensor thermal noise &amp; hot pixel frames (cap on, matching exposure)"><strong>Darks</strong><small id="astro-cnt-darks">0</small></button>
+<input type="file" id="astro-darks-file" accept="image/*,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.tif,.tiff" multiple hidden>
+<button type="button" id="astro-add-flats" title="Evenly lit sky/panel frames to remove vignetting &amp; dust motes"><strong>Flats</strong><small id="astro-cnt-flats">0</small></button>
+<input type="file" id="astro-flats-file" accept="image/*,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.tif,.tiff" multiple hidden>
+<button type="button" id="astro-add-biases" title="Fastest shutter readout noise frames"><strong>Bias</strong><small id="astro-cnt-biases">0</small></button>
+<input type="file" id="astro-biases-file" accept="image/*,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.tif,.tiff" multiple hidden>
+<div class="astro-cal-stat"><strong>Lights</strong><small id="astro-cnt-lights">0</small></div>
+</div>
+
+<div id="astro-lights-list" class="astro-lights-list"></div>
+
+<label>Stacking algorithm
+<select id="astro-stack-method">
+<option value="kappa" selected>Kappa-Sigma Clipping (Removes Satellites)</option>
+<option value="winsor">Winsorized Sigma (Best for 4–10 Frames)</option>
+<option value="median">Median Stack (Strong Outlier Rejection)</option>
+<option value="mean">Average / Mean (Max SNR)</option>
+<option value="trails">Star Trails (Lighten Max)</option>
+<option value="trails-fade">Comet Star Trails (Soft Fade)</option>
+</select>
+</label>
+<label>Sigma clip threshold (κ) <input type="range" id="astro-kappa" min="1.2" max="4.0" step="0.1" value="2.5"><output>2.5σ</output></label>
+<label><span><input type="checkbox" id="astro-align" checked> Auto-Align Stars (Sub-pixel Shift + Rotation)</span></label>
+
+<div class="bar">
+<button type="button" id="astro-run-stack" class="pri" style="flex:1">Stack &amp; Calibrate Frames</button>
+<button type="button" id="astro-clear-frames">Clear</button>
+</div>
+<div id="astro-prog-wrap" class="mini-prog" hidden><div id="astro-prog-bar"></div></div>
+<p class="note" id="astro-status" role="status" style="margin:4px 0 8px"></p>
+
+<h3>Deep-Sky Post-Processing</h3>
+<div class="bar">
+<button type="button" id="astro-auto-stretch" class="pri" style="flex:1">Auto Stretch + Remove LP</button>
+<button type="button" id="astro-reset-post">Reset</button>
+</div>
+
+<label>Light Pollution Removal (2D DBE) <input type="range" id="astro-bg-rem" min="0" max="100" value="0"><output>0%</output></label>
+<label><span><input type="checkbox" id="astro-bg-neut" checked> Neutralize Sky Background (RGB Balance)</span></label>
+<label>SCNR Green Noise Removal <input type="range" id="astro-scnr" min="0" max="100" value="0"><output>0%</output></label>
+<label>Arcsinh Stretch (Color-Preserving) <input type="range" id="astro-arcsinh" min="1" max="120" value="1"><output>1×</output></label>
+<label>Black Point <input type="range" id="astro-bp" min="0" max="35" value="0"><output>0%</output></label>
+<label>GHS Midtone Contrast (D) <input type="range" id="astro-ghs-d" min="0" max="100" value="0"><output>0%</output></label>
+<label>GHS Symmetry Point (SP) <input type="range" id="astro-ghs-sp" min="2" max="65" value="18"><output>18%</output></label>
+
+<h3>Stars &amp; Nebula Sculpting</h3>
+<label>Star Reduction (Morphological) <input type="range" id="astro-star-red" min="0" max="100" value="0"><output>0%</output></label>
+<label>H-alpha / Emission Nebula Boost <input type="range" id="astro-ha" min="0" max="100" value="0"><output>0%</output></label>
+<label>Star &amp; Nebula Saturation <input type="range" id="astro-sat" min="-50" max="100" value="0"><output>0</output></label>
+<label>Deep-Space Chroma De-Noise <input type="range" id="astro-cnr" min="0" max="100" value="0"><output>0%</output></label>
+
+<div class="bar" style="margin-top:8px">
+<button type="button" id="astro-starless-btn" style="flex:1">Separate Starless + Stars Layers</button>
 </div>
 </div>
 <div class="pn" id="p-video">
@@ -3383,7 +3451,7 @@ v1.0.0
 <div class="mb-head">
 <h2>Mood Board &amp; Photo Board Studio</h2>
 <div class="bar" style="margin:0">
-<button type="button" id="mb-batch-btn" class="pri">Upload Photos (Any Amount)</button>
+<button type="button" id="mb-batch-btn" class="pri">+ Add Photos (Any Amount)</button>
 <input type="file" id="mb-batch-file" accept="image/*" multiple hidden>
 <select id="mb-layout-mode" aria-label="Auto-layout mode" style="min-height:30px">
 <option value="auto" selected>Auto Grid (Any Count)</option>
@@ -3407,21 +3475,48 @@ v1.0.0
 <div class="el-chips" id="mb-tpl-strip" role="tablist" aria-label="Mood board templates"></div>
 <div class="mb-body">
 <div class="mb-stage">
+<div class="mb-stage-toolbar">
+<div class="mb-tool-seg" id="mb-drag-mode" role="group" aria-label="Canvas drag mode">
+<button type="button" class="on" data-mbm="move" title="Drag frames to move and drag corner handles to resize">Move &amp; Resize</button>
+<button type="button" data-mbm="pan" title="Drag inside a frame to reposition the photo">Pan Photo</button>
+</div>
+<div class="mb-stage-quick">
+<button type="button" id="mb-undo" title="Undo board change (Ctrl+Z)">Undo</button>
+<button type="button" id="mb-autofit" title="Auto-align all current photos cleanly">Auto-Fit</button>
+<button type="button" id="mb-shuffle" title="Shuffle photo order across frames">Shuffle</button>
+<button type="button" id="mb-clear-all" title="Clear all photos from board">Clear Photos</button>
+</div>
+</div>
 <canvas id="mb-preview" width="640" height="360"></canvas>
-<p class="note" style="margin:6px 0 0">Click a frame to select or upload. Drag inside a frame to pan. Shift+Drag onto another frame to swap photos.</p>
+<div class="mb-photo-strip" id="mb-photo-strip" aria-label="Loaded board photos"></div>
+<p class="note" id="mb-stage-hint" style="margin:6px 0 0">Drop or upload any number of photos — layout auto-adapts. Drag frames to move, drag corners to resize, scroll to zoom, Shift+Drag to swap.</p>
 </div>
 <div class="mb-controls">
-<h3 style="margin-top:0">Edit All Photos Together</h3>
+<div class="mb-ctrl-tabs" id="mb-ctrl-tabs" role="tablist" aria-label="Board inspector tabs">
+<button type="button" class="on" data-mbpane="layout">Layout &amp; Look</button>
+<button type="button" data-mbpane="frame">Frame</button>
+<button type="button" data-mbpane="style">Style &amp; Text</button>
+</div>
+
+<div class="mb-ctrl-pane" data-mbpane="layout">
+<h3 style="margin-top:0">Auto-Adapt Layout</h3>
+<label>Columns <select id="mb-cols"><option value="0" selected>Auto (Adapts to Count)</option><option value="2">2 Columns</option><option value="3">3 Columns</option><option value="4">4 Columns</option><option value="5">5 Columns</option><option value="6">6 Columns</option></select></label>
+<label>Frame spacing <input type="range" id="mb-gap" min="0" max="60" value="18"><output>18 px</output></label>
+<label>Board padding <input type="range" id="mb-pad" min="10" max="100" value="40"><output>40 px</output></label>
+<h3>Edit All Photos Together</h3>
 <label>Global preset <select id="mb-glook"><option value="none">Original</option><option value="warm">Warm Film</option><option value="golden">Golden Hour</option><option value="kodak">Vintage Kodak</option><option value="cool">Cool Editorial</option><option value="teal">Cinestill Teal</option><option value="matte">Faded Matte</option><option value="moody">Moody Dark</option><option value="bw">Classic B&amp;W</option><option value="punch">High Contrast</option></select></label>
 <label>Brightness <input type="range" id="mb-gbright" min="70" max="135" value="100"><output>100%</output></label>
 <label>Contrast <input type="range" id="mb-gcon" min="70" max="145" value="100"><output>100%</output></label>
 <label>Saturation <input type="range" id="mb-gsat" min="0" max="160" value="100"><output>100%</output></label>
 <label>Warmth <input type="range" id="mb-gwarm" min="0" max="50" value="0"><output>0%</output></label>
 <div class="bar"><button type="button" id="mb-gedit-reset" style="flex:1">Reset All Photo Edits</button></div>
-<h3 id="mb-slot-lbl">Frame 1</h3>
+</div>
+
+<div class="mb-ctrl-pane" data-mbpane="frame" hidden>
+<h3 id="mb-slot-lbl" style="margin-top:0">Frame 1</h3>
 <div class="bar">
-<button type="button" id="mb-slot-upload" class="pri" style="flex:1">Upload / Replace Photo</button>
-<input type="file" id="mb-slot-file" accept="image/*" hidden>
+<button type="button" id="mb-slot-upload" class="pri" style="flex:1">Add / Replace Photo(s)</button>
+<input type="file" id="mb-slot-file" accept="image/*" multiple hidden>
 <button type="button" id="mb-center-photo">Center</button>
 <button type="button" id="mb-slot-clear">Clear</button>
 </div>
@@ -3437,7 +3532,10 @@ v1.0.0
 <label>Frame tilt <input type="range" id="mb-rot" min="-15" max="15" value="0"><output>0°</output></label>
 <label>Fit mode <select id="mb-fit"><option value="cover">Fill frame (Cover)</option><option value="contain">Fit whole photo</option></select></label>
 <label>Frame look <select id="mb-filter"><option value="none">Original</option><option value="warm">Warm Film</option><option value="cool">Cool Editorial</option><option value="matte">Faded Matte</option><option value="bw">Classic B&amp;W</option><option value="punch">High Contrast</option></select></label>
-<h3>Board Background &amp; Frame Style</h3>
+</div>
+
+<div class="mb-ctrl-pane" data-mbpane="style" hidden>
+<h3 style="margin-top:0">Board Background &amp; Frame Style</h3>
 <div class="mb-swatches" id="mb-bg-swatches">
 <input type="color" id="mb-bg-col" value="#f5f3ee" aria-label="Background color">
 <button type="button" data-bgc="#f5f3ee" style="background:#f5f3ee" title="Warm Paper"></button>
@@ -3456,10 +3554,12 @@ v1.0.0
 <label>Border color <input type="color" id="mb-bordercol" value="#ffffff"></label>
 <label>Drop shadow <input type="range" id="mb-shadow" min="0" max="100" value="22"><output>22%</output></label>
 <label><span><input type="checkbox" id="mb-tape"> Add translucent washi tape strips</span></label>
+<label><span><input type="checkbox" id="mb-show-swatches" checked> Show extracted color palette bar</span></label>
 <h3>Board Title &amp; Caption</h3>
-<label>Title <input type="text" id="mb-title" value="MOOD BOARD" placeholder="Board title…"></label>
+<label>Title <input type="text" id="mb-title" value="MOOD BOARD" placeholder="Board title (clear to hide)…"></label>
 <label>Subtitle <input type="text" id="mb-sub" value="CURATED VISUAL DIRECTION" placeholder="Subtitle…"></label>
 <label>Title font <select id="mb-font"><option value="serif">Editorial Serif</option><option value="sans">Clean Modern Sans</option><option value="hand">Handwritten Script</option><option value="mono">Contact Sheet Mono</option></select></label>
+</div>
 </div>
 </div>
 <div class="bar" style="justify-content:flex-end;margin-top:10px">
@@ -3723,7 +3823,7 @@ v1.0.0
 <button type="button" id="app-install-close">Close</button>
 </div>
 </dialog>
-<script defer src="js/core.js?v=160"></script>
+<script defer src="js/core.js?v=161"></script>
 <script defer src="js/studio-canva.js?v=98"></script>
 <script defer src="js/studio-ps.js?v=130"></script>
 <script defer src="js/studio-ux.js?v=122"></script>
@@ -3737,8 +3837,8 @@ v1.0.0
 <script defer src="js/studio-lab10.js"></script>
 <script defer src="js/studio-polish.js?v=124"></script>
 <script defer src="js/studio-cutout-pro.js?v=121"></script>
-<script defer src="js/studio-sessions.js?v=85"></script>
-<script defer src="js/studio-pages.js?v=87"></script>
+<script defer src="js/studio-sessions.js?v=86"></script>
+<script defer src="js/studio-pages.js?v=88"></script>
 <script defer src="js/studio-ultimate.js?v=99"></script>
 <script defer src="js/studio-nextgen.js?v=941"></script>
 <script defer src="js/studio-wave6.js"></script>
@@ -3751,7 +3851,7 @@ v1.0.0
 <script defer src="js/studio-masking.js?v=97"></script>
 <script defer src="js/studio-hf-open.js?v=932"></script>
 <script defer src="js/studio-toolkit.js?v=932"></script>
-<script defer src="js/studio-moodboard.js?v=89"></script>
+<script defer src="js/studio-moodboard.js?v=90"></script>
 <script defer src="js/studio-rulers.js?v=98"></script>
 <script defer src="js/studio-gradmap-pro.js?v=94"></script>
 <script defer src="js/studio-contextmenu.js?v=932"></script>
@@ -3763,10 +3863,11 @@ v1.0.0
 <script defer src="js/studio-ascii.js?v=120"></script>
 <script defer src="js/studio-modes.js?v=162"></script>
 <script defer src="js/studio-hf-gen.js?v=130"></script>
-<script defer src="js/studio-atelier.js?v=160"></script>
-<script defer src="js/studio-raw.js?v=161"></script>
-<script defer src="js/studio-app.js?v=161"></script>
-<script defer src="js/studio-v2.js?v=163"></script>
+<script defer src="js/studio-atelier.js?v=161"></script>
+<script defer src="js/studio-raw.js?v=162"></script>
+<script defer src="js/studio-astro.js?v=2"></script>
+<script defer src="js/studio-app.js?v=162"></script>
+<script defer src="js/studio-v2.js?v=164"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

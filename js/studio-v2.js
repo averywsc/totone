@@ -14,7 +14,8 @@ const RAIL_ITEMS=[
  {cat:'ai',label:'AI',title:'AI Studio',ico:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'},
  {cat:'design',label:'Design',title:'Design',ico:'<rect x="3" y="3" width="7.5" height="10" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="6.5" rx="1.5"/><rect x="13.5" y="12.5" width="7.5" height="8.5" rx="1.5"/><rect x="3" y="16" width="7.5" height="5" rx="1.5"/>'},
  {cat:'fx',label:'FX',title:'FX & Filters',ico:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/>'},
- {cat:'video',label:'Video',title:'Video Frames',ico:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/>'}
+ {cat:'video',label:'Video',title:'Video Frames',ico:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/>'},
+ {cat:'astro',label:'Astro',title:'Astrophotography',ico:'<path d="M12 2.5l1.8 5.2 5.2 1.8-5.2 1.8L12 16.5l-1.8-5.2L5 9.5l5.2-1.8z"/><circle cx="19" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="5.5" cy="18.5" r="1.1" fill="currentColor" stroke="none"/>'}
 ];
 
 let homeWrapped=false;
@@ -79,6 +80,16 @@ function applyV2HomeLayout(enable){
   btnBack.hidden=true;
   btnBack.addEventListener('click',closeV2Home);
   primary.appendChild(btnBack);
+  const btnFresh=document.createElement('button');
+  btnFresh.type='button';
+  btnFresh.id='v2-home-fresh-btn';
+  btnFresh.textContent='Close current & start new';
+  btnFresh.hidden=true;
+  btnFresh.addEventListener('click',()=>{
+   forceHomeOverlay=false;
+   window._totoneStartNewProject?.();
+  });
+  primary.appendChild(btnFresh);
   if(btnOpen)primary.appendChild(btnOpen);
   const btnPhotoRaw=document.createElement('button');
   btnPhotoRaw.type='button';
@@ -175,7 +186,10 @@ function syncHomeState(){
  const cvShown=!!(cv&&getComputedStyle(cv).display!=='none');
  const hasDoc=!!((typeof base!=='undefined'&&base)||cvShown);
  const backBtn=$('v2-home-back-btn');
- if(backBtn)backBtn.hidden=!(forceHomeOverlay&&hasDoc);
+ const freshBtn=$('v2-home-fresh-btn');
+ const showReturn=!!(forceHomeOverlay&&hasDoc);
+ if(backBtn)backBtn.hidden=!showReturn;
+ if(freshBtn)freshBtn.hidden=!showReturn;
  const onHome=isV2()&&!!emp&&!stageOverlayOpen&&(forceHomeOverlay||(!empInlineHidden&&!hasDoc));
  document.body.classList.toggle('is-home',onHome);
 }
@@ -187,8 +201,10 @@ function setupFileMenu(){
  const wrap=document.createElement('div');
  wrap.className='v2-file-wrap';
  wrap.innerHTML=`
+  <button type="button" id="v2-new-proj-btn" title="Save current work to Sessions and start a brand-new project (Ctrl+Shift+N)">+ New</button>
   <button type="button" id="v2-file-btn" title="Open, New, Sessions, Project &amp; Working Size">File <svg class="hdr-mode-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div id="v2-file-menu" hidden>
+   <button type="button" data-v2f="newproj"><span>+ Start New Project</span><kbd>Ctrl+Shift+N</kbd></button>
    <button type="button" data-v2f="home"><span>Home &amp; Projects</span></button>
    <button type="button" data-v2f="open"><span>Open Photo / RAW…</span><kbd>O</kbd></button>
    <button type="button" data-v2f="sampleraw"><span>Open Sample 16-bit RAW</span></button>
@@ -213,6 +229,9 @@ function setupFileMenu(){
   </div>
  `;
  brand.appendChild(wrap);
+ $('v2-new-proj-btn')?.addEventListener('click',()=>{
+  window._totoneStartNewProject?.();
+ });
  const logo=brand.querySelector('h1');
  const logoMark=brand.querySelector('.hdr-totone-mark');
  if(logo){
@@ -240,7 +259,8 @@ function setupFileMenu(){
   const b=e.target.closest('[data-v2f]');if(!b)return;
   menu.hidden=true;
   const k=b.dataset.v2f;
-  if(k==='home')openV2Home();
+  if(k==='newproj')window._totoneStartNewProject?.();
+  else if(k==='home')openV2Home();
   else if(k==='open')$('open')?.click();
   else if(k==='sampleraw'){window._totoneSetStudioMode?.('photo');window._totoneLoadSampleRaw?.()}
   else if(k==='new')$('new-canvas-open')?.click();

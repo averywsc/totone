@@ -314,7 +314,18 @@ document.addEventListener('click',async e=>{
  }
 },true);
 
-window.totonePages={addBlankPage,switchToPage,duplicatePage,deletePage,getPages:()=>pages};
+function resetPagesState(){
+ pages=[];
+ activeIdx=-1;
+ barVisible=false;
+ const bar=$('pages-bar');
+ if(bar)bar.hidden=true;
+ const btn=$('sb-pages-btn');
+ if(btn)btn.textContent='Pages (1)';
+}
+
+window.totonePages={addBlankPage,switchToPage,duplicatePage,deletePage,resetPagesState,getPages:()=>pages};
+window._totoneResetPages=resetPagesState;
 if(Array.isArray(window.toolCommands)){
  window.toolCommands.push(
   ['Add New Page (Multi-Page Design)','dialog','pg-add','page add new slide multi page canva deck'],

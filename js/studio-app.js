@@ -91,7 +91,8 @@ function wireDesktopBridge(){
   };
   api.onMenuAction(action=>{
    if(!action)return;
-   if(action==='home')window._totoneOpenHome?.();
+   if(action==='new-project')window._totoneStartNewProject?.();
+   else if(action==='home')window._totoneOpenHome?.();
    else if(action==='open')$('file')?.click();
    else if(action==='open-raw'){window._totoneSetStudioMode?.('photo');$('file')?.click()}
    else if(action==='sample-raw'){window._totoneSetStudioMode?.('photo');window._totoneLoadSampleRaw?.()}

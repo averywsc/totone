@@ -154,6 +154,7 @@ function buildAppMenu() {
     {
       label: 'File',
       submenu: [
+        { label: 'Start New Project', accelerator: 'CmdOrCtrl+Shift+N', click: () => send('new-project') },
         { label: 'Home & Projects', click: () => send('home') },
         { type: 'separator' },
         { label: 'Open Photo / Camera RAW…', accelerator: 'CmdOrCtrl+O', click: openNativeFileDialog },
@@ -261,6 +262,7 @@ function buildAppMenu() {
         { label: 'Design & Print', accelerator: 'Alt+7', click: () => send('mode:design') },
         { label: 'ASCII Studio', accelerator: 'Alt+8', click: () => send('mode:ascii') },
         { label: 'Video Frames', accelerator: 'Alt+9', click: () => send('mode:video') },
+        { label: 'Astrophotography & Stacking', click: () => send('mode:astro') },
         { type: 'separator' },
         { label: 'Split Panels Menu…', click: () => send('split-panels') }
       ]

@@ -363,6 +363,7 @@ $('rand').onclick=()=>{
 $('k').oninput=()=>{$('kv').textContent=$('k').value;extract();draw()};
 
 function render(ov=true,rect,printTable=null){
+  if(!base)return;
   if(ov&&($('lsolo').checked||edgeInspect())&&active&&tab==='layers'){soloDraw();frameOK=false;return}
   let X0=0,Y0=0,X1=W,Y1=H;if(rect){const P0=Math.max(1,+$('apx').value);X0=Math.max(0,Math.floor(rect[0]/P0)*P0);Y0=Math.max(0,Math.floor(rect[1]/P0)*P0);X1=Math.min(W,Math.ceil(rect[2]/P0)*P0);Y1=Math.min(H,Math.ceil(rect[3]/P0)*P0)}
   const original=ov&&showOrig,mask=ov?maskIdx:-1,spl=ov&&$('spl').checked;

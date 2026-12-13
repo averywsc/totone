@@ -416,6 +416,119 @@ function trueResetToOriginal(){
 window._totoneTrueReset=trueResetToOriginal;
 window._totoneMakeCompleteUndo=makeCompleteDocUndo;
 
+/* =====================================================================
+   4. CLEAN-SLATE "START NEW PROJECT" (Auto-saves previous, wipes all state!)
+   ===================================================================== */
+async function startNewProject(opts={}){
+ const hadDoc=typeof base!=='undefined'&&!!base;
+ // 1. Silently preserve current project in Recent Sessions before wiping
+ if(hadDoc&&!opts.skipSave&&typeof window._totoneSaveSessionNow==='function'){
+  try{await window._totoneSaveSessionNow()}catch{}
+ }
+ isRestoringUndo=true;
+ try{
+  // 2. Cancel all live previews, overlays, RAW linear buffer, Polaroid, Masks, Pages
+  window._totoneCancelFxPreview?.(true);
+  if(typeof window.resetPolaroidStudio==='function')window.resetPolaroidStudio(true);
+  if(typeof window.resetAllMasks==='function'){try{window.resetAllMasks(false)}catch{}}
+  window._totoneClearRawState?.();
+  window._totoneAstro?.resetMaster?.();
+  window._totoneResetPages?.();
+  ['asc-stage-overlay','mos-stage-overlay','layer-float-bar','brush-exit-bar','split-handle'].forEach(id=>{
+   const el=$(id);if(el)el.hidden=true;
+  });
+  document.body.classList.remove('zen-view');
+
+  // 3. Reset all look controls & secondary modules cleanly
+  if(typeof film!=='undefined'&&film?.reset)film.reset(true,false);
+  if(typeof edits!=='undefined')edits=[];
+  if(typeof maskIdx!=='undefined')maskIdx=-1;
+  if(typeof drawEdits==='function')drawEdits();
+  if(typeof cur!=='undefined')cur=-1;
+  if($('str'))$('str').value='100';
+  if($('reduce'))$('reduce').checked=false;
+  if($('spl'))$('spl').checked=false;
+  if($('gradient-enabled'))$('gradient-enabled').checked=false;
+  for(const id of ['lr-bw','lr-hdr']){
+   const btn=$(id);
+   if(btn){btn.setAttribute('aria-pressed','false');btn.classList.remove('on')}
+  }
+  const zeroIds=['ab','ac','as','ah','at','av','ag','ap','sn','dt','gl','lr-exp','lr-con','lr-hi','lr-sh','lr-wh','lr-bl','lr-temp','lr-tint','lr-tex','lr-cla','lr-deh','lr-vib','lr-sat','film-angle','ps-skewx','ps-skewy','ps-persp'];
+  zeroIds.forEach(id=>{
+   const el=$(id);
+   if(el){el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}))}
+  });
+  if($('lb'))$('lb').value='0';
+  if($('lw'))$('lw').value='255';
+  if($('lg'))$('lg').value='100';
+  if($('ai'))$('ai').checked=false;
+  if($('apx'))$('apx').value='1';
+  if($('lr-wb'))$('lr-wb').value='custom';
+  if(typeof pxo==='function')pxo();
+  if(typeof setMapSettings==='function')setMapSettings();
+  if(typeof setStops==='function')setStops(null,null,false);
+  ['gp-reset','grade-reset','pc-reset','glint-reset','ov-reset','brd-clear','lut-clear'].forEach(id=>{
+   const b=$(id);if(b&&!b.disabled)b.click();
+  });
+  document.querySelectorAll('#psfx-grid button.on,#lr-recipes button.on,.lr-pb-card.on,.lr-pb-row.on').forEach(el=>el.classList.remove('on'));
+
+  // 4. Wipe active document & canvas completely
+  if(typeof base!=='undefined')base=null;
+  if(typeof orig!=='undefined')orig=null;
+  if(typeof outIm!=='undefined')outIm=null;
+  if(typeof fcache!=='undefined')fcache=null;
+  if(typeof W!=='undefined')W=0;
+  if(typeof H!=='undefined')H=0;
+  window._totoneFirstUpload=null;
+  window._totoneInitialStart=null;
+  if(typeof layers!=='undefined')layers=[];
+  if(typeof active!=='undefined')active=null;
+  if(typeof sel!=='undefined')sel=null;
+  if(typeof cropSrc!=='undefined')cropSrc=null;
+  if(typeof undoStack!=='undefined')undoStack=[];
+  if(typeof redoS!=='undefined')redoS=[];
+  if(typeof versions!=='undefined')versions=[];
+  if(typeof projectTitle!=='undefined')projectTitle='Untitled';
+  if($('top-proj-name'))$('top-proj-name').value='Untitled';
+  if($('project-name'))$('project-name').value='Untitled';
+  if($('file'))$('file').value='';
+  if(typeof updCropRestoreUI==='function')updCropRestoreUI();
+  if(typeof SCR!=='undefined'&&SCR?.clear)SCR.clear();
+  if(typeof c!=='undefined'&&c){
+   c.width=0;c.height=0;c.style.display='none';c.style.width='';
+  }
+  if(typeof refreshLayers==='function')refreshLayers();
+  if(typeof updInfo==='function')updInfo();
+  if(typeof syncActionStates==='function')syncActionStates();
+  if(typeof syncAutoOutputs==='function')syncAutoOutputs();
+  if(typeof window._totoneSyncSliderFills==='function')window._totoneSyncSliderFills();
+ }finally{
+  isRestoringUndo=false;
+ }
+
+ // 5. Detach session ID & refresh Home Continue Editing gallery
+ window._totoneResetSession?.();
+
+ // 6. Return cleanly to Homepage (or open New Blank Canvas dialog if requested)
+ const emp=$('empty');
+ if(emp){emp.hidden=false;emp.style.display=''}
+ window._totoneOpenHome?.();
+ if(opts.openNewCanvas){
+  setTimeout(()=>$('new-canvas-open')?.click(),60);
+ }else if(!opts.silent){
+  notify(hadDoc?'Started new project (previous saved to Continue editing)':'Ready for a new project',2200);
+ }
+}
+window._totoneStartNewProject=startNewProject;
+
+// Global Ctrl+Shift+N shortcut to start a fresh project anytime
+window.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==='N'||e.key==='n')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){
+  e.preventDefault();
+  startNewProject();
+ }
+});
+
 function wireTrueResetAndUndo(){
  // Override #rlook and #hdr-reset-look cleanly in capture phase so there's ONE complete, undoable reset!
  for(const id of ['rlook','hdr-reset-look']){

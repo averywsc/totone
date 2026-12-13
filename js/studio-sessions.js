@@ -377,6 +377,16 @@ $('home-recent-row')?.addEventListener('keydown',e=>{
  }
 });
 window._totoneFilterHomeSessions=renderHomeSessions;
+window._totoneSaveSessionNow=async()=>{
+ if(typeof base==='undefined'||!base)return null;
+ return await saveSession({silent:true});
+};
+window._totoneResetSession=()=>{
+ currentSessionId=null;
+ dirty=false;
+ lastSavedHash='';
+ renderHomeSessions($('home-search')?.value||'');
+};
 renderHomeSessions('');
 
 // Top-left inline editable project name (#top-proj-name)

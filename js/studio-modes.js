@@ -127,6 +127,33 @@ const MODE_QUICK_START={
   {lbl:'Grade Still Frame',run:()=>openPhotoForTab('grade')},
   {lbl:'Crop Frame',run:()=>openPhotoForTab('crop')},
   {lbl:'All projects',run:()=>$('empty-sessions')?.click()}
+ ],
+ astro:[
+  {lbl:'Stack Light Frames',run:()=>{
+   const emp=$('empty');if(emp)emp.style.display='none';
+   document.body.classList.remove('is-home');
+   const tBtn=document.querySelector('.tabs button[data-t="astro"]');
+   if(tBtn){document.querySelector('#cat-tabs button[data-cat="astro"]')?.click();tBtn.click()}
+   setTimeout(()=>$('astro-lights-file')?.click(),120);
+  }},
+  {lbl:'Sample Deep-Sky Stack',run:()=>{
+   const emp=$('empty');if(emp)emp.style.display='none';
+   document.body.classList.remove('is-home');
+   const tBtn=document.querySelector('.tabs button[data-t="astro"]');
+   if(tBtn){document.querySelector('#cat-tabs button[data-cat="astro"]')?.click();tBtn.click()}
+   setTimeout(()=>window._totoneAstro?.loadSampleStack?.(),120);
+  }},
+  {lbl:'Star Trails Stack',run:()=>{
+   const emp=$('empty');if(emp)emp.style.display='none';
+   document.body.classList.remove('is-home');
+   const tBtn=document.querySelector('.tabs button[data-t="astro"]');
+   if(tBtn){document.querySelector('#cat-tabs button[data-cat="astro"]')?.click();tBtn.click()}
+   if($('astro-stack-method'))$('astro-stack-method').value='trails';
+   if($('astro-align'))$('astro-align').checked=false;
+   setTimeout(()=>$('astro-lights-file')?.click(),120);
+  }},
+  {lbl:'Remove Light Pollution',run:()=>openPhotoForTab('astro')},
+  {lbl:'Open Camera RAW',run:()=>openPhotoForTab('raw')}
  ]
 };
 
@@ -268,6 +295,18 @@ const STUDIO_MODES=[
   tabs:['video','grade','adjust','crop'],
   docks:['grade','crop','sessions','settings'],
   defaultTab:'video'
+ },
+ {
+  id:'astro',
+  name:'Astrophotography',
+  short:'Astro',
+  desc:'Image stacking, star alignment, light pollution removal, Arcsinh & star reduction',
+  tools:'Kappa-Sigma Stack, Dark/Flat/Bias, 2D DBE, SCNR, Arcsinh, Starless',
+  ico:'<path d="M12 2.5l1.8 5.2 5.2 1.8-5.2 1.8L12 16.5l-1.8-5.2L5 9.5l5.2-1.8z"/><circle cx="19" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="5.5" cy="18.5" r="1.1" fill="currentColor" stroke="none"/>',
+  cats:['astro','color','edit'],
+  tabs:['astro','raw','grade','adjust','masking','crop'],
+  docks:['grade','crop','hist','sessions','settings'],
+  defaultTab:'astro'
  }
 ];
 

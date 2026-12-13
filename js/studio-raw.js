@@ -929,6 +929,16 @@ window._totoneIsRawFile=(file)=>!!(file&&RAW_EXT_RE.test(file.name||''));
 window._totoneLoadRawFile=loadRawFile;
 window._totoneLoadSampleRaw=loadSampleLinearRaw;
 window._totoneUpdateExifHud=updateExifHud;
+window._totoneClearRawState=()=>{
+ rawState.active=false;
+ rawState.lin=null;
+ rawState.meta=null;
+ rawState.w=0;
+ rawState.h=0;
+ if(typeof resetRawParams==='function')resetRawParams(false);
+ renderExifCard();
+ updateExifHud();
+};
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wireRawStudio);
 else wireRawStudio();
