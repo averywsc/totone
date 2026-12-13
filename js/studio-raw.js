@@ -278,9 +278,30 @@ function tryDecodeLinearTiffOrDng(buf,parsed,meta){
  return null;
 }
 
-// Fast Largest Embedded JPEG Extractor for CR2, CR3, NEF, ARW, RAF, ORF, RW2, Compressed DNG
-function extractLargestEmbeddedJpeg(buf){
+// Fast Full-Res Embedded JPEG Extractor for CR2, CR3, NEF, ARW, RAF, ORF, RW2, Compressed DNG
+function extractLargestEmbeddedJpeg(buf,parsed){
  const u8=new Uint8Array(buf);
+ // 1. First check TIFF IFD0/IFD1 StripOffsets+StripByteCounts (exact full-res JPEG in Canon CR2 & many RAWs!)
+ if(parsed&&parsed.ifds){
+  let bestOff=-1,bestLen=0;
+  for(const t of parsed.ifds){
+   const off=Array.isArray(t[273])?Number(t[273][0]):Number(t[273]);
+   const len=Array.isArray(t[279])?Number(t[279][0]):Number(t[279]);
+   if(off>=0&&len>20000&&parsed.tiffStart+off+len<=u8.length){
+    const s=parsed.tiffStart+off;
+    if(u8[s]===0xFF&&u8[s+1]===0xD8&&u8[s+2]===0xFF&&len>bestLen){bestOff=s;bestLen=len}
+   }
+   const jOff=Number(t[513]),jLen=Number(t[514]);
+   if(jOff>=0&&jLen>20000&&parsed.tiffStart+jOff+jLen<=u8.length){
+    const s=parsed.tiffStart+jOff;
+    if(u8[s]===0xFF&&u8[s+1]===0xD8&&u8[s+2]===0xFF&&jLen>bestLen){bestOff=s;bestLen=jLen}
+   }
+  }
+  if(bestOff>=0&&bestLen>20000){
+   return new Blob([buf.slice(bestOff,bestOff+bestLen)],{type:'image/jpeg'});
+  }
+ }
+ // 2. Fallback: scan SOI..EOI markers for CR3 / RAF / proprietary containers
  const len=u8.length;
  let bestStart=-1,bestEnd=-1,bestSize=0;
  let i=0;
@@ -676,7 +697,7 @@ async function loadRawFile(file){
    return true;
   }
   // 2. Extract full-resolution embedded preview for CR2/CR3/NEF/ARW/RAF/ORF/RW2/Compressed DNG
-  const jpgBlob=extractLargestEmbeddedJpeg(buf);
+  const jpgBlob=extractLargestEmbeddedJpeg(buf,parsed);
   if(jpgBlob){
    const bmp=await createImageBitmap(jpgBlob);
    const maxDim=Math.max(1200,Math.min(8192,Number($('mx')?.value)||2000));
