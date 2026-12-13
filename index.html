@@ -53,7 +53,7 @@
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
 <link rel="stylesheet" href="css/studio-pro-ui.css?v=54">
-<link rel="stylesheet" href="css/studio-v2.css?v=9">
+<link rel="stylesheet" href="css/studio-v2.css?v=11">
 </head>
 <body class="ui-v2 is-home">
 <header>
@@ -176,8 +176,8 @@
 <div class="home-studio-modes" id="home-studio-modes" role="group" aria-label="Workspace modes"></div>
 </div>
 <div class="home-quick-sec">
-<div class="home-shelf-head"><h2>Quick start</h2></div>
-<div class="home-actions" aria-label="Quick start actions">
+<div class="home-shelf-head"><div class="home-quick-head-l"><h2>Quick start</h2><span class="home-quick-badge" id="home-quick-mode-badge" hidden></span></div></div>
+<div class="home-actions" id="home-default-quick-actions" aria-label="Quick start actions">
 <button type="button" id="home-act-moodboard" class="home-act"><span class="ha-lbl">Mood boards</span></button>
 <button type="button" id="home-act-polaroid" class="home-act"><span class="ha-lbl">Photo board</span></button>
 <button type="button" id="home-act-rmbg" class="home-act"><span class="ha-lbl">Remove BG</span></button>
@@ -186,6 +186,7 @@
 <button type="button" id="home-act-custom" class="home-act"><span class="ha-lbl">Custom size</span></button>
 <button id="empty-sample" hidden>Sample photo</button>
 </div>
+<div class="home-actions" id="home-mode-quick-actions" aria-label="Mode quick start actions" hidden></div>
 </div>
 <div class="empty-custom-dim" id="empty-custom-dim" aria-label="Custom canvas dimensions" hidden>
 <span class="ec-x" style="font-size:11px">H</span><input type="number" id="ec-h" min="0.1" max="8192" step="any" value="6" aria-label="Custom height (H)"><span class="ec-x">×</span><span class="ec-x" style="font-size:11px">W</span><input type="number" id="ec-w" min="0.1" max="8192" step="any" value="4" aria-label="Custom width (W)"><select id="ec-unit" aria-label="Dimension unit"><option value="in" selected>in (300dpi)</option><option value="cm">cm (300dpi)</option><option value="px">px</option><option value="ratio">ratio</option></select><button type="button" id="ec-create" class="pri">Create</button>
@@ -3760,12 +3761,12 @@ v1.0.0
 <script defer src="js/studio-mosaic.js?v=103"></script>
 <script defer src="js/studio-workspace.js?v=120"></script>
 <script defer src="js/studio-ascii.js?v=120"></script>
-<script defer src="js/studio-modes.js?v=160"></script>
+<script defer src="js/studio-modes.js?v=162"></script>
 <script defer src="js/studio-hf-gen.js?v=130"></script>
 <script defer src="js/studio-atelier.js?v=160"></script>
 <script defer src="js/studio-raw.js?v=161"></script>
 <script defer src="js/studio-app.js?v=161"></script>
-<script defer src="js/studio-v2.js?v=162"></script>
+<script defer src="js/studio-v2.js?v=163"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

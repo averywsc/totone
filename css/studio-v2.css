@@ -1267,10 +1267,10 @@ body.ui-v2 .v2-home-side{
  align-self:stretch;
  background:var(--v2-side);
  border:0!important;
- padding:28px 20px 22px;
+ padding:22px 18px 16px;
  display:flex;
  flex-direction:column;
- gap:22px;
+ gap:16px;
  text-align:left!important;
  overflow-y:auto;
  scrollbar-width:none;
@@ -1342,14 +1342,14 @@ body.ui-v2 .v2-home-main{
 body.ui-v2 .v2-home-primary-stack{
  display:flex;
  flex-direction:column;
- gap:7px;
+ gap:5px;
 }
 body.ui-v2 .v2-home-primary-stack button{
  width:100%;
- height:40px!important;
- min-height:40px!important;
- padding:0 15px!important;
- border-radius:11px!important;
+ height:36px!important;
+ min-height:36px!important;
+ padding:0 14px!important;
+ border-radius:10px!important;
  font-size:13px!important;
  font-weight:500!important;
  display:flex;
@@ -1397,7 +1397,8 @@ body.ui-v2 .v2-home-side-foot{
  gap:4px;
 }
 body.ui-v2 #v2-home-settings-btn,
-body.ui-v2 #v2-home-install-btn{
+body.ui-v2 #v2-home-install-btn,
+body.ui-v2 #v2-home-donate-btn{
  width:100%;
  height:38px!important;
  min-height:38px!important;
@@ -1408,6 +1409,7 @@ body.ui-v2 #v2-home-install-btn{
  color:var(--v2-ink-2)!important;
  font-size:13px!important;
  font-weight:500!important;
+ text-decoration:none!important;
  display:flex;
  align-items:center;
  gap:9px;
@@ -1418,6 +1420,40 @@ body.ui-v2 #v2-home-install-btn{
  background:var(--v2-card)!important;
  color:var(--v2-heading)!important;
 }
+body.ui-v2 #v2-home-donate-btn svg{
+ width:15px;
+ height:15px;
+ color:#fb7185;
+ flex:none;
+ transition:transform .2s cubic-bezier(.2,.8,.2,1);
+}
+body.ui-v2 #v2-home-donate-btn:hover{
+ background:rgba(251,113,133,.12)!important;
+ color:var(--v2-heading)!important;
+}
+body.ui-v2 #v2-home-donate-btn:hover svg{
+ transform:scale(1.12);
+}
+body.hide-donate #v2-home-donate-btn{display:none!important}
+body.ui-v2 .home-quick-head-l{
+ display:inline-flex;
+ align-items:center;
+ gap:9px;
+}
+body.ui-v2 .home-quick-badge{
+ display:inline-flex;
+ align-items:center;
+ height:22px;
+ padding:0 9px;
+ border-radius:999px;
+ background:var(--v2-card);
+ color:var(--v2-ink-2);
+ font-size:11px;
+ font-weight:600;
+ letter-spacing:.01em;
+}
+body.ui-v2 .home-quick-badge[hidden],
+body.ui-v2 .home-actions[hidden]{display:none!important}
 body.ui-v2 #v2-home-install-btn[hidden],
 body.is-desktop-app #v2-home-install-btn,
 body.is-desktop-app #v2-file-menu [data-v2f="install"],
@@ -1480,19 +1516,19 @@ body.ui-v2 .v2-home-side .home-modes-meta{display:none!important}
 body.ui-v2 .v2-home-side .home-studio-modes{
  display:flex!important;
  flex-direction:column!important;
- gap:3px!important;
+ gap:2px!important;
 }
 body.ui-v2 .v2-home-side .hsm-pill{
  width:100%!important;
- height:35px!important;
- min-height:35px!important;
- padding:0 11px!important;
- border-radius:10px!important;
+ height:31px!important;
+ min-height:31px!important;
+ padding:0 10px!important;
+ border-radius:9px!important;
  border:0!important;
  background:transparent!important;
  color:var(--v2-ink-2)!important;
  justify-content:flex-start!important;
- font-size:13px!important;
+ font-size:12.5px!important;
  font-weight:500!important;
 }
 body.ui-v2 .v2-home-side .hsm-pill:hover{
@@ -1617,6 +1653,9 @@ body.ui-v2 .v2-home-main .home-actions{
  display:flex!important;
  flex-wrap:wrap!important;
  gap:8px!important;
+}
+body.ui-v2 .v2-home-main .home-actions[hidden]{
+ display:none!important;
 }
 body.ui-v2 .v2-home-main .home-act{
  height:38px!important;

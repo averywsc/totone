@@ -9,6 +9,158 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&
 
 const MODE_KEY='totone_studio_mode_v1';
 
+function openPhotoForTab(targetTab,afterFn){
+ const switchNow=()=>{
+  document.body.classList.remove('v2-panel-closed');
+  const tBtn=document.querySelector(`.tabs button[data-t="${targetTab}"]`);
+  if(tBtn){
+   const cat=tBtn.dataset.cat;
+   if(cat)document.querySelector(`#cat-tabs button[data-cat="${cat}"]`)?.click();
+   tBtn.click();
+  }
+  if(typeof afterFn==='function')setTimeout(afterFn,80);
+ };
+ const hasImg=!!(typeof base!=='undefined'&&base);
+ if(hasImg){
+  const emp=$('empty');
+  if(emp)emp.style.display='none';
+  document.body.classList.remove('is-home');
+  switchNow();
+  return;
+ }
+ const f=$('file');
+ if(f){
+  const onPick=()=>{setTimeout(switchNow,320)};
+  f.addEventListener('change',onPick,{once:true});
+  f.click();
+ }else{
+  $('empty-open')?.click();
+  setTimeout(switchNow,400);
+ }
+}
+
+function openBlankForTab(targetTab){
+ if(typeof newBlank==='function'){
+  newBlank(1080,1080,'#ffffff');
+  setTimeout(()=>{
+   const tBtn=document.querySelector(`.tabs button[data-t="${targetTab}"]`);
+   if(tBtn){
+    const cat=tBtn.dataset.cat;
+    if(cat)document.querySelector(`#cat-tabs button[data-cat="${cat}"]`)?.click();
+    tBtn.click();
+   }
+  },80);
+ }else{
+  $('empty-new')?.click();
+ }
+}
+
+const MODE_QUICK_START={
+ photo:[
+  {lbl:'Open RAW Photo',run:()=>openPhotoForTab('raw')},
+  {lbl:'Sample 16-bit RAW',run:()=>window._totoneLoadSampleRaw?.()},
+  {lbl:'Polaroid & Film Lab',run:()=>openPhotoForTab('film',()=>window.openPolaroidMode?.())},
+  {lbl:'Color Grading',run:()=>openPhotoForTab('grade')},
+  {lbl:'Visual Presets',run:()=>openPhotoForTab('tone')},
+  {lbl:'Crop & Straighten',run:()=>openPhotoForTab('crop')}
+ ],
+ basic:[
+  {lbl:'Light & Exposure',run:()=>openPhotoForTab('adjust')},
+  {lbl:'Crop & Straighten',run:()=>openPhotoForTab('crop')},
+  {lbl:'Draw & Brush',run:()=>openPhotoForTab('draw')},
+  {lbl:'Add Text',run:()=>openBlankForTab('text')},
+  {lbl:'Layers',run:()=>openPhotoForTab('layers')},
+  {lbl:'Custom size',run:()=>$('home-act-custom')?.click()}
+ ],
+ presets:[
+  {lbl:'Polaroid 600 & Film',run:()=>openPhotoForTab('film',()=>window.openPolaroidMode?.())},
+  {lbl:'Visual Presets',run:()=>openPhotoForTab('tone')},
+  {lbl:'Color Wheels & LUTs',run:()=>openPhotoForTab('grade')},
+  {lbl:'Light Leaks & Grain',run:()=>openPhotoForTab('glints')},
+  {lbl:'Sample 16-bit RAW',run:()=>window._totoneLoadSampleRaw?.()},
+  {lbl:'Local Masking',run:()=>openPhotoForTab('masking')}
+ ],
+ ai:[
+  {lbl:'Remove BG',run:()=>$('home-act-rmbg')?.click()},
+  {lbl:'Local AI Generator',run:()=>window.openTotoneLocalGen?.()},
+  {lbl:'4x AI Upscale',run:()=>openPhotoForTab('ai')},
+  {lbl:'Depth Bokeh Blur',run:()=>openPhotoForTab('ai')},
+  {lbl:'Smart Selection',run:()=>openPhotoForTab('select')},
+  {lbl:'Masking & Cutout',run:()=>openPhotoForTab('masking')}
+ ],
+ fx:[
+  {lbl:'8mm Optical Fisheye',run:()=>openPhotoForTab('filters',()=>{const d=$('psfx-fisheye-det')||document.querySelector('#p-filters details');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}})},
+  {lbl:'52 Live Filters',run:()=>openPhotoForTab('filters')},
+  {lbl:'Retro & CRT Lab',run:()=>openPhotoForTab('pixel')},
+  {lbl:'Old Paper & Leaks',run:()=>openPhotoForTab('glints')},
+  {lbl:'Borders & Frames',run:()=>openPhotoForTab('borders')},
+  {lbl:'ASCII Studio',run:()=>window._totoneOpenAsciiStudio?.(true)}
+ ],
+ design:[
+  {lbl:'Mood boards',run:()=>$('home-act-moodboard')?.click()},
+  {lbl:'Photo board',run:()=>$('home-act-polaroid')?.click()},
+  {lbl:'Photo Mosaic',run:()=>openPhotoForTab('mosaic')},
+  {lbl:'Shapes & Elements',run:()=>$('empty-elements')?.click()},
+  {lbl:'Typography Canvas',run:()=>openBlankForTab('text')},
+  {lbl:'Custom print size',run:()=>$('home-act-custom')?.click()}
+ ],
+ ascii:[
+  {lbl:'Launch ASCII Studio',run:()=>window._totoneOpenAsciiStudio?.(true)},
+  {lbl:'Photo to ASCII',run:()=>{window._totoneOpenAsciiStudio?.(true);setTimeout(()=>$('asc-img-file')?.click()||$('file')?.click(),160)}},
+  {lbl:'Video to ASCII',run:()=>{window._totoneOpenAsciiStudio?.(true);setTimeout(()=>$('asc-vid-file')?.click(),160)}},
+  {lbl:'All projects',run:()=>$('empty-sessions')?.click()}
+ ],
+ video:[
+  {lbl:'Upload Video Clip',run:()=>{
+   const emp=$('empty');if(emp)emp.style.display='none';
+   document.body.classList.remove('is-home');
+   const tBtn=document.querySelector('.tabs button[data-t="video"]');
+   if(tBtn){document.querySelector('#cat-tabs button[data-cat="video"]')?.click();tBtn.click()}
+   setTimeout(()=>$('vp-file')?.click(),120);
+  }},
+  {lbl:'Frame Contact Sheet',run:()=>{
+   const emp=$('empty');if(emp)emp.style.display='none';
+   document.body.classList.remove('is-home');
+   const tBtn=document.querySelector('.tabs button[data-t="video"]');
+   if(tBtn){document.querySelector('#cat-tabs button[data-cat="video"]')?.click();tBtn.click()}
+  }},
+  {lbl:'Grade Still Frame',run:()=>openPhotoForTab('grade')},
+  {lbl:'Crop Frame',run:()=>openPhotoForTab('crop')},
+  {lbl:'All projects',run:()=>$('empty-sessions')?.click()}
+ ]
+};
+
+function renderHomeQuickStart(def){
+ const defWrap=$('home-default-quick-actions');
+ const modWrap=$('home-mode-quick-actions');
+ const badge=$('home-quick-mode-badge');
+ if(!defWrap||!modWrap)return;
+ const list=MODE_QUICK_START[def.id];
+ if(!list||def.id==='all'){
+  defWrap.hidden=false;
+  defWrap.style.display='';
+  modWrap.hidden=true;
+  modWrap.style.display='none';
+  if(badge)badge.hidden=true;
+  return;
+ }
+ defWrap.hidden=true;
+ defWrap.style.display='none';
+ modWrap.hidden=false;
+ modWrap.style.display='';
+ if(badge){
+  badge.textContent=def.name;
+  badge.hidden=false;
+ }
+ modWrap.innerHTML=list.map((it,i)=>`<button type="button" class="home-act" data-mq="${i}"><span class="ha-lbl">${esc(it.lbl)}</span></button>`).join('');
+ modWrap.querySelectorAll('[data-mq]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+   const item=list[Number(btn.dataset.mq)];
+   if(item&&typeof item.run==='function')item.run();
+  });
+ });
+}
+
 const STUDIO_MODES=[
  {
   id:'all',
@@ -195,13 +347,15 @@ function applyStudioMode(modeId,opts={}){
   banner.hidden=def.id==='all';
   bLbl.textContent=def.name;
  }
+ renderHomeQuickStart(def);
 
  // 5. Ensure an allowed tab is active for this mode
  const activeTab=typeof tab!=='undefined'?tab:'';
  const activeAllowed=!def.tabs||def.tabs.includes(activeTab);
- if(def.launchAscii&&(opts.fromUser||opts.launch)){
+ const onHomeNow=document.body.classList.contains('is-home');
+ if(def.launchAscii&&(opts.fromUser||opts.launch)&&!(onHomeNow&&opts.fromHome)){
   window._totoneOpenAsciiStudio?.(true);
- }else if(!activeAllowed||opts.switchTab){
+ }else if(!(def.launchAscii&&onHomeNow&&opts.fromHome)&&(!activeAllowed||opts.switchTab)){
   const target=def.defaultTab;
   const tBtn=subBar?.querySelector(`button[data-t="${target}"]`);
   if(tBtn){
@@ -274,7 +428,7 @@ function renderHomepageModes(){
  `).join('');
  grid.querySelectorAll('[data-smode]').forEach(btn=>{
   btn.addEventListener('click',()=>{
-   applyStudioMode(btn.dataset.smode,{fromUser:true,switchTab:true,announce:true});
+   applyStudioMode(btn.dataset.smode,{fromUser:true,fromHome:true,switchTab:true,announce:true});
   });
  });
 }
