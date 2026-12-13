@@ -51,14 +51,15 @@ h1,h2,h3,h4{
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer;border:0}
 
-/* --- Floating Frosted Top Navigation (Exact Match to Totone 2.0 Header) --- */
+/* --- Floating Frosted Top Navigation (Full-Width Edge-to-Edge like Totone 2.0) --- */
 .dl-nav-wrap{
  position:sticky;
  top:14px;
  z-index:50;
- max-width:1180px;
- margin:14px auto 0;
- padding:0 18px;
+ width:100%;
+ max-width:none;
+ margin:14px 0 0;
+ padding:0 14px;
 }
 .dl-nav{
  height:54px;
@@ -173,11 +174,12 @@ button{font-family:inherit;cursor:pointer;border:0}
 .dl-btn-sec:active{transform:scale(.98)}
 .dl-btn-lg{height:44px;padding:0 22px;border-radius:12px;font-size:14px}
 
-/* --- Main Page Container --- */
+/* --- Main Page Container (Full Viewport Width) --- */
 .dl-main{
- max-width:1180px;
- margin:0 auto;
- padding:48px 22px 84px;
+ width:100%;
+ max-width:none;
+ margin:0;
+ padding:48px 36px 84px;
  display:flex;
  flex-direction:column;
  gap:64px;
