@@ -124,7 +124,7 @@ function initPlatformCards(){
    try{await deferredPrompt.userChoice}catch{}
    deferredPrompt=null;
   }else{
-   window.location.href='../?mode=photo';
+   window.location.href='/?mode=photo';
   }
  });
 

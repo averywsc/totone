@@ -46,6 +46,11 @@ function startStaticServer() {
           res.writeHead(403); res.end('Forbidden'); return;
         }
         if (fs.existsSync(fp) && fs.statSync(fp).isDirectory()) {
+          if (!cleanUrl.endsWith('/')) {
+            res.writeHead(301, { Location: cleanUrl + '/' });
+            res.end();
+            return;
+          }
           fp = path.join(fp, 'index.html');
         }
         if (!fs.existsSync(fp)) {
