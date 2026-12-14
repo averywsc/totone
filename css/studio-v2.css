@@ -652,30 +652,32 @@ body.ui-v2 #aside-mode-banner{
  color:var(--v2-ink)!important;
 }
 
-/* Single Clean Pill Sub-Tabs (Zero Bottom Divider Line!) */
+/* Clean Wrapping Pill Sub-Tabs (Zero Clipping, Zero Bottom Divider Line!) */
 body.ui-v2 aside .tabs{
  display:flex!important;
+ flex-wrap:wrap!important;
  align-items:center!important;
  gap:4px!important;
- padding:2px 14px 10px!important;
+ padding:4px 14px 10px!important;
  margin:0!important;
  border:0!important;
- overflow-x:auto!important;
+ overflow:visible!important;
  scrollbar-width:none;
  flex:none;
 }
 body.ui-v2 aside .tabs::-webkit-scrollbar{display:none}
 body.ui-v2 aside .tabs button{
  flex:none!important;
- height:31px!important;
- min-height:31px!important;
- padding:0 13px!important;
+ height:28px!important;
+ min-height:28px!important;
+ padding:0 10px!important;
  border:0!important;
  border-radius:999px!important;
  background:transparent!important;
  color:var(--v2-mute)!important;
- font-size:12.5px!important;
+ font-size:12px!important;
  font-weight:500!important;
+ white-space:nowrap!important;
  transition:background .12s ease,color .12s ease;
 }
 body.ui-v2 aside .tabs button:hover{
@@ -900,10 +902,10 @@ body.ui-v2 .fi{
  color:var(--v2-ink)!important;
 }
 
-/* Unified Borderless Buttons & Chips (low-specificity :where so .tabs/.chips/.pri/.theme-chip/.prod-sw win cleanly) */
-body.ui-v2 aside :where(button:not(.pri):not(.on):not(.asc-sw):not(.prod-sw):not(.y2k-chip):not([data-fx]):not(.lr-pb-card):not(.ib):not(#v2-aside-close)),
-body.ui-v2 .mdock-body :where(button:not(.pri):not(.on):not(.asc-sw):not(.prod-sw):not(.y2k-chip):not([data-fx]):not(.lr-pb-card):not(.ib)),
-body.ui-v2 dialog :where(button:not(.pri):not(.on):not(.cmd-item):not(.theme-chip)){
+/* Unified Borderless Buttons & Chips (low-specificity :where so .tabs/.chips/.pri/.theme-chip/.prod-sw and inline-colored swatches win cleanly) */
+body.ui-v2 aside :where(button:not(.pri):not(.on):not(.asc-sw):not(.prod-sw):not(.y2k-chip):not([data-fx]):not(.lr-pb-card):not(.ib):not(#v2-aside-close):not([style*="background"]):not(.brand-dot)),
+body.ui-v2 .mdock-body :where(button:not(.pri):not(.on):not(.asc-sw):not(.prod-sw):not(.y2k-chip):not([data-fx]):not(.lr-pb-card):not(.ib):not([style*="background"]):not(.brand-dot)),
+body.ui-v2 dialog :where(button:not(.pri):not(.on):not(.cmd-item):not(.theme-chip):not([style*="background"])){
  background:var(--v2-ctrl)!important;
  border:0!important;
  border-radius:var(--ui-radius,9px)!important;
@@ -914,9 +916,9 @@ body.ui-v2 dialog :where(button:not(.pri):not(.on):not(.cmd-item):not(.theme-chi
  padding:6px 12px;
  transition:background .12s ease,transform .08s ease;
 }
-body.ui-v2 aside :where(button:not(.pri):not(.on):not(.asc-sw):not(.prod-sw):not(.y2k-chip):not([data-fx]):not(.lr-pb-card):not(.ib):not(#v2-aside-close)):hover,
-body.ui-v2 .mdock-body :where(button:not(.pri):not(.on):not(.asc-sw):not(.prod-sw):not(.y2k-chip):not([data-fx]):not(.lr-pb-card):not(.ib)):hover,
-body.ui-v2 dialog :where(button:not(.pri):not(.on):not(.cmd-item):not(.theme-chip)):hover{
+body.ui-v2 aside :where(button:not(.pri):not(.on):not(.asc-sw):not(.prod-sw):not(.y2k-chip):not([data-fx]):not(.lr-pb-card):not(.ib):not(#v2-aside-close):not([style*="background"]):not(.brand-dot)):hover,
+body.ui-v2 .mdock-body :where(button:not(.pri):not(.on):not(.asc-sw):not(.prod-sw):not(.y2k-chip):not([data-fx]):not(.lr-pb-card):not(.ib):not([style*="background"]):not(.brand-dot)):hover,
+body.ui-v2 dialog :where(button:not(.pri):not(.on):not(.cmd-item):not(.theme-chip):not([style*="background"])):hover{
  background:var(--v2-ctrl-h)!important;
 }
 body.ui-v2 button.pri{
@@ -1066,8 +1068,8 @@ body.ui-v2 .lyr-blend-card{
 }
 body.ui-v2 .lyr-bm-strip{
  display:flex!important;
- flex-wrap:nowrap!important;
- overflow-x:auto;
+ flex-wrap:wrap!important;
+ overflow:visible!important;
  gap:5px!important;
  scrollbar-width:none;
  margin-top:6px!important;
@@ -2589,6 +2591,8 @@ body.is-pwa-standalone header select{
   display:flex!important;flex-direction:column!important;overflow:hidden!important;
  }
  body.ui-v2 aside .tabs{
+  flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
+  padding:2px 14px 8px!important;scroll-padding-inline:14px;
   touch-action:pan-x!important;-webkit-overflow-scrolling:touch!important;flex:none!important;
  }
  body.ui-v2 aside .pn{
@@ -2948,9 +2952,100 @@ body.ui-v2 aside{
 body.ui-v2 aside .pn::-webkit-scrollbar{width:5px}
 body.ui-v2 aside .pn::-webkit-scrollbar-thumb{background:rgba(130,130,150,.28);border-radius:999px}
 body.ui-v2 aside .pn::-webkit-scrollbar-track{background:transparent}
-body.ui-v2 aside .tabs{
- mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 18px),transparent 100%);
- -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 18px),transparent 100%);
+/* Crisp Palette & Color Swatch Cards (Never greyed out, zero overlapping hex text!) */
+body.ui-v2 #pal.sw{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:7px!important;
+ margin:10px 0 12px!important;
+}
+body.ui-v2 #pal.sw button{
+ width:100%!important;
+ height:48px!important;
+ min-height:48px!important;
+ padding:5px!important;
+ border-radius:10px!important;
+ border:1px solid rgba(255,255,255,.16)!important;
+ display:flex!important;
+ align-items:flex-end!important;
+ justify-content:center!important;
+ overflow:hidden!important;
+ position:relative;
+ cursor:pointer;
+ transition:transform .12s ease,box-shadow .14s ease;
+}
+body.ui-v2 #pal.sw button:hover{
+ transform:translateY(-1px);
+ box-shadow:0 5px 14px rgba(0,0,0,.32);
+}
+body.ui-v2 #pal.sw button .sw-hx{
+ font-size:10px;
+ font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;
+ font-weight:600;
+ padding:2px 6px;
+ border-radius:5px;
+ background:rgba(10,10,14,.68);
+ backdrop-filter:blur(6px);
+ color:#ffffff;
+ line-height:1.2;
+ letter-spacing:.02em;
+ white-space:nowrap;
+}
+body.ui-v2.theme-light #pal.sw button,
+body.ui-v2.theme-light .rmbg-bg-swatches button,
+body.ui-v2.theme-light .cl-swatches button,
+body.ui-v2.theme-light .pol-ink-row button,
+body.ui-v2.theme-light .brand-row button.brand-dot,
+body.ui-v2.theme-light .mb-swatches button[data-bgc]{
+ border-color:rgba(15,23,42,.22)!important;
+}
+body.ui-v2 .rmbg-bg-swatches button,
+body.ui-v2 .cl-swatches button,
+body.ui-v2 #sh-bg-swatches button{
+ min-height:26px!important;
+ padding:0!important;
+ border-radius:7px!important;
+ border:1px solid rgba(255,255,255,.2)!important;
+ cursor:pointer;
+}
+body.ui-v2 .pol-ink-row{
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ flex-wrap:wrap;
+}
+body.ui-v2 .pol-ink-row button{
+ width:22px!important;
+ height:22px!important;
+ min-height:22px!important;
+ padding:0!important;
+ border-radius:999px!important;
+ border:1.5px solid rgba(255,255,255,.28)!important;
+ cursor:pointer;
+}
+body.ui-v2 .brand-row{
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+ margin:6px 0;
+}
+body.ui-v2 .brand-row button.brand-dot{
+ width:28px!important;
+ height:28px!important;
+ min-height:28px!important;
+ padding:0!important;
+ border-radius:8px!important;
+ border:1.5px solid rgba(255,255,255,.2)!important;
+ cursor:pointer;
+}
+body.ui-v2 .mb-swatches button[data-bgc]{
+ width:24px!important;
+ height:24px!important;
+ min-height:24px!important;
+ padding:0!important;
+ border-radius:7px!important;
+ border:1.5px solid rgba(255,255,255,.22)!important;
+ cursor:pointer;
 }
 /* Stack 2-column selects cleanly in studio panels so options never wrap onto 2 uneven lines */
 body.ui-v2 #p-products .up-grid label,
@@ -3032,7 +3127,8 @@ body.ui-v2 dialog.studio-dialog{
  backdrop-filter:blur(22px) saturate(145%);
  border-bottom:1px solid var(--v2-rim,rgba(255,255,255,.08));
 }
-.studio-sticky-bar .bar{margin:0!important;gap:6px!important}
+.studio-sticky-bar .bar{margin:0!important;gap:6px!important;flex-wrap:wrap!important}
+.studio-sticky-bar .bar button{min-width:0}
 @media (max-width:760px){
  .studio-sticky-bar{top:-10px;margin:-6px -14px 8px;padding:7px 14px 8px}
 }

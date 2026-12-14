@@ -430,6 +430,9 @@ function initV2(){
    const asideEl=document.querySelector('aside');
    if(asideEl)asideEl.scrollTop=0;
    document.querySelectorAll('aside .pn').forEach(p=>{p.scrollTop=0});
+   if(window.innerWidth<=760){
+    try{b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}catch{}
+   }
    setTimeout(()=>{syncRailFromCatTabs();window._totoneSyncSliderFills?.()},30);
   });
  });
