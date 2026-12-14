@@ -375,6 +375,13 @@ body.ui-v2 .smm-grid button{
  background:var(--v2-card)!important;
  color:var(--v2-ink)!important;
  border-radius:10px!important;
+ white-space:normal!important;
+ overflow:hidden!important;
+ min-width:0!important;
+ width:100%!important;
+}
+@media (max-width:480px){
+ body.ui-v2 #hdr-mode-menu .smm-grid{grid-template-columns:1fr!important}
 }
 body.ui-v2 .smm-grid button:hover{
  background:var(--v2-card-h)!important;

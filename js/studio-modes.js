@@ -204,7 +204,7 @@ const STUDIO_MODES=[
   name:'Photo & RAW',
   short:'Photo & RAW',
   desc:'Dedicated darkroom for Camera RAW, Lightroom grading & Polaroid film',
-  tools:'RAW Develop, Presets, Grade, Film & Polaroid, Crop, Masks',
+  tools:'RAW Develop, Presets, Film, Crop, Masks',
   ico:'<path d="M4 7h3l2-2h6l2 2h3a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7z"/><circle cx="12" cy="13.5" r="3.5"/>',
   cats:['color','edit'],
   tabs:['raw','tone','grade','adjust','film','crop','masking','glints'],
@@ -301,7 +301,7 @@ const STUDIO_MODES=[
   name:'Astrophotography',
   short:'Astro',
   desc:'Image stacking, star alignment, light pollution removal, Arcsinh & star reduction',
-  tools:'Kappa-Sigma Stack, Dark/Flat/Bias, 2D DBE, SCNR, Arcsinh, Starless',
+  tools:'Stack, Dark/Flat, DBE, SCNR, Arcsinh',
   ico:'<path d="M12 2.5l1.8 5.2 5.2 1.8-5.2 1.8L12 16.5l-1.8-5.2L5 9.5l5.2-1.8z"/><circle cx="19" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="5.5" cy="18.5" r="1.1" fill="currentColor" stroke="none"/>',
   cats:['astro','color','edit'],
   tabs:['astro','raw','grade','adjust','masking','crop'],
@@ -433,7 +433,7 @@ function renderHeaderModeMenu(){
  const menu=$('hdr-mode-menu');if(!menu)return;
  menu.innerHTML=`
   <div class="smm-head">
-   <div><strong>Workspace Modes</strong><small>Switch anytime with Alt+1 to Alt+9</small></div>
+   <div><strong>Workspace Modes</strong><small>Switch anytime with Alt+1 to Alt+0</small></div>
    ${currentMode!=='all'?'<button type="button" class="smm-all-btn" data-smode="all">Reset to All</button>':''}
   </div>
   <div class="smm-grid">
@@ -442,7 +442,7 @@ function renderHeaderModeMenu(){
      <span class="smm-top">
       <span class="smm-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${m.ico}</svg></span>
       <strong>${esc(m.name)}</strong>
-      <kbd>Alt+${idx+1}</kbd>
+      <kbd>Alt+${idx===9?0:idx+1}</kbd>
      </span>
      <small>${esc(m.tools)}</small>
     </button>
@@ -497,11 +497,12 @@ function initStudioModes(){
   const menu=$('hdr-mode-menu');
   if(menu&&!menu.hidden&&!e.target.closest('#hdr-mode-menu')&&!e.target.closest('#hdr-mode-btn')&&!e.target.closest('#aside-mode-switch'))menu.hidden=true;
  });
- // Alt+1 .. Alt+9 quick mode switching!
+ // Alt+1 .. Alt+9, Alt+0 quick mode switching!
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){const menu=$('hdr-mode-menu');if(menu&&!menu.hidden)menu.hidden=true;return}
-  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){
-   const target=STUDIO_MODES[Number(e.key)-1];
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[0-9]$/.test(e.key)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){
+   const idx=e.key==='0'?9:Number(e.key)-1;
+   const target=STUDIO_MODES[idx];
    if(target){e.preventDefault();applyStudioMode(target.id,{fromUser:true,switchTab:true,announce:true})}
   }
  });
