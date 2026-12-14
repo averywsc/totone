@@ -329,6 +329,9 @@ function setupWorkspaceRail(){
    if(firstSub)firstSub.click();
   }
   syncRailFromCatTabs();
+  const asideEl=document.querySelector('aside');
+  if(asideEl)asideEl.scrollTop=0;
+  document.querySelectorAll('aside .pn').forEach(p=>{p.scrollTop=0});
   setTimeout(()=>{
    window._totoneSyncSliderFills?.();
    window.dispatchEvent(new Event('resize'));
@@ -424,6 +427,9 @@ function initV2(){
  document.querySelectorAll('.tabs button').forEach(b=>{
   b.addEventListener('click',()=>{
    document.body.classList.remove('v2-panel-closed');
+   const asideEl=document.querySelector('aside');
+   if(asideEl)asideEl.scrollTop=0;
+   document.querySelectorAll('aside .pn').forEach(p=>{p.scrollTop=0});
    setTimeout(()=>{syncRailFromCatTabs();window._totoneSyncSliderFills?.()},30);
   });
  });

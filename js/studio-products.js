@@ -169,7 +169,7 @@ function loadStudioImage(url){
   im.crossOrigin='anonymous';
   im.onload=()=>{entry.img=im;res(im);updateMockupPreview()};
   im.onerror=()=>res(null);
-  im.src=url+'?v=1';
+  im.src=url+'?v=2';
  });
  assetCache.set(url,entry);
  return entry.promise;
@@ -1081,7 +1081,7 @@ function buildProductsPanel(){
     <button type="button" class="pri" id="prod-brush-toggle" style="width:100%;margin-bottom:8px">Enable Recolor Brush</button>
     <div class="prod-row-lbl"><span>Brush Color</span><input type="color" id="prod-brush-color" value="${state.brushColor}"></div>
     <div class="prod-swatches" id="prod-brush-swatches">
-     ${['#c94c38','#e69d35','#2e8555','#2f6fe4','#8a4ce0','#e0569c','#ece5d5','#1c1f26'].map(hx=>`<button type="button" class="prod-sw${hx===state.brushColor?' on':''}" data-bhex="${hx}" style="--sw:${hx};background:${hx}"></button>`).join('')}
+     ${[['#c94c38','Terracotta Red'],['#e69d35','Amber Gold'],['#2e8555','Emerald'],['#2f6fe4','Cobalt Blue'],['#8a4ce0','Amethyst'],['#e0569c','Rose Pink'],['#ece5d5','Warm Cream'],['#1c1f26','Charcoal']].map(([hx,nm])=>`<button type="button" class="prod-sw${hx===state.brushColor?' on':''}" data-bhex="${hx}" title="${nm}" aria-label="Brush color ${nm}" style="--sw:${hx};background:${hx}"></button>`).join('')}
     </div>
     <label>Blend <select id="prod-brush-mode">
      <option value="color" selected>Color (Keep Shading)</option>

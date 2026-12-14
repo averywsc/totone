@@ -128,21 +128,51 @@ function extractFromCanvas(){
   }
  }
 
- // Sort extracted colors by luminance & chroma to assign smart semantic roles!
+ // Sort extracted colors by luminance & chroma to assign 6 DISTINCT semantic roles!
  const hexes=centers.map(c=>({
+  c,
   hex:rgbToHex(c[0],c[1],c[2]),
   lum:0.299*c[0]+0.587*c[1]+0.114*c[2],
   sat:Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2])
  }));
+ const used=new Set();
+ const pick=(arr,fallback)=>{
+  const hit=arr.find(x=>!used.has(x.hex));
+  if(hit){used.add(hit.hex);return hit}
+  return fallback;
+ };
  const byLum=[...hexes].sort((a,b)=>a.lum-b.lum);
  const bySat=[...hexes].sort((a,b)=>b.sat-a.sat);
 
- kit.colors.surface=byLum[0].hex;
- kit.colors.secondary=byLum[1].hex;
- kit.colors.muted=byLum[2].hex;
- kit.colors.ink=byLum[5].lum>175?byLum[5].hex:'#f5f5f7';
- kit.colors.primary=bySat[0].hex;
- kit.colors.accent=bySat[1].hex;
+ const surf=pick(byLum,byLum[0]);
+ const prim=pick(bySat,bySat[0]);
+ const accObj=pick(bySat,bySat[1]||bySat[0]);
+ const sec=pick(byLum,byLum[1]||byLum[0]);
+ const mut=pick(byLum.slice().reverse(),byLum[2]||byLum[0]);
+
+ // Ensure Accent maintains crisp AA-Large+ contrast (>= 3.5:1) against dark Surface!
+ let accHex=accObj.hex;
+ if(contrastRatio(accHex,surf.hex)<3.5){
+  const [ar,ag,ab]=accObj.c;
+  const lift=surf.lum<128?1.45:0.55;
+  accHex=rgbToHex(
+   Math.min(248,Math.max(24,ar*lift+(surf.lum<128?48:-30))),
+   Math.min(248,Math.max(24,ag*lift+(surf.lum<128?42:-30))),
+   Math.min(248,Math.max(24,ab*lift+(surf.lum<128?36:-30)))
+  );
+ }
+ // Ensure Muted has readable subtle contrast against Surface and never duplicates Accent!
+ let mutHex=mut.hex;
+ if(mutHex===accHex||contrastRatio(mutHex,surf.hex)<2.8){
+  mutHex=surf.lum<128?'#9ea3b0':'#5c6370';
+ }
+
+ kit.colors.surface=surf.hex;
+ kit.colors.secondary=sec.hex;
+ kit.colors.muted=mutHex;
+ kit.colors.ink=byLum[5].lum>180?byLum[5].hex:(surf.lum<128?'#f5f5f7':'#111318');
+ kit.colors.primary=prim.hex;
+ kit.colors.accent=accHex;
 
  saveKit();
  renderBrandKitUI();

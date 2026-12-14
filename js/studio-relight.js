@@ -515,7 +515,7 @@ function buildRelightPanel(){
   <div class="prod-card-box">
    <h4>Lighting Presets</h4>
    <div class="prod-grid" id="rl-presets">
-    ${RELIGHT_PRESETS.map(p=>`<button type="button" class="prod-item" data-rlp="${p.id}"><strong>${p.name}</strong></button>`).join('')}
+    ${RELIGHT_PRESETS.map((p,i)=>`<button type="button" class="prod-item${i===0?' on':''}" data-rlp="${p.id}"><strong>${p.name}</strong></button>`).join('')}
    </div>
   </div>
 
@@ -533,7 +533,7 @@ function buildRelightPanel(){
     <input type="color" id="rl-l-col" value="#ffb86c">
    </div>
    <div class="prod-swatches" id="rl-gel-swatches">
-    ${['#fff6e8','#ffb86c','#ff7d3b','#4ae3ff','#ff47a3','#7aa8ff','#b7ff66'].map(hx=>`<button type="button" class="prod-sw" data-ghex="${hx}" style="--sw:${hx};background:${hx}"></button>`).join('')}
+    ${[['#fff6e8','Warm White'],['#ffb86c','Golden Amber'],['#ff7d3b','Sunset Orange'],['#4ae3ff','Cyber Cyan'],['#ff47a3','Neon Magenta'],['#7aa8ff','Cool Sky'],['#b7ff66','Acid Lime']].map(([hx,nm])=>`<button type="button" class="prod-sw${hx==='#ffb86c'?' on':''}" data-ghex="${hx}" title="${nm}" aria-label="Light gel ${nm}" style="--sw:${hx};background:${hx}"></button>`).join('')}
    </div>
    <label>Light Intensity <input type="range" id="rl-l-pwr" min="0" max="200" value="115"><output>115%</output></label>
    <label>Light Z-Depth (Back ↔ Front) <input type="range" id="rl-l-z" min="5" max="100" value="86"><output>86%</output></label>
@@ -565,6 +565,7 @@ function buildRelightPanel(){
  $('rl-presets')?.addEventListener('click',e=>{
   const b=e.target.closest('[data-rlp]');if(!b)return;
   const p=RELIGHT_PRESETS.find(x=>x.id===b.dataset.rlp);if(!p)return;
+  $('rl-presets').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
   rl.ambient=p.ambient;rl.spec=p.spec;rl.gloss=p.gloss;rl.rim=p.rim;rl.bloom=p.bloom;rl.relief=p.relief;
   rl.lights=JSON.parse(JSON.stringify(p.lights));
   if(rl.depthMap){
@@ -586,6 +587,7 @@ function buildRelightPanel(){
   const b=e.target.closest('[data-ghex]');if(!b)return;
   rl.lights[rl.activeLight].color=b.dataset.ghex;
   if($('rl-l-col'))$('rl-l-col').value=b.dataset.ghex;
+  $('rl-gel-swatches').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
   updateRelightPreview();
  });
  $('rl-l-pwr')?.addEventListener('input',e=>{rl.lights[rl.activeLight].power=Number(e.target.value);if(e.target.nextElementSibling)e.target.nextElementSibling.value=e.target.value+'%';updateRelightPreview()});

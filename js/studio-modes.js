@@ -46,7 +46,11 @@ function openBlankForTab(targetTab){
   const tBtn=document.querySelector(`.tabs button[data-t="${targetTab}"]`);
   if(tBtn){
    const cat=tBtn.dataset.cat;
-   if(cat)document.querySelector(`#cat-tabs button[data-cat="${cat}"]`)?.click();
+   if(cat){
+    document.querySelector(`#cat-tabs button[data-cat="${cat}"]`)?.click();
+    const railBtn=document.querySelector(`#v2-rail button[data-v2cat="${cat}"]`);
+    if(railBtn&&!railBtn.classList.contains('on'))railBtn.click();
+   }
    tBtn.click();
   }
  };
@@ -58,10 +62,11 @@ function openBlankForTab(targetTab){
   if($('nc-h'))$('nc-h').value=1080;
   ncCreate.click();
   setTimeout(jump,120);
+  setTimeout(jump,320);
  }else if(typeof load==='function'){
   const tmp=document.createElement('canvas');tmp.width=1080;tmp.height=1080;
   const g=tmp.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,1080,1080);
-  tmp.toBlob(b=>{if(b)load(b,'untitled.png');setTimeout(jump,120)},'image/png');
+  tmp.toBlob(b=>{if(b)load(b,'untitled.png');setTimeout(jump,120);setTimeout(jump,320)},'image/png');
  }else{
   $('empty-new')?.click();
  }

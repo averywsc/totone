@@ -2540,24 +2540,72 @@ body.is-pwa-standalone header select{
  body.ui-v2 .v2-home-side{height:auto;overflow:visible;padding:24px 18px 16px}
  body.ui-v2 .v2-home-side .home-studio-modes{flex-direction:row!important;flex-wrap:wrap!important}
  body.ui-v2 .v2-home-side .hsm-pill{width:auto!important}
+ body.ui-v2 .v2-home-side .hsm-pill.on{
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 14px rgba(255,255,255,.08)!important;
+ }
  body.ui-v2 .v2-home-main{padding:22px 18px 32px;overflow:visible}
 }
 @media (max-width:760px){
- body.ui-v2 header{top:8px!important;left:8px!important;right:8px!important;height:46px!important;padding:0 10px!important}
- body.ui-v2 #cmd-open{display:none!important}
+ body.ui-v2 header{
+  top:8px!important;left:8px!important;right:8px!important;height:46px!important;
+  padding:0 6px!important;gap:3px!important;overflow:hidden!important;
+ }
+ body.ui-v2 header .hdr-brand,
+ body.ui-v2 header .hdr-right,
+ body.ui-v2 header .v2-file-wrap{gap:3px!important;min-width:0!important}
+ body.ui-v2 header .sp{min-width:0!important;flex:1 1 2px!important}
+ body.ui-v2 header h1{display:none!important}
+ body.ui-v2 #cmd-open,
+ body.ui-v2 #top-proj-name,
+ body.ui-v2 #split-panel-btn,
+ body.ui-v2 #hdr-reset-look,
+ body.ui-v2 #hdr-more-btn,
+ body.ui-v2 #v2-new-proj-btn{display:none!important}
+ body.ui-v2 header #hdr-mode-btn{padding:0 7px!important;max-width:86px!important;font-size:11px!important;gap:2px!important}
+ body.ui-v2 header #hdr-mode-btn .hdr-mode-chev,
+ body.ui-v2 header #v2-file-btn .hdr-mode-chev{display:none!important}
+ body.ui-v2 header #v2-file-btn{padding:0 7px!important;font-size:11px!important}
+ body.ui-v2 header .hdr-hist{padding:2px!important;gap:1px!important}
+ body.ui-v2 header .hdr-hist button{width:24px!important;height:26px!important;min-height:26px!important}
+ body.ui-v2 header #settings-open{width:26px!important;height:26px!important;min-height:26px!important}
+ body.ui-v2 header #export.pri{padding:0 9px!important;height:30px!important;min-height:30px!important;font-size:11.5px!important;gap:4px!important;flex:none!important}
+ body.ui-v2 header #export.pri svg{width:13px!important;height:13px!important}
  body.ui-v2 #v2-rail{
   top:auto!important;left:8px!important;right:8px!important;bottom:8px!important;
-  width:auto!important;flex-direction:row!important;justify-content:space-around!important;
-  padding:5px!important;border-radius:15px!important;
+  width:auto!important;flex-direction:row!important;justify-content:flex-start!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  padding:4px!important;gap:2px!important;border-radius:15px!important;
  }
- body.ui-v2 #v2-rail button{min-height:44px!important;padding:4px!important}
+ body.ui-v2 #v2-rail button{flex:1 0 48px!important;min-height:44px!important;padding:4px 3px!important;font-size:10px!important;gap:3px!important}
+ body.ui-v2 #v2-rail button svg{width:16px!important;height:16px!important}
  body.ui-v2 aside{
-  top:auto!important;left:8px!important;right:8px!important;bottom:66px!important;
+  top:auto!important;left:8px!important;right:8px!important;bottom:68px!important;
   width:auto!important;max-width:none!important;height:52dvh!important;
  }
- body.ui-v2 #stage{padding:62px 8px 68px 8px!important}
- body.ui-v2 #stage-hud{bottom:66px!important}
+ body.ui-v2 #stage,
+ body.ui-v2.v2-panel-closed #stage,
+ body.ui-v2.v2-has-split #stage{
+  padding:62px 8px 116px 8px!important;
+ }
+ body.ui-v2 #all-layers-btn{top:102px!important;left:10px!important;padding:4px 10px!important;font-size:11px!important}
+ body.ui-v2 #all-masks-btn{top:136px!important;left:10px!important}
+ body.ui-v2 #stage-hud{
+  right:8px!important;left:8px!important;bottom:68px!important;
+  justify-content:center!important;padding:4px 6px!important;gap:2px!important;
+ }
+ body.ui-v2 #stage-hud button{white-space:nowrap!important;padding:0 8px!important;font-size:11px!important}
+ body.ui-v2 #hud-actual,
+ body.ui-v2 #hud-cmgrid,
+ body.ui-v2 #hud-zlock{display:none!important}
  body.ui-v2 #status-bar{display:none!important}
+ #photo-exif-hud{
+  left:8px!important;right:8px!important;transform:none!important;
+  max-width:calc(100vw - 16px)!important;top:60px!important;
+  justify-content:space-between!important;padding:4px 6px 4px 8px!important;gap:6px!important;
+ }
+ #photo-exif-hud .peh-specs,
+ #photo-exif-hud .peh-dim{display:none!important}
+ #photo-exif-hud .peh-acts button{padding:0 8px!important;font-size:10.5px!important}
 }
 
 /* --- 12. Products, Mockups, Recolor, Metallic & Relight 3D Studio (Theme-Adaptive!) --- */
@@ -2850,7 +2898,7 @@ body.ui-v2 aside .prod-sw.on,
  flex:none;
 }
 
-/* --- 15. Modern Glass Rim Polish & Sleek Scrollbars --- */
+/* --- 15. Modern Glass Rim Polish, Stacked Selects, Light Swatch Contrast & v2 Mobile Isolation --- */
 body.ui-v2 header,
 body.ui-v2 #v2-rail,
 body.ui-v2 aside{
@@ -2864,7 +2912,57 @@ body.ui-v2 aside .tabs{
  mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 18px),transparent 100%);
  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 18px),transparent 100%);
 }
-@media (max-width:760px){
- body.ui-v2 #stage-hud{right:8px!important;left:8px!important;justify-content:center;bottom:66px!important}
- #photo-exif-hud{left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100vw - 24px)!important;top:62px!important}
+/* Stack 2-column selects cleanly in studio panels so options never wrap onto 2 uneven lines */
+body.ui-v2 #p-products .up-grid label,
+body.ui-v2 #p-brandkit .up-grid label,
+body.ui-v2 #p-vector .up-grid label,
+body.ui-v2 #p-typelab .up-grid label,
+body.ui-v2 #p-relight .up-grid label{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:4px!important;
+ font-size:11.5px!important;
+ color:var(--v2-mute)!important;
+}
+body.ui-v2 #p-products .up-grid select,
+body.ui-v2 #p-brandkit .up-grid select,
+body.ui-v2 #p-vector .up-grid select,
+body.ui-v2 #p-typelab .up-grid select,
+body.ui-v2 #p-relight .up-grid select{
+ width:100%!important;
+ white-space:nowrap!important;
+ text-overflow:ellipsis!important;
+}
+/* Ensure Studio White & Cream swatches remain sharply visible in Paper Light theme */
+body.ui-v2.theme-light aside .prod-sw,
+body.ui-v2.theme-light .prod-sw{
+ border-color:rgba(15,23,42,.26)!important;
+ box-shadow:inset 0 0 0 1px rgba(15,23,42,.08);
+}
+body.ui-v2.theme-light aside .prod-sw.on,
+body.ui-v2.theme-light .prod-sw.on{
+ border-color:var(--v2-white)!important;
+ box-shadow:0 0 0 2px rgba(29,78,216,.32);
+}
+/* Keep Settings modal cleanly inside desktop viewport */
+body.ui-v2 #settings-dlg{
+ max-height:86dvh!important;
+ overflow-y:auto!important;
+}
+/* Prevent legacy v1 mobile quick-bar & preset drawer rules from ever colliding with v2 UI */
+body.ui-v2 #mob-nav,
+body.ui-v2 #mob-quick,
+body.ui-v2 #panel-height{display:none!important}
+body.ui-v2.mob-mode-presets #p-tone:not(.on),
+body.ui-v2.mob-mode-crop #p-crop:not(.on){display:none!important}
+body.ui-v2.mob-mode-presets .tabs,
+body.ui-v2.mob-mode-color .tabs,
+body.ui-v2.mob-mode-crop .tabs{display:flex!important}
+body.ui-v2.mob-mode-color .pn.on{display:block!important}
+/* Avoid two competing white primary CTAs on homepage when Resume Project is visible */
+body.ui-v2 .v2-home-side:has(#v2-home-back-btn:not([hidden])) #empty-open.pri{
+ background:var(--v2-card-h)!important;
+ color:var(--v2-heading)!important;
+ box-shadow:var(--v2-edge)!important;
 }
