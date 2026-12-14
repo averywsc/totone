@@ -98,12 +98,12 @@ const MODE_QUICK_START={
   {lbl:'ASCII Studio',run:()=>window._totoneOpenAsciiStudio?.(true)}
  ],
   design:[
-  {lbl:'Mood boards',run:()=>$('home-act-moodboard')?.click()},
-  {lbl:'Photo board',run:()=>$('home-act-polaroid')?.click()},
+  {lbl:'Vector Logo Studio',run:()=>openBlankForTab('vector')},
+  {lbl:'3D Type Lab',run:()=>openBlankForTab('typelab')},
+  {lbl:'Brand Kit & Palette',run:()=>openBlankForTab('brandkit')},
   {lbl:'Product Mockups',run:()=>openBlankForTab('products')},
-  {lbl:'Photo Mosaic',run:()=>openPhotoForTab('mosaic')},
-  {lbl:'Shapes & Elements',run:()=>$('empty-elements')?.click()},
-  {lbl:'Typography Canvas',run:()=>openBlankForTab('text')}
+  {lbl:'Mood boards',run:()=>$('home-act-moodboard')?.click()},
+  {lbl:'Photo Mosaic',run:()=>openPhotoForTab('mosaic')}
  ],
  products:[
   {lbl:'T-Shirt Mockup',run:()=>{openBlankForTab('products');setTimeout(()=>window._totoneProducts?.open('mockups','tshirt'),120)}},
@@ -272,11 +272,11 @@ const STUDIO_MODES=[
   id:'design',
   name:'Design & Print',
   short:'Design',
-  desc:'Boards, photo mosaic, shapes & exact print',
-  tools:'Boards, Mosaic, Shapes, Type, Layers',
+  desc:'Vector logos, 3D Type Lab, Brand Kit, boards & print',
+  tools:'Vector, Type Lab, Brand Kit, Boards',
   ico:'<rect x="3" y="3" width="7.5" height="10" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="6.5" rx="1.5"/><rect x="13.5" y="12.5" width="7.5" height="8.5" rx="1.5"/><rect x="3" y="16" width="7.5" height="5" rx="1.5"/>',
   cats:['layers','design','products','edit'],
-  tabs:['layers','design','products','boards','mosaic','text','crop','borders','glints'],
+  tabs:['layers','design','vector','typelab','brandkit','products','boards','mosaic','text','crop','borders','glints'],
   docks:['layers','design','text','crop','elements','sessions','settings'],
   defaultTab:'design'
  },
@@ -288,7 +288,7 @@ const STUDIO_MODES=[
   tools:'T-Shirts, Hoodies, Mugs, Posters, Recolor, Foil',
   ico:'<path d="M6.5 4.5 9.5 3h5l3 1.5 3 2.5-2.2 3.5-2.3-1.2V20.5H8V9.3L5.7 10.5 3.5 7z"/>',
   cats:['products','design','edit','layers','color'],
-  tabs:['products','relight','glints','design','text','layers','colour','draw','crop'],
+  tabs:['products','vector','typelab','brandkit','relight','glints','design','text','layers','colour','draw','crop'],
   docks:['layers','design','text','crop','draw','sessions','settings'],
   defaultTab:'products'
  },

@@ -2702,3 +2702,73 @@ body.is-pwa-standalone header select{
  border:0!important;
 }
 .rl-ltabs button.on{background:#ffffff!important;color:#0b0b0e!important}
+
+/* --- 13. Totone Vector, Type Lab & Brand Kit --- */
+#vec-stage,#tl-preview{
+ display:block!important;
+ width:100%!important;
+ height:auto!important;
+ max-height:240px;
+ object-fit:contain;
+ touch-action:none;
+}
+#vec-stage{cursor:crosshair}
+.bk-live-card{
+ padding:14px;
+ border-radius:12px;
+ border:1px solid rgba(255,255,255,.12);
+ margin-bottom:8px;
+ transition:background .18s ease,color .18s ease;
+}
+.bk-sw-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:6px;
+}
+.bk-sw-row{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ padding:6px 8px;
+ border-radius:8px;
+ background:rgba(255,255,255,.04);
+ border:1px solid rgba(255,255,255,.06);
+}
+.bk-pick{
+ width:26px!important;
+ height:26px!important;
+ min-width:26px;
+ padding:0!important;
+ border:0!important;
+ border-radius:6px;
+ background:transparent;
+ cursor:pointer;
+}
+.bk-sw-meta{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1}
+.bk-role{font-size:11.5px;font-weight:600;color:var(--v2-ink,#e8e8ee);line-height:1.1}
+.bk-hex{
+ font-family:"JetBrains Mono",monospace!important;
+ font-size:10px!important;
+ min-height:0!important;
+ padding:1px 4px!important;
+ border-radius:4px!important;
+ background:rgba(255,255,255,.06)!important;
+ color:var(--v2-mute,#9898a8)!important;
+}
+.bk-wcag{display:flex;flex-direction:column;gap:5px}
+.bk-wcag-row{
+ display:flex;align-items:center;gap:7px;
+ padding:5px 7px;border-radius:7px;
+ background:rgba(255,255,255,.035);
+ font-size:11px;
+}
+.bk-dot{width:14px;height:14px;border-radius:50%;border:3px solid;flex:none}
+.bk-wlbl{flex:1;color:var(--v2-ink,#e5e5ec)}
+.bk-wrat{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--v2-mute,#9a9aaa)}
+.bk-badge{
+ font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:999px;
+}
+.bk-aaa{background:rgba(56,214,132,.18);color:#65f0a8}
+.bk-aa{background:rgba(82,168,255,.18);color:#85c4ff}
+.bk-aal{background:rgba(250,196,74,.18);color:#ffd573}
+.bk-fail{background:rgba(244,88,102,.18);color:#ff8691}
