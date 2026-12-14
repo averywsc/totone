@@ -40,16 +40,28 @@ function openPhotoForTab(targetTab,afterFn){
 }
 
 function openBlankForTab(targetTab){
- if(typeof newBlank==='function'){
-  newBlank(1080,1080,'#ffffff');
-  setTimeout(()=>{
-   const tBtn=document.querySelector(`.tabs button[data-t="${targetTab}"]`);
-   if(tBtn){
-    const cat=tBtn.dataset.cat;
-    if(cat)document.querySelector(`#cat-tabs button[data-cat="${cat}"]`)?.click();
-    tBtn.click();
-   }
-  },80);
+ const jump=()=>{
+  document.body.classList.remove('v2-panel-closed','is-home');
+  const emp=$('empty');if(emp)emp.style.display='none';
+  const tBtn=document.querySelector(`.tabs button[data-t="${targetTab}"]`);
+  if(tBtn){
+   const cat=tBtn.dataset.cat;
+   if(cat)document.querySelector(`#cat-tabs button[data-cat="${cat}"]`)?.click();
+   tBtn.click();
+  }
+ };
+ if(typeof base!=='undefined'&&base){jump();return}
+ // Instantly spin up a clean 1080x1080 blank canvas without forcing an extra dialog click!
+ const ncCreate=$('nc-create');
+ if(ncCreate){
+  if($('nc-w'))$('nc-w').value=1080;
+  if($('nc-h'))$('nc-h').value=1080;
+  ncCreate.click();
+  setTimeout(jump,120);
+ }else if(typeof load==='function'){
+  const tmp=document.createElement('canvas');tmp.width=1080;tmp.height=1080;
+  const g=tmp.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,1080,1080);
+  tmp.toBlob(b=>{if(b)load(b,'untitled.png');setTimeout(jump,120)},'image/png');
  }else{
   $('empty-new')?.click();
  }

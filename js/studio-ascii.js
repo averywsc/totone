@@ -126,7 +126,7 @@ const RESTRICTED_PALETTES={
  matrix:['#021406','#0e5c22','#39ff14','#d2ffdc']
 };
 
-let demoVidMode=false;
+let demoVidMode=false,demoVidPaused=false,demoVidT=0,demoVidLastTs=0;
 const demoVidCv=document.createElement('canvas');
 demoVidCv.width=640;demoVidCv.height=360;
 const demoVidCtx=demoVidCv.getContext('2d');
@@ -204,7 +204,11 @@ function getDemoCanvas(){
 }
 
 function renderDemoVideoFrame(){
- const t=performance.now()*0.001;
+ const now=performance.now()*0.001;
+ if(!demoVidLastTs)demoVidLastTs=now;
+ if(!demoVidPaused)demoVidT+=(now-demoVidLastTs)*(Number($('asc-vid-speed')?.value||1));
+ demoVidLastTs=now;
+ const t=demoVidT;
  const g=demoVidCtx,w=demoVidCv.width,h=demoVidCv.height;
  // Calm studio backdrop (stationary so Motion Object Detection locks cleanly onto the moving subject!)
  const bg=g.createLinearGradient(0,0,w,h);
@@ -1000,10 +1004,28 @@ function initAsciiStudio(){
  });
 
  $('asc-vid-play')?.addEventListener('click',()=>{
-  if(!videoEl||demoVidMode)return;
+  if(demoVidMode){
+   demoVidPaused=!demoVidPaused;
+   $('asc-vid-play').textContent=demoVidPaused?'Play':'Pause';
+   return;
+  }
+  if(!videoEl)return;
   if(videoEl.paused){videoEl.play().catch(()=>{});$('asc-vid-play').textContent='Pause'}
   else{videoEl.pause();$('asc-vid-play').textContent='Play'}
  });
+ // Drag & drop video files directly onto the ASCII live stage!
+ const ascOv=$('asc-stage-overlay');
+ if(ascOv&&!ascOv._dropBound){
+  ascOv._dropBound=true;
+  ascOv.addEventListener('dragover',e=>{e.preventDefault()});
+  ascOv.addEventListener('drop',e=>{
+   const f=e.dataTransfer?.files?.[0];
+   if(!f||!f.type.startsWith('video/'))return;
+   e.preventDefault();
+   const dt=new DataTransfer();dt.items.add(f);
+   if($('asc-vid-file')){$('asc-vid-file').files=dt.files;$('asc-vid-file').dispatchEvent(new Event('change',{bubbles:true}))}
+  });
+ }
  $('asc-vid-seek')?.addEventListener('input',e=>{
   if(!videoEl||!videoEl.duration||demoVidMode)return;
   videoEl.currentTime=(Number(e.target.value)/1000)*videoEl.duration;

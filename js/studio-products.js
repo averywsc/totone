@@ -539,20 +539,21 @@ function buildRecoloredPhoto(photoImg,maskImg,size,hexColor,glossPct,backdropKin
  return {cv:baseCv,lumData:lumMap,maskCv:alphaCv};
 }
 
-function buildFoldModulationCanvas(lumMap,size,strengthPct){
- // Extracts real photographed fabric fold shadows & highlights as a multiply/soft-light map!
- const c=makeCv(size,size),g=c.getContext('2d');
- const im=g.createImageData(size,size),d=im.data;
+function applyFoldModulationToArt(artCtx,lumMap,size,strengthPct){
+ // Modulates ONLY non-transparent artwork pixels by real photographed fabric fold shadows & highlights!
  const st=clamp(strengthPct/100,0,1);
+ if(!lumMap||st<=0.01)return;
+ const im=artCtx.getImageData(0,0,size,size),d=im.data;
  for(let i=0;i<size*size;i++){
   const j=i*4;
-  // Center around 0.90 white fabric luminance -> folds darken smoothly to ~0.72, crests stay 1.0
+  if(d[j+3]===0)continue; // Preserve 100% transparency outside the artwork!
   const rel=clamp(lumMap[i]/0.90,0.52,1.06);
-  const v=clamp(Math.round(lerp(1,rel,st)*255),0,255);
-  d[j]=v;d[j+1]=v;d[j+2]=v;d[j+3]=255;
+  const f=lerp(1,rel,st);
+  d[j]=clamp(Math.round(d[j]*f),0,255);
+  d[j+1]=clamp(Math.round(d[j+1]*f),0,255);
+  d[j+2]=clamp(Math.round(d[j+2]*f),0,255);
  }
- g.putImageData(im,0,0);
- return c;
+ artCtx.putImageData(im,0,0);
 }
 
 /* --- Photorealistic Real-Image Product Mockup Compositor --- */
@@ -667,11 +668,9 @@ function renderProductMockup(size=1024){
    const curveY=Math.cos(ang)*(size*0.012)-(size*0.012);
    ag.drawImage(flat,u0*640,0,(u1-u0)*640,640,x0,my+curveY,Math.max(1.2,x1-x0+0.6),mh);
   }
-  // Multiply real ceramic photo's cylindrical falloff shading onto artwork
+  // Multiply real ceramic photo's cylindrical falloff shading onto artwork pixels only
   if(lumData&&state.folds>2){
-   const foldCv=buildFoldModulationCanvas(lumData,size,state.folds*0.92);
-   ag.globalCompositeOperation='multiply';
-   ag.drawImage(foldCv,0,0);
+   applyFoldModulationToArt(ag,lumData,size,state.folds*0.92);
   }
   // Clip strictly to real mug silhouette
   if(maskCv){
@@ -704,11 +703,9 @@ function renderProductMockup(size=1024){
  const artLayer=makeCv(size,size),ag=artLayer.getContext('2d');
  drawPlacedArtwork(ag,art,z.cx*size,z.cy*size,z.w*size,z.h*size,state);
 
- // Apply the real blank photo's fabric creases, seams & studio falloff right OVER the artwork!
+ // Apply the real blank photo's fabric creases, seams & studio falloff onto artwork pixels only!
  if(lumData&&state.folds>2){
-  const foldCv=buildFoldModulationCanvas(lumData,size,state.folds*(isLightProduct?1.0:0.82));
-  ag.globalCompositeOperation='multiply';
-  ag.drawImage(foldCv,0,0);
+  applyFoldModulationToArt(ag,lumData,size,state.folds*(isLightProduct?1.0:0.82));
  }
  // Clip strictly inside real product silhouette (also automatically preserves phone camera cutout!)
  if(maskCv){
@@ -1037,6 +1034,7 @@ function buildProductsPanel(){
     <button type="button" class="pri" id="prod-use-canvas" style="flex:1">Use Canvas</button>
     <button type="button" id="prod-upload-art" style="flex:1">Upload PNG</button>
     <button type="button" id="prod-sample-art" title="Load sample Totone graphic">Sample</button>
+    <button type="button" id="prod-reset-pos" title="Center artwork & reset scale/rotation">Reset</button>
     <input type="file" id="prod-art-file" accept="image/*" hidden>
    </div>
    <div class="prod-grid" id="prod-picker">
@@ -1179,7 +1177,13 @@ function buildProductsPanel(){
 
  // Artwork sources
  $('prod-use-canvas')?.addEventListener('click',()=>{captureActiveArtwork(true);updateMockupPreview();notify('Synced active canvas onto mockup',1200)});
- $('prod-sample-art')?.addEventListener('click',()=>{state.artCv=buildSampleArtwork();state.artSource='sample';updateMockupPreview();notify('Loaded studio sample graphic',1200)});
+ $('prod-sample-art')?.addEventListener('click',()=>{state.artCv=buildSampleArtwork(false);state.artSource='sample';updateMockupPreview();notify('Loaded studio sample graphic',1200)});
+ $('prod-reset-pos')?.addEventListener('click',()=>{
+  state.ox=0;state.oy=0;state.rot=0;state.scale=72;
+  if($('prod-scale')){$('prod-scale').value=72;if($('prod-scale').nextElementSibling)$('prod-scale').nextElementSibling.value='72%'}
+  if($('prod-rot')){$('prod-rot').value=0;if($('prod-rot').nextElementSibling)$('prod-rot').nextElementSibling.value='0°'}
+  updateMockupPreview();
+ });
  $('prod-upload-art')?.addEventListener('click',()=>$('prod-art-file')?.click());
  $('prod-art-file')?.addEventListener('change',e=>{
   const f=e.target.files?.[0];if(!f)return;
@@ -1303,9 +1307,12 @@ function buildProductsPanel(){
  setupRecolorCanvasHooks();
  state.artSource='sample';
  state.artCv=buildSampleArtwork(false);
- // Preload active product blank right away
+ // Preload active blank immediately + remaining studio blanks quietly in background!
  loadStudioImage(PRODUCTS[0].img);
  loadStudioImage(PRODUCTS[0].mask);
+ setTimeout(()=>{
+  PRODUCTS.slice(1).forEach(p=>{loadStudioImage(p.img);if(p.mask)loadStudioImage(p.mask)});
+ },900);
  updateMockupPreview();
  updateMetallicPreview();
 }
