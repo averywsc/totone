@@ -4,6 +4,7 @@
 const $=id=>document.getElementById(id);
 const notify=(m,ms=1800)=>{if(typeof showToast==='function')showToast(m,ms)};
 
+const DOWNLOAD_PAGE_URL='https://totone.averybeuth.xyz/download/';
 let deferredPrompt=null;
 const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 const isDesktop=()=>!!window.totoneDesktop?.isDesktop;
@@ -17,28 +18,17 @@ function syncAppBadges(){
   installBtn.hidden=inApp;
   if(!inApp){
    const sp=installBtn.querySelector('span');
-   if(sp)sp.textContent=deferredPrompt?'Install Totone App':'Get Desktop / App';
+   if(sp)sp.textContent='Install Totone App';
   }
  }
+ const pwaBtn=$('pwa-install-btn');
+ if(pwaBtn)pwaBtn.hidden=inApp;
  const fmInstall=document.querySelector('#v2-file-menu [data-v2f="install"]');
  if(fmInstall)fmInstall.hidden=inApp;
 }
 
-async function triggerAppInstall(){
- if(deferredPrompt){
-  deferredPrompt.prompt();
-  try{
-   const res=await deferredPrompt.userChoice;
-   if(res?.outcome==='accepted')notify('Installing Totone Studio App…',2000);
-  }catch{}
-  deferredPrompt=null;
-  syncAppBadges();
-  return;
- }
- // Show clean native install guide dialog if browser didn't fire beforeinstallprompt (e.g. Safari or already installed)
- const dlg=$('app-install-dialog');
- if(dlg&&!dlg.open)dlg.showModal();
- else notify('Use your browser menu → "Install Totone Studio" or run desktop/Launch-Totone-App.bat',2800);
+function triggerAppInstall(){
+ window.location.href=DOWNLOAD_PAGE_URL;
 }
 
 window.addEventListener('beforeinstallprompt',e=>{

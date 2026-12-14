@@ -36,12 +36,8 @@ window.addEventListener('beforeinstallprompt',e=>{
  e.preventDefault();deferredInstallPrompt=e;
  if(installBtn)installBtn.hidden=false;
 });
-installBtn?.addEventListener('click',async()=>{
- if(!deferredInstallPrompt){showToast('Use your browser menu "Install App" or "Add to Home Screen"!',2400);return}
- deferredInstallPrompt.prompt();
- const res=await deferredInstallPrompt.userChoice;
- if(res?.outcome==='accepted'){installBtn.hidden=true;showToast('Totone App installed!',2000)}
- deferredInstallPrompt=null;
+installBtn?.addEventListener('click',()=>{
+ window.location.href='https://totone.averybeuth.xyz/download/';
 });
 
 /* Wire Pro Studio cards & tabs for the 4 new studios */
