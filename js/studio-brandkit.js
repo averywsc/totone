@@ -355,14 +355,22 @@ function buildBrandKitPanel(){
  host.dataset.built='1';
 
  host.innerHTML=`
+  <div class="studio-sticky-bar">
+   <div class="bar">
+    <button type="button" class="pri" id="bk-sheet" style="flex:1">Create Brand Sheet</button>
+    <button type="button" id="bk-extract">Extract Photo</button>
+   </div>
+  </div>
   <div class="prod-head">
    <h3>Palette &amp; Brand Kit</h3>
   </div>
   <div id="bk-live-card" class="bk-live-card"></div>
 
   <div class="bar" style="margin:6px 0">
-   <button type="button" class="pri" id="bk-extract" style="flex:1">Extract from Photo</button>
    <button type="button" id="bk-sync" style="flex:1">Sync to Studio</button>
+   <button type="button" id="bk-export">Export Kit</button>
+   <button type="button" id="bk-import">Import</button>
+   <input type="file" id="bk-import-file" accept=".json,.totone-brand" hidden>
   </div>
 
   <div class="prod-card-box">
@@ -399,13 +407,6 @@ function buildBrandKitPanel(){
   <div class="prod-card-box">
    <h4>WCAG 2.1 Contrast Checker</h4>
    <div id="bk-wcag" class="bk-wcag"></div>
-  </div>
-
-  <button type="button" class="pri" id="bk-sheet" style="width:100%;margin-top:6px">Create Brand Guidelines Sheet</button>
-  <div class="bar" style="margin-top:6px">
-   <button type="button" id="bk-export" style="flex:1">Export .totone-brand</button>
-   <button type="button" id="bk-import" style="flex:1">Import Kit</button>
-   <input type="file" id="bk-import-file" accept=".json,.totone-brand" hidden>
   </div>
  `;
 

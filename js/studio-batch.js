@@ -432,6 +432,12 @@ function buildBatchPanel(){
  host.dataset.built='1';
 
  host.innerHTML=`
+  <div class="studio-sticky-bar">
+   <div class="bar">
+    <button type="button" class="pri" id="bat-export-zip" style="flex:1">Export All as .ZIP</button>
+    <button type="button" id="bat-pick-btn">+ Add Photos</button>
+   </div>
+  </div>
   <div class="prod-head">
    <h3>Multi-Photo Batch Studio</h3>
   </div>
@@ -442,9 +448,8 @@ function buildBatchPanel(){
   </div>
 
   <div class="bar" style="margin:6px 0">
-   <button type="button" class="pri" id="bat-pick-btn" style="flex:1">+ Add Photos</button>
-   <button type="button" id="bat-add-cur" title="Add current canvas">+ Canvas</button>
-   <button type="button" id="bat-demo-btn" title="Load 4 real studio demo photos">Demo Set</button>
+   <button type="button" id="bat-add-cur" style="flex:1" title="Add current canvas">+ Canvas</button>
+   <button type="button" id="bat-demo-btn" style="flex:1" title="Load 4 real studio demo photos">Demo Set</button>
    <button type="button" id="bat-clear-btn" title="Clear batch queue">Clear</button>
    <input type="file" id="bat-files" accept="image/*" multiple hidden>
   </div>
@@ -512,7 +517,6 @@ function buildBatchPanel(){
   </div>
 
   <p class="note" id="bat-prog" role="status" style="margin:6px 2px">100% local offline batch engine — zero uploads.</p>
-  <button type="button" class="pri" id="bat-export-zip" style="width:100%">Export All as .ZIP</button>
  `;
 
  $('bat-pick-btn')?.addEventListener('click',()=>$('bat-files')?.click());

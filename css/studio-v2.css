@@ -3021,6 +3021,21 @@ body.ui-v2 dialog.studio-dialog{
  touch-action:pan-y!important;
  overscroll-behavior:contain!important;
 }
+/* Sticky Top Apply Bar locked cleanly at top of scrollable studio panels */
+.studio-sticky-bar{
+ position:sticky;
+ top:-12px;
+ z-index:14;
+ margin:-6px -16px 10px;
+ padding:8px 16px 10px;
+ background:var(--v2-glass-strong,var(--panel));
+ backdrop-filter:blur(22px) saturate(145%);
+ border-bottom:1px solid var(--v2-rim,rgba(255,255,255,.08));
+}
+.studio-sticky-bar .bar{margin:0!important;gap:6px!important}
+@media (max-width:760px){
+ .studio-sticky-bar{top:-10px;margin:-6px -14px 8px;padding:7px 14px 8px}
+}
 /* Patch Notes Tab inside Settings Dialog */
 .pn-head-row{
  display:flex;

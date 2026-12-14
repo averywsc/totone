@@ -448,6 +448,12 @@ function buildScopesPanel(){
  host.dataset.built='1';
 
  host.innerHTML=`
+  <div class="studio-sticky-bar">
+   <div class="bar">
+    <button type="button" class="pri" id="sc-apply-lut" style="flex:1">Apply 3D LUT</button>
+    <button type="button" id="sc-export-cube">Export .cube</button>
+   </div>
+  </div>
   <div class="prod-head">
    <h3>Cinema Scopes &amp; 3D LUTs</h3>
    <div class="prod-subtabs" id="sc-mode-tabs" role="tablist">
@@ -472,13 +478,11 @@ function buildScopesPanel(){
     ${BUILTIN_LUTS.map(l=>`<button type="button" class="prod-item${l.id===state.activeLutId?' on':''}" data-lut="${l.id}"><strong>${l.name}</strong><small>${l.sub}</small></button>`).join('')}
    </div>
    <div class="bar" style="margin:8px 0 4px">
-    <button type="button" id="sc-import-cube" style="flex:1">Import .cube LUT</button>
-    <button type="button" id="sc-export-cube" style="flex:1">Export 33³ .cube</button>
+    <button type="button" id="sc-import-cube" style="flex:1">Import Custom .cube LUT</button>
     <input type="file" id="sc-cube-file" accept=".cube,.CUBE,text/plain" hidden>
    </div>
    <p class="note" id="sc-custom-status" style="margin:4px 0 6px" hidden></p>
    <label>LUT Intensity <input type="range" id="sc-strength" min="5" max="100" value="${state.strength}"><output>${state.strength}%</output></label>
-   <button type="button" class="pri" id="sc-apply-lut" style="width:100%;margin-top:6px">Apply 3D LUT to Photo</button>
   </div>
  `;
 

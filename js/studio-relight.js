@@ -94,11 +94,40 @@ const rl={
  ambient:52,
  spec:68,
  gloss:62,
+ edgeHighlights:true,
  rim:58,
  bloom:36,
  relief:65,
+ depthStyle:'inferno', // 'inferno' | 'turbo' | 'gray' | 'cyber' | 'acid' | 'normal'
+ depthInvert:false,
+ depthBlend:'source-over',
+ depthOpacity:100,
+ autoApply:true,
+ liveLayer:null,
+ autoTimer:null,
  lights:JSON.parse(JSON.stringify(RELIGHT_PRESETS[0].lights))
 };
+
+const DEPTH_PALETTES={
+ inferno:[[10,7,28],[82,16,110],[182,54,121],[247,128,42],[252,248,164]],
+ turbo:  [[38,24,112],[42,138,238],[44,224,158],[242,216,48],[216,44,32]],
+ gray:   [[8,8,10],[72,72,78],[146,146,154],[212,212,218],[252,252,254]],
+ cyber:  [[7,10,24],[12,52,96],[14,148,196],[64,236,255],[228,252,255]],
+ acid:   [[18,8,38],[108,22,148],[236,44,146],[198,248,68],[244,255,196]]
+};
+
+function sampleDepthPalette(style,t){
+ const stops=DEPTH_PALETTES[style]||DEPTH_PALETTES.inferno;
+ const u=clamp(t,0,1)*(stops.length-1);
+ const i=Math.min(stops.length-2,u|0);
+ const f=u-i;
+ const a=stops[i],b=stops[i+1];
+ return [
+  Math.round(lerp(a[0],b[0],f)),
+  Math.round(lerp(a[1],b[1],f)),
+  Math.round(lerp(a[2],b[2],f))
+ ];
+}
 
 /* ============================================================================
    1. FAST 0ms DEPTH + DEPTH-TO-NORMAL 3D GEOMETRY RECONSTRUCTION
@@ -176,6 +205,20 @@ function rebuildNormalsFromDepth(depth,w,h,reliefPct){
  return {normals,edgeGrad};
 }
 
+function captureCleanBaseCanvas(w,h){
+ const mainCv=$('c');
+ if(!mainCv)return null;
+ // Temporarily hide our own live layer while capturing clean underlying photo so auto-apply never compounds onto itself!
+ const prevVis=rl.liveLayer?rl.liveLayer.vis:null;
+ if(rl.liveLayer)rl.liveLayer.vis=false;
+ const src=makeCv(w,h);
+ if(typeof render==='function')render(false);
+ src.getContext('2d').drawImage(mainCv,0,0,w,h);
+ if(rl.liveLayer&&prevVis!==null)rl.liveLayer.vis=prevVis;
+ if(typeof draw==='function')draw(true);
+ return src;
+}
+
 function capturePreviewSource(){
  const mainCv=$('c');
  if(!mainCv||!mainCv.width||typeof base==='undefined'||!base)return false;
@@ -183,8 +226,13 @@ function capturePreviewSource(){
  const sc=Math.min(1,maxD/Math.max(mainCv.width,mainCv.height));
  const pw=Math.max(48,Math.round(mainCv.width*sc));
  const ph=Math.max(48,Math.round(mainCv.height*sc));
+ const prevVis=rl.liveLayer?rl.liveLayer.vis:null;
+ if(rl.liveLayer)rl.liveLayer.vis=false;
+ if(typeof render==='function')render(false);
  const cv=makeCv(pw,ph);
  cv.getContext('2d').drawImage(mainCv,0,0,pw,ph);
+ if(rl.liveLayer&&prevVis!==null)rl.liveLayer.vis=prevVis;
+ if(typeof draw==='function')draw(true);
  rl.srcCv=cv;
  rl.srcPx=cv.getContext('2d').getImageData(0,0,pw,ph).data;
  rl.pw=pw;rl.ph=ph;
@@ -217,29 +265,36 @@ function shadeImage(srcPx,depthMap,normals,edgeGrad,w,h,viewMode='lit'){
  const outCv=makeCv(w,h),og=outCv.getContext('2d');
  const im=og.createImageData(w,h),od=im.data;
 
- if(viewMode==='depth'){
+ if(viewMode==='depth'||viewMode==='normal'){
+  const useNormal=(viewMode==='normal'||rl.depthStyle==='normal');
   for(let i=0;i<w*h;i++){
-   const d=clamp(depthMap[i],0,1);
-   // Smooth studio Viridis/Magma depth palette
    const j=i*4;
-   od[j]=clamp(Math.round(lerp(18,252,Math.pow(d,0.82))),0,255);
-   od[j+1]=clamp(Math.round(lerp(14,228,Math.pow(d,1.35))),0,255);
-   od[j+2]=clamp(Math.round(lerp(48,164,Math.sin(d*Math.PI)*0.85+d*0.25)),0,255);
+   if(useNormal){
+    const o=i*3;
+    od[j]=clamp(Math.round((normals[o]*0.5+0.5)*255),0,255);
+    od[j+1]=clamp(Math.round((normals[o+1]*0.5+0.5)*255),0,255);
+    od[j+2]=clamp(Math.round((normals[o+2]*0.5+0.5)*255),0,255);
+   }else{
+    const d=rl.depthInvert?1-clamp(depthMap[i],0,1):clamp(depthMap[i],0,1);
+    const [dr,dg,db]=sampleDepthPalette(rl.depthStyle,d);
+    od[j]=dr;od[j+1]=dg;od[j+2]=db;
+   }
    od[j+3]=srcPx[j+3];
   }
   og.putImageData(im,0,0);
-  return outCv;
- }
-
- if(viewMode==='normal'){
-  for(let i=0;i<w*h;i++){
-   const o=i*3,j=i*4;
-   od[j]=clamp(Math.round((normals[o]*0.5+0.5)*255),0,255);
-   od[j+1]=clamp(Math.round((normals[o+1]*0.5+0.5)*255),0,255);
-   od[j+2]=clamp(Math.round((normals[o+2]*0.5+0.5)*255),0,255);
-   od[j+3]=srcPx[j+3];
+  // If user chose a blend mode or <100% opacity, composite the depth filter live over the source photo!
+  if(rl.depthBlend!=='source-over'||rl.depthOpacity<100){
+   const baseCv=makeCv(w,h),bg=baseCv.getContext('2d');
+   const bIm=bg.createImageData(w,h);
+   bIm.data.set(srcPx);
+   bg.putImageData(bIm,0,0);
+   bg.save();
+   bg.globalCompositeOperation=rl.depthBlend;
+   bg.globalAlpha=clamp(rl.depthOpacity/100,0.05,1);
+   bg.drawImage(outCv,0,0);
+   bg.restore();
+   return baseCv;
   }
-  og.putImageData(im,0,0);
   return outCv;
  }
 
@@ -257,7 +312,7 @@ function shadeImage(srcPx,depthMap,normals,edgeGrad,w,h,viewMode='lit'){
  const specAmt=(rl.spec/100)*1.35;
  // Gloss maps smoothly to Blinn-Phong specular exponent (8 -> 128)
  const shininess=Math.pow(2,lerp(2.8,7.2,clamp(rl.gloss/100,0,1)));
- const rimAmt=(rl.rim/100)*1.15;
+ const rimAmt=rl.edgeHighlights?(rl.rim/100)*1.15:0;
  const aspect=w/Math.max(1,h);
 
  for(let y=0;y<h;y++){
@@ -363,30 +418,32 @@ function updateRelightPreview(){
  const g=prev.getContext('2d');
  g.drawImage(shaded,0,0);
 
- // Draw Interactive Draggable 3D Light Orbs on top!
- rl.lights.forEach((L,idx)=>{
-  if(!L.on)return;
-  const lx=L.x*rl.pw,ly=L.y*rl.ph;
-  const isSel=idx===rl.activeLight;
-  const r=isSel?13:10;
-  g.save();
-  // Soft glow halo sized by Z-depth (bigger = closer, dashed = behind subject!)
-  const halo=g.createRadialGradient(lx,ly,2,lx,ly,r*2.8);
-  halo.addColorStop(0,L.color);halo.addColorStop(1,'rgba(0,0,0,0)');
-  g.globalAlpha=0.65;g.fillStyle=halo;g.beginPath();g.arc(lx,ly,r*2.8,0,Math.PI*2);g.fill();
-  g.globalAlpha=1;
-  g.fillStyle=L.color;
-  g.beginPath();g.arc(lx,ly,r,0,Math.PI*2);g.fill();
-  g.strokeStyle=isSel?'#ffffff':'rgba(255,255,255,0.72)';
-  g.lineWidth=isSel?2.5:1.5;
-  if(L.z<0.45)g.setLineDash([4,3]); // Dashed ring visually indicates backlight behind subject!
-  g.stroke();
-  g.setLineDash([]);
-  g.fillStyle='#101216';g.font='700 10px "JetBrains Mono",monospace';
-  g.textAlign='center';g.textBaseline='middle';
-  g.fillText(String(idx+1),lx,ly+0.5);
-  g.restore();
- });
+ // Draw Interactive Draggable 3D Light Orbs on top in Lit 3D mode (clean unobstructed preview in Depth/Normals!)
+ if(rl.viewMode==='lit'){
+  rl.lights.forEach((L,idx)=>{
+   if(!L.on)return;
+   const lx=L.x*rl.pw,ly=L.y*rl.ph;
+   const isSel=idx===rl.activeLight;
+   const r=isSel?13:10;
+   g.save();
+   // Soft glow halo sized by Z-depth (bigger = closer, dashed = behind subject!)
+   const halo=g.createRadialGradient(lx,ly,2,lx,ly,r*2.8);
+   halo.addColorStop(0,L.color);halo.addColorStop(1,'rgba(0,0,0,0)');
+   g.globalAlpha=0.65;g.fillStyle=halo;g.beginPath();g.arc(lx,ly,r*2.8,0,Math.PI*2);g.fill();
+   g.globalAlpha=1;
+   g.fillStyle=L.color;
+   g.beginPath();g.arc(lx,ly,r,0,Math.PI*2);g.fill();
+   g.strokeStyle=isSel?'#ffffff':'rgba(255,255,255,0.72)';
+   g.lineWidth=isSel?2.5:1.5;
+   if(L.z<0.45)g.setLineDash([4,3]); // Dashed ring visually indicates backlight behind subject!
+   g.stroke();
+   g.setLineDash([]);
+   g.fillStyle='#101216';g.font='700 10px "JetBrains Mono",monospace';
+   g.textAlign='center';g.textBaseline='middle';
+   g.fillText(String(idx+1),lx,ly+0.5);
+   g.restore();
+  });
+ }
 }
 
 /* ============================================================================
@@ -423,44 +480,76 @@ async function detectNeuralDepth(){
  }
 }
 
-function applyRelightToCanvas(){
- if(typeof base==='undefined'||!base){notify('Open a photo first');return}
+function scheduleLiveCanvasSync(modeOverride){
+ if(!rl.autoApply)return;
+ if(!$('p-relight')?.classList.contains('on'))return;
+ clearTimeout(rl.autoTimer);
+ rl.autoTimer=setTimeout(()=>applyRelightToCanvas(modeOverride||rl.viewMode,true),85);
+}
+
+function applyRelightToCanvas(modeOverride='lit',isLiveUpdate=false){
+ if(typeof base==='undefined'||!base){if(!isLiveUpdate)notify('Open a photo first');return}
+ const mode=(modeOverride==='depth'||modeOverride==='normal')?(rl.depthStyle==='normal'||modeOverride==='normal'?'normal':'depth'):'lit';
  const st=$('rl-status');
- if(st)st.textContent='Rendering full-resolution 3D relight…';
- setTimeout(()=>{
-  const src=makeCv(W,H);
-  if(typeof render==='function')render(false);
-  src.getContext('2d').drawImage($('c'),0,0);
-  if(typeof draw==='function')draw(true);
-  const sPx=src.getContext('2d').getImageData(0,0,W,H).data;
+ if(st&&!isLiveUpdate)st.textContent=mode==='lit'?'Rendering full-resolution 3D relight…':'Rendering full-resolution Depth Map filter…';
+
+ const run=()=>{
+  const cw=typeof W==='number'&&W>0?W:($('c')?.width||0);
+  const ch=typeof H==='number'&&H>0?H:($('c')?.height||0);
+  if(!cw||!ch)return;
+  const src=captureCleanBaseCanvas(cw,ch);
+  if(!src)return;
+  const sPx=src.getContext('2d').getImageData(0,0,cw,ch).data;
 
   let dm;
-  if(rl.depthMode==='ai'&&rl.fullDepth&&rl.fullDepthW===W&&rl.fullDepthH===H){
-   dm=new Float32Array(W*H);
-   for(let i=0;i<W*H;i++)dm[i]=rl.fullDepth[i]/255;
+  if(rl.depthMode==='ai'&&rl.fullDepth&&rl.fullDepthW===cw&&rl.fullDepthH===ch){
+   dm=new Float32Array(cw*ch);
+   for(let i=0;i<cw*ch;i++)dm[i]=rl.fullDepth[i]/255;
   }else{
-   dm=buildFastDepthMap(sPx,W,H);
+   dm=buildFastDepthMap(sPx,cw,ch);
   }
-  const geo=rebuildNormalsFromDepth(dm,W,H,rl.relief);
-  const fullOut=shadeImage(sPx,dm,geo.normals,geo.edgeGrad,W,H,'lit');
-  const d=fullOut.getContext('2d').getImageData(0,0,W,H);
+  const geo=rebuildNormalsFromDepth(dm,cw,ch,rl.relief);
+  const fullOut=shadeImage(sPx,dm,geo.normals,geo.edgeGrad,cw,ch,mode);
+  const d=fullOut.getContext('2d').getImageData(0,0,cw,ch);
 
-  if(typeof pushU==='function'&&typeof mkSnap==='function')pushU(mkSnap('p'));
-  const l={
-   cv:fullOut,d,o:null,lk:false,sh:null,ol:null,
-   x:W/2,y:H/2,s:1,r:0,op:1,bm:'source-over',
-   fl:false,vis:true,cl:0,ct:0,cr:0,cb:0,
-   name:rl.depthMode==='ai'?'3D Depth Relight (AI)':'3D Studio Relight'
-  };
+  const styleLbl={inferno:'Thermal',turbo:'Turbo',gray:'Z-Depth',cyber:'Cyber Cyan',acid:'Neon Acid',normal:'3D Normals'}[rl.depthStyle]||'Depth';
+  const layerName=mode==='lit'
+   ?(rl.depthMode==='ai'?'3D Depth Relight (AI)':'3D Studio Relight')
+   :`Depth Map · ${styleLbl}`;
+
   if(typeof layers!=='undefined'){
-   layers.push(l);
-   if(typeof active!=='undefined')active=l;
+   const canReuse=isLiveUpdate&&rl.liveLayer&&layers.includes(rl.liveLayer);
+   if(canReuse){
+    rl.liveLayer.cv=fullOut;
+    rl.liveLayer.d=d;
+    rl.liveLayer.name=layerName;
+    rl.liveLayer.vis=true;
+   }else{
+    if(typeof pushU==='function'&&typeof mkSnap==='function')pushU(mkSnap('p'));
+    const l={
+     cv:fullOut,d,o:null,lk:false,sh:null,ol:null,
+     x:cw/2,y:ch/2,s:1,r:0,op:1,bm:'source-over',
+     fl:false,vis:true,cl:0,ct:0,cr:0,cb:0,
+     name:layerName
+    };
+    layers.push(l);
+    if(typeof active!=='undefined')active=l;
+    if(isLiveUpdate)rl.liveLayer=l;
+    else rl.liveLayer=null; // Explicit manual bake creates a fresh independent layer!
+   }
    if(typeof refreshLayers==='function')refreshLayers();
    if(typeof draw==='function')draw();
   }
-  if(st)st.textContent='Applied 3D Relight as editable layer!';
-  notify('Applied 3D Depth Relight & Specular Highlights!',1600);
- },20);
+  if(st)st.textContent=isLiveUpdate
+   ?`Live on canvas: ${layerName}`
+   :(mode==='lit'?'Baked 3D Relight as new layer!':`Baked ${styleLbl} Depth Map Filter layer!`);
+  if(!isLiveUpdate){
+   notify(mode==='lit'?'Applied 3D Depth Relight!':`Applied ${styleLbl} Depth Map Filter!`,1500);
+  }
+ };
+
+ if(isLiveUpdate)run();
+ else setTimeout(run,16);
 }
 
 /* ============================================================================
@@ -494,8 +583,18 @@ function buildRelightPanel(){
  host.dataset.built='1';
 
  host.innerHTML=`
+  <div class="studio-sticky-bar">
+   <div class="bar" style="margin:0 0 6px">
+    <button type="button" class="pri" id="r3d-apply" style="flex:1">Apply Relight</button>
+    <button type="button" id="r3d-apply-depth" style="flex:1">Apply Depth Filter</button>
+   </div>
+   <div class="prod-row-lbl" style="font-size:11.5px">
+    <label class="chk" style="margin:0"><input type="checkbox" id="rl-auto-apply" checked> Auto-apply live to canvas</label>
+    <button type="button" id="rl-refresh" style="min-height:24px!important;padding:2px 8px!important;font-size:11px!important" title="Refresh from current canvas">Sync</button>
+   </div>
+  </div>
   <div class="prod-head">
-   <h3>3D Relight &amp; Highlights</h3>
+   <h3>3D Relight &amp; Depth Filter</h3>
    <div class="prod-subtabs" id="rl-view-tabs">
     <button type="button" class="on" data-rv="lit">Lit 3D</button>
     <button type="button" data-rv="depth">Depth Map</button>
@@ -504,13 +603,12 @@ function buildRelightPanel(){
   </div>
   <div class="prod-stage-wrap">
    <canvas id="rl-preview" width="320" height="240" title="Drag numbered light orbs directly over your photo"></canvas>
-   <span class="prod-stage-hint">Drag light orbs · Dashed = behind subject</span>
+   <span class="prod-stage-hint">Drag light orbs · Live auto-applied to canvas</span>
   </div>
   <div class="bar" style="margin:6px 0">
-   <button type="button" class="pri" id="rl-ai-depth" style="flex:1">Detect AI Depth (V2)</button>
-   <button type="button" id="rl-refresh" title="Refresh from current canvas">Sync</button>
+   <button type="button" id="rl-ai-depth" style="flex:1">Detect AI Depth (V2)</button>
   </div>
-  <p class="note" id="rl-status" role="status">Fast 3D relief active. Click Detect AI Depth for Depth Anything V2 neural geometry.</p>
+  <p class="note" id="rl-status" role="status">Live Auto-Apply ON — drag lights, toggle Edge Highlights, or switch Depth Map styles.</p>
 
   <div class="prod-card-box">
    <h4>Lighting Presets</h4>
@@ -545,20 +643,50 @@ function buildRelightPanel(){
    <label>Ambient Fill <input type="range" id="rl-ambient" min="8" max="110" value="${rl.ambient}"><output>${rl.ambient}%</output></label>
    <label>Specular Highlights <input type="range" id="rl-spec" min="0" max="100" value="${rl.spec}"><output>${rl.spec}%</output></label>
    <label>Highlight Tightness (Gloss) <input type="range" id="rl-gloss" min="5" max="100" value="${rl.gloss}"><output>${rl.gloss}%</output></label>
-   <label>3D Edge Rim Light <input type="range" id="rl-rim" min="0" max="100" value="${rl.rim}"><output>${rl.rim}%</output></label>
+   <label class="chk" style="margin:6px 0 4px"><input type="checkbox" id="rl-edge-on" checked> Edge Highlights (3D Rim Light)</label>
+   <label id="rl-rim-wrap">3D Edge Rim Strength <input type="range" id="rl-rim" min="0" max="100" value="${rl.rim}"><output>${rl.rim}%</output></label>
    <label>Highlight Bloom <input type="range" id="rl-bloom" min="0" max="100" value="${rl.bloom}"><output>${rl.bloom}%</output></label>
    <label>3D Surface Relief <input type="range" id="rl-relief" min="10" max="100" value="${rl.relief}"><output>${rl.relief}%</output></label>
   </div>
 
-  <button type="button" class="pri" id="r3d-apply" style="width:100%;margin-top:6px">Apply 3D Relight Layer</button>
+  <div class="prod-card-box">
+   <h4>Depth Map Filter</h4>
+   <div class="up-grid" style="margin-bottom:6px">
+    <label>Depth Style <select id="rl-depth-style">
+     <option value="inferno" selected>Thermal / Inferno</option>
+     <option value="turbo">Turbo Spectral</option>
+     <option value="gray">Studio Z-Depth (B&amp;W)</option>
+     <option value="cyber">Cyber Cyan</option>
+     <option value="acid">Neon Acid</option>
+     <option value="normal">3D Normals (RGB)</option>
+    </select></label>
+    <label>Blend Mode <select id="rl-depth-blend">
+     <option value="source-over" selected>Replace (Full Map)</option>
+     <option value="overlay">Overlay on Photo</option>
+     <option value="screen">Screen Glow</option>
+     <option value="soft-light">Soft Light</option>
+     <option value="color">Color Tint</option>
+     <option value="multiply">Multiply</option>
+    </select></label>
+   </div>
+   <label class="chk" style="margin:4px 0"><input type="checkbox" id="rl-depth-inv"> Invert Depth (Near ↔ Far)</label>
+   <label>Filter Strength <input type="range" id="rl-depth-op" min="10" max="100" value="${rl.depthOpacity}"><output>${rl.depthOpacity}%</output></label>
+  </div>
  `;
+
+ // Auto-apply toggle & helper so every change reflects live on canvas!
+ $('rl-auto-apply')?.addEventListener('change',e=>{
+  rl.autoApply=e.target.checked;
+  if(rl.autoApply)scheduleLiveCanvasSync(rl.viewMode);
+ });
+ const refreshAndLive=(mode)=>{updateRelightPreview();scheduleLiveCanvasSync(mode||rl.viewMode)};
 
  // View mode tabs
  $('rl-view-tabs')?.addEventListener('click',e=>{
   const b=e.target.closest('[data-rv]');if(!b)return;
   rl.viewMode=b.dataset.rv;
   $('rl-view-tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
-  updateRelightPreview();
+  refreshAndLive(rl.viewMode);
  });
 
  // Presets
@@ -572,7 +700,7 @@ function buildRelightPanel(){
    const geo=rebuildNormalsFromDepth(rl.depthMap,rl.pw,rl.ph,rl.relief);
    rl.normals=geo.normals;rl.edgeGrad=geo.edgeGrad;
   }
-  syncGlobalSlidersUI();syncSelectedLightUI();updateRelightPreview();
+  syncGlobalSlidersUI();syncSelectedLightUI();refreshAndLive('lit');
  });
 
  // Light selector & controls
@@ -581,25 +709,48 @@ function buildRelightPanel(){
   rl.activeLight=Number(b.dataset.li);
   syncSelectedLightUI();updateRelightPreview();
  });
- $('rl-l-on')?.addEventListener('change',e=>{rl.lights[rl.activeLight].on=e.target.checked;updateRelightPreview()});
- $('rl-l-col')?.addEventListener('input',e=>{rl.lights[rl.activeLight].color=e.target.value;updateRelightPreview()});
+ $('rl-l-on')?.addEventListener('change',e=>{rl.lights[rl.activeLight].on=e.target.checked;refreshAndLive('lit')});
+ $('rl-l-col')?.addEventListener('input',e=>{rl.lights[rl.activeLight].color=e.target.value;refreshAndLive('lit')});
  $('rl-gel-swatches')?.addEventListener('click',e=>{
   const b=e.target.closest('[data-ghex]');if(!b)return;
   rl.lights[rl.activeLight].color=b.dataset.ghex;
   if($('rl-l-col'))$('rl-l-col').value=b.dataset.ghex;
   $('rl-gel-swatches').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
-  updateRelightPreview();
+  refreshAndLive('lit');
  });
- $('rl-l-pwr')?.addEventListener('input',e=>{rl.lights[rl.activeLight].power=Number(e.target.value);if(e.target.nextElementSibling)e.target.nextElementSibling.value=e.target.value+'%';updateRelightPreview()});
- $('rl-l-z')?.addEventListener('input',e=>{rl.lights[rl.activeLight].z=Number(e.target.value)/100;if(e.target.nextElementSibling)e.target.nextElementSibling.value=e.target.value+'%';updateRelightPreview()});
- $('rl-l-rad')?.addEventListener('input',e=>{rl.lights[rl.activeLight].radius=Number(e.target.value);if(e.target.nextElementSibling)e.target.nextElementSibling.value=e.target.value+'%';updateRelightPreview()});
+ $('rl-l-pwr')?.addEventListener('input',e=>{rl.lights[rl.activeLight].power=Number(e.target.value);if(e.target.nextElementSibling)e.target.nextElementSibling.value=e.target.value+'%';refreshAndLive('lit')});
+ $('rl-l-z')?.addEventListener('input',e=>{rl.lights[rl.activeLight].z=Number(e.target.value)/100;if(e.target.nextElementSibling)e.target.nextElementSibling.value=e.target.value+'%';refreshAndLive('lit')});
+ $('rl-l-rad')?.addEventListener('input',e=>{rl.lights[rl.activeLight].radius=Number(e.target.value);if(e.target.nextElementSibling)e.target.nextElementSibling.value=e.target.value+'%';refreshAndLive('lit')});
+
+ // Edge Highlights ON/OFF toggle
+ $('rl-edge-on')?.addEventListener('change',e=>{
+  rl.edgeHighlights=e.target.checked;
+  const wrap=$('rl-rim-wrap');
+  if(wrap)wrap.style.opacity=rl.edgeHighlights?'1':'0.42';
+  refreshAndLive('lit');
+ });
+
+ // Depth Map Filter controls (auto-switches preview AND live-applies onto canvas!)
+ const showDepthPreview=()=>{
+  rl.viewMode=rl.depthStyle==='normal'?'normal':'depth';
+  $('rl-view-tabs')?.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.rv===rl.viewMode));
+  refreshAndLive(rl.viewMode);
+ };
+ $('rl-depth-style')?.addEventListener('change',e=>{rl.depthStyle=e.target.value;showDepthPreview()});
+ $('rl-depth-blend')?.addEventListener('change',e=>{rl.depthBlend=e.target.value;showDepthPreview()});
+ $('rl-depth-inv')?.addEventListener('change',e=>{rl.depthInvert=e.target.checked;showDepthPreview()});
+ $('rl-depth-op')?.addEventListener('input',e=>{
+  rl.depthOpacity=Number(e.target.value);
+  if(e.target.nextElementSibling)e.target.nextElementSibling.value=rl.depthOpacity+'%';
+  showDepthPreview();
+ });
 
  // Global specular / depth sliders
  ['ambient','spec','gloss','rim','bloom'].forEach(k=>{
   $('rl-'+k)?.addEventListener('input',e=>{
    rl[k]=Number(e.target.value);
    if(e.target.nextElementSibling)e.target.nextElementSibling.value=e.target.value+'%';
-   updateRelightPreview();
+   refreshAndLive('lit');
   });
  });
  $('rl-relief')?.addEventListener('input',e=>{
@@ -609,7 +760,7 @@ function buildRelightPanel(){
    const geo=rebuildNormalsFromDepth(rl.depthMap,rl.pw,rl.ph,rl.relief);
    rl.normals=geo.normals;rl.edgeGrad=geo.edgeGrad;
   }
-  updateRelightPreview();
+  refreshAndLive(rl.viewMode);
  });
 
  // Interactive dragging of 3D light orbs directly on #rl-preview!
@@ -638,13 +789,15 @@ function buildRelightPanel(){
    rl.lights[rl.draggingIdx].x=clamp((e.clientX-r.left)/r.width,0.02,0.98);
    rl.lights[rl.draggingIdx].y=clamp((e.clientY-r.top)/r.height,0.02,0.98);
    updateRelightPreview();
+   scheduleLiveCanvasSync('lit');
   });
-  prev.addEventListener('pointerup',()=>{rl.draggingIdx=-1});
+  prev.addEventListener('pointerup',()=>{if(rl.draggingIdx>=0){rl.draggingIdx=-1;scheduleLiveCanvasSync('lit')}});
  }
 
  $('rl-ai-depth')?.addEventListener('click',detectNeuralDepth);
  $('rl-refresh')?.addEventListener('click',()=>{capturePreviewSource();updateRelightPreview();notify('Synced photo into 3D Relight',1200)});
- $('r3d-apply')?.addEventListener('click',applyRelightToCanvas);
+ $('r3d-apply')?.addEventListener('click',()=>applyRelightToCanvas('lit',false));
+ $('r3d-apply-depth')?.addEventListener('click',()=>applyRelightToCanvas('depth',false));
 
  syncSelectedLightUI();
 }

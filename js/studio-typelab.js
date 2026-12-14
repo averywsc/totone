@@ -285,6 +285,13 @@ function buildTypeLabPanel(){
  host.dataset.built='1';
 
  host.innerHTML=`
+  <div class="studio-sticky-bar">
+   <div class="bar">
+    <button type="button" class="pri" id="tl-to-canvas" style="flex:1">Add to Canvas</button>
+    <button type="button" id="tl-to-merch">Merch</button>
+    <button type="button" id="tl-export-svg">.SVG</button>
+   </div>
+  </div>
   <div class="prod-head">
    <h3>Totone Type Lab</h3>
   </div>
@@ -321,12 +328,6 @@ function buildTypeLabPanel(){
    <label>3D Extrude Depth <input type="range" id="tl-depth" min="0" max="34" value="${tstate.depth}"><output>${tstate.depth}px</output></label>
    <label>Warp Curve <input type="range" id="tl-curve" min="10" max="100" value="${tstate.curve}"><output>${tstate.curve}%</output></label>
   </div>
-
-  <div class="bar" style="margin-top:8px">
-   <button type="button" class="pri" id="tl-to-canvas" style="flex:1">Add to Canvas</button>
-   <button type="button" id="tl-to-merch" style="flex:1">Put on Merch</button>
-  </div>
-  <button type="button" id="tl-export-svg" style="width:100%;margin-top:6px">Export Crisp .SVG</button>
  `;
 
  $('tl-text')?.addEventListener('input',e=>{tstate.text=e.target.value;updateTypePreview()});

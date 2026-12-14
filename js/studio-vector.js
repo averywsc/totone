@@ -567,6 +567,13 @@ function buildVectorPanel(){
  host.dataset.built='1';
 
  host.innerHTML=`
+  <div class="studio-sticky-bar">
+   <div class="bar">
+    <button type="button" class="pri" id="vec-to-canvas" style="flex:1">Add to Canvas</button>
+    <button type="button" id="vec-to-merch">Merch</button>
+    <button type="button" id="vec-export-svg">.SVG</button>
+   </div>
+  </div>
   <div class="prod-head">
    <div class="prod-row-lbl"><h3>Totone Vector</h3><span class="note" id="vec-count" style="margin:0">0 paths</span></div>
    <div class="prod-subtabs" id="vec-tools">
@@ -622,12 +629,6 @@ function buildVectorPanel(){
     <button type="button" id="vec-flipx">Flip H</button>
    </div>
   </div>
-
-  <div class="bar" style="margin-top:8px">
-   <button type="button" class="pri" id="vec-to-canvas" style="flex:1">Add to Canvas</button>
-   <button type="button" id="vec-to-merch" style="flex:1">Put on Merch</button>
-  </div>
-  <button type="button" id="vec-export-svg" style="width:100%;margin-top:6px">Export Clean .SVG</button>
  `;
 
  $('vec-tools')?.addEventListener('click',e=>{

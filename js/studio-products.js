@@ -1026,6 +1026,12 @@ function buildProductsPanel(){
 
   <!-- SUBTAB 1: MOCKUPS -->
   <div class="prod-pane" data-pp="mockups">
+   <div class="studio-sticky-bar">
+    <div class="bar">
+     <button type="button" class="pri" id="prod-apply-canvas" style="flex:1">Send to Canvas</button>
+     <button type="button" id="prod-export-png" style="flex:1">Export 2048px PNG</button>
+    </div>
+   </div>
    <div class="prod-stage-wrap">
     <canvas id="prod-preview" width="640" height="640" title="Drag to move artwork · Scroll to resize"></canvas>
     <span class="prod-stage-hint">Drag artwork · Scroll to zoom</span>
@@ -1067,10 +1073,6 @@ function buildProductsPanel(){
    <label>Rotate <input type="range" id="prod-rot" min="-45" max="45" value="${state.rot}"><output>0°</output></label>
    <label>Fold &amp; Lighting Depth <input type="range" id="prod-folds" min="0" max="100" value="${state.folds}"><output>${state.folds}%</output></label>
    <label>Gloss / Glass Glare <input type="range" id="prod-gloss" min="0" max="100" value="${state.gloss}"><output>${state.gloss}%</output></label>
-   <div class="bar" style="margin-top:8px">
-    <button type="button" class="pri" id="prod-apply-canvas" style="flex:1">Send to Canvas</button>
-    <button type="button" id="prod-export-png" style="flex:1">Export 2048px PNG</button>
-   </div>
   </div>
 
   <!-- SUBTAB 2: RECOLOR & BRUSH -->
@@ -1117,6 +1119,9 @@ function buildProductsPanel(){
 
   <!-- SUBTAB 3: METALLIC & FOIL -->
   <div class="prod-pane" data-pp="metallic" hidden>
+   <div class="studio-sticky-bar">
+    <button type="button" class="pri" id="prod-metal-apply" style="width:100%">Apply Metallic Texture</button>
+   </div>
    <canvas id="prod-metal-preview" width="320" height="96"></canvas>
    <div class="prod-metal-grid" id="prod-metal-grid">
     ${METALS.map(m=>`<button type="button" class="prod-metal-btn${m.id===state.metalId?' on':''}" data-mid="${m.id}"><span class="prod-metal-sw" style="background:linear-gradient(125deg,${m.stops.join(',')})"></span><span>${m.name}</span></button>`).join('')}
@@ -1130,7 +1135,6 @@ function buildProductsPanel(){
    <label>Brushed Grain <input type="range" id="prod-metal-grain" min="0" max="100" value="${state.metalGrain}"><output>${state.metalGrain}%</output></label>
    <label>3D Foil Bevel <input type="range" id="prod-metal-bevel" min="0" max="100" value="${state.metalBevel}"><output>${state.metalBevel}%</output></label>
    <label>Opacity <input type="range" id="prod-metal-op" min="15" max="100" value="${state.metalOpacity}"><output>${state.metalOpacity}%</output></label>
-   <button type="button" class="pri" id="prod-metal-apply" style="width:100%;margin-top:8px">Apply Metallic Texture</button>
   </div>
 
   <!-- SUBTAB 4: STUDIO OVERLAYS QUICK LAUNCH -->
