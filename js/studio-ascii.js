@@ -101,9 +101,37 @@ const state={
  toneOn:false,
  toneRamp:'cyber',
  toneC1:'#3b82f6',
- toneC2:'#f472b6'
+ toneC2:'#f472b6',
+ // v16.8.0 Color Restriction & Count Limiter
+ palMode:'off',       // 'off' | 'count' | 'custom'
+ palCount:6,          // 2..32 colors
+ palColors:['#090a12','#ff2a85','#00f0ff','#f7f7ff'],
+ palBg:true,
+ // v16.8.0 Video Object Selection & Subject Isolation
+ objMode:'off',       // 'off' | 'click' | 'box' | 'motion' | 'keybg'
+ objStyle:'ascii-only', // 'ascii-only' | 'ascii-on-vid' | 'vid-on-ascii'
+ objTol:34,
+ objInv:false,
+ objColor:null,       // [r,g,b] sampled from click
+ objBox:null          // {x0,y0,x1,y1} in normalized 0..1 coords
 };
-const INITIAL_STATE={...state};
+const INITIAL_STATE={...state,palColors:[...state.palColors]};
+
+const RESTRICTED_PALETTES={
+ gameboy:['#0f380f','#306230','#8bac0f','#9bbc0f'],
+ cyber:['#090a12','#ff2a85','#00f0ff','#f7f7ff'],
+ bw:['#0b0b0e','#ffffff'],
+ cga:['#000000','#55ffff','#ff55ff','#ffffff'],
+ riso:['#1a1412','#d9483b','#f2b84b','#f5efe2'],
+ matrix:['#021406','#0e5c22','#39ff14','#d2ffdc']
+};
+
+let demoVidMode=false;
+const demoVidCv=document.createElement('canvas');
+demoVidCv.width=640;demoVidCv.height=360;
+const demoVidCtx=demoVidCv.getContext('2d');
+let motionBgModel=null,motionBgW=0,motionBgH=0;
+let boxDragging=false,boxStart=null;
 
 let uploadedImg=null;
 let videoEl=null;
@@ -175,13 +203,147 @@ function getDemoCanvas(){
  return cv;
 }
 
+function renderDemoVideoFrame(){
+ const t=performance.now()*0.001;
+ const g=demoVidCtx,w=demoVidCv.width,h=demoVidCv.height;
+ // Calm studio backdrop (stationary so Motion Object Detection locks cleanly onto the moving subject!)
+ const bg=g.createLinearGradient(0,0,w,h);
+ bg.addColorStop(0,'#121826');bg.addColorStop(1,'#1e293b');
+ g.fillStyle=bg;g.fillRect(0,0,w,h);
+ // Subtle architectural grid
+ g.strokeStyle='rgba(255,255,255,0.06)';g.lineWidth=1;
+ for(let x=0;x<w;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
+ for(let y=0;y<h;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+
+ // Vivid moving 3D-shaded floating hero object (great for Click-Select, Box-Select & Motion-Detect!)
+ const cx=w*0.5+Math.sin(t*1.4)*165;
+ const cy=h*0.5+Math.cos(t*2.1)*62;
+ const rad=68+Math.sin(t*3)*6;
+ const orb=g.createRadialGradient(cx-rad*0.32,cy-rad*0.32,rad*0.1,cx,cy,rad);
+ orb.addColorStop(0,'#fff3c4');
+ orb.addColorStop(0.35,'#ff6b3d');
+ orb.addColorStop(0.8,'#c81d62');
+ orb.addColorStop(1,'#3a0b2e');
+ g.fillStyle=orb;
+ g.beginPath();g.arc(cx,cy,rad,0,Math.PI*2);g.fill();
+
+ // Orbiting cyan ring accent
+ g.save();
+ g.translate(cx,cy);g.rotate(t*1.2);
+ g.strokeStyle='#22e8ff';g.lineWidth=6;
+ g.beginPath();g.ellipse(0,0,rad*1.38,rad*0.42,0.2,0,Math.PI*2);g.stroke();
+ g.restore();
+ return demoVidCv;
+}
+
 function getActiveSource(){
+ if(demoVidMode&&state.sourceMode==='video'){
+  renderDemoVideoFrame();
+  return {el:demoVidCv,w:demoVidCv.width,h:demoVidCv.height,live:true};
+ }
  if(state.sourceMode==='webcam'&&videoEl&&videoEl.readyState>=2)return {el:videoEl,w:videoEl.videoWidth||640,h:videoEl.videoHeight||480,live:true};
  if(state.sourceMode==='video'&&videoEl&&videoEl.readyState>=2)return {el:videoEl,w:videoEl.videoWidth||640,h:videoEl.videoHeight||360,live:true};
  if(state.sourceMode==='image'&&uploadedImg)return {el:uploadedImg,w:uploadedImg.naturalWidth||uploadedImg.width,h:uploadedImg.naturalHeight||uploadedImg.height,live:false};
  if(typeof base!=='undefined'&&base&&typeof c!=='undefined'&&c.width&&c.height)return {el:c,w:c.width,h:c.height,live:false};
  const d=getDemoCanvas();
  return {el:d,w:d.width,h:d.height,live:false};
+}
+
+/* ---------- Fast 60fps Perceptual Color Quantizer & Palette Snapping ---------- */
+function nearestColorInPalette(r,g,b,palRgb){
+ let best=palRgb[0],bestD=1e12;
+ for(let i=0;i<palRgb.length;i++){
+  const c=palRgb[i];
+  const dr=r-c[0],dg=g-c[1],db=b-c[2];
+  const d=dr*dr*0.30+dg*dg*0.59+db*db*0.11;
+  if(d<bestD){bestD=d;best=c}
+ }
+ return best;
+}
+
+function buildAdaptivePalette(imgData,nColors){
+ // Ultra-fast luminance-bucketed adaptive centroid palette (runs <1ms at 60fps!)
+ const k=Math.max(2,Math.min(32,nColors|0));
+ const buckets=Array.from({length:k},()=>[0,0,0,0]);
+ for(let i=0;i<imgData.length;i+=4){
+  if(imgData[i+3]<16)continue;
+  const r=imgData[i],g=imgData[i+1],b=imgData[i+2];
+  const lum=r*0.299+g*0.587+b*0.114;
+  const bi=Math.min(k-1,Math.floor((lum/256)*k));
+  buckets[bi][0]+=r;buckets[bi][1]+=g;buckets[bi][2]+=b;buckets[bi][3]++;
+ }
+ const out=[];
+ for(let i=0;i<k;i++){
+  if(buckets[i][3]>0){
+   out.push([Math.round(buckets[i][0]/buckets[i][3]),Math.round(buckets[i][1]/buckets[i][3]),Math.round(buckets[i][2]/buckets[i][3])]);
+  }else{
+   const v=Math.round((i/(k-1))*255);
+   out.push([v,v,v]);
+  }
+ }
+ return out;
+}
+
+/* ---------- Fast 60fps Video Object Mask Computation ---------- */
+function computeObjectMask(imgData,w,h){
+ if(state.objMode==='off')return null;
+ const mask=new Uint8Array(w*h);
+ const tol=(state.objTol/100)*255;
+
+ if(state.objMode==='box'){
+  const b=state.objBox||{x0:0.25,y0:0.2,x1:0.75,y1:0.8};
+  const lx=Math.min(b.x0,b.x1)*w,rx=Math.max(b.x0,b.x1)*w;
+  const ty=Math.min(b.y0,b.y1)*h,by=Math.max(b.y0,b.y1)*h;
+  for(let y=0;y<h;y++){
+   for(let x=0;x<w;x++){
+    const inside=(x>=lx&&x<=rx&&y>=ty&&y<=by);
+    mask[y*w+x]=(state.objInv?!inside:inside)?1:0;
+   }
+  }
+  return mask;
+ }
+
+ if(state.objMode==='click'||state.objMode==='keybg'){
+  if(!state.objColor){
+   mask.fill(1);
+   return mask;
+  }
+  const [tr,tg,tb]=state.objColor;
+  const isRemoveBg=state.objMode==='keybg';
+  for(let i=0,p=0;i<w*h;i++,p+=4){
+   const dr=imgData[p]-tr,dg=imgData[p+1]-tg,db=imgData[p+2]-tb;
+   const dist=Math.sqrt(dr*dr*0.30+dg*dg*0.59+db*db*0.11)*1.732;
+   let sel=isRemoveBg?(dist>tol):(dist<=tol);
+   if(state.objInv)sel=!sel;
+   mask[i]=sel?1:0;
+  }
+  return mask;
+ }
+
+ if(state.objMode==='motion'){
+  const len=w*h*3;
+  if(!motionBgModel||motionBgW!==w||motionBgH!==h){
+   motionBgModel=new Float32Array(len);
+   motionBgW=w;motionBgH=h;
+   for(let i=0,p=0,q=0;i<w*h;i++,p+=4,q+=3){
+    motionBgModel[q]=imgData[p];motionBgModel[q+1]=imgData[p+1];motionBgModel[q+2]=imgData[p+2];
+   }
+  }
+  const diffThresh=Math.max(12,(100-state.objTol)*1.35);
+  for(let i=0,p=0,q=0;i<w*h;i++,p+=4,q+=3){
+   const r=imgData[p],g=imgData[p+1],b=imgData[p+2];
+   const dr=r-motionBgModel[q],dg=g-motionBgModel[q+1],db=b-motionBgModel[q+2];
+   const d=Math.sqrt(dr*dr*0.3+dg*dg*0.59+db*db*0.11)*1.732;
+   let moving=d>diffThresh;
+   // Slowly adapt stationary background pixels so lighting shifts stay clean
+   const alpha=moving?0.004:0.035;
+   motionBgModel[q]+=dr*alpha;motionBgModel[q+1]+=dg*alpha;motionBgModel[q+2]+=db*alpha;
+   if(state.objInv)moving=!moving;
+   mask[i]=moving?1:0;
+  }
+  return mask;
+ }
+ return null;
 }
 
 function drawSourceFitted(ctx,src,outW,outH){
@@ -210,24 +372,7 @@ function renderAsciiToCanvas(outCv,targetW,targetH,captureText=false){
   g.fillRect(0,0,outW,outH);
  }
 
- // 2. Overlay Original behind ASCII characters (iconic ASCIIKit signature feature!)
- if(state.ovOn&&state.ovOp>0){
-  g.save();
-  g.globalAlpha=Math.max(0,Math.min(1,state.ovOp/100));
-  if(state.ovBlur>0){
-   if(ovBlurCv.width!==outW||ovBlurCv.height!==outH){ovBlurCv.width=outW;ovBlurCv.height=outH}
-   ovBlurCtx.clearRect(0,0,outW,outH);
-   ovBlurCtx.filter=`blur(${(state.ovBlur*0.24).toFixed(1)}px)`;
-   drawSourceFitted(ovBlurCtx,src,outW,outH);
-   ovBlurCtx.filter='none';
-   g.drawImage(ovBlurCv,0,0);
-  }else{
-   drawSourceFitted(g,src,outW,outH);
-  }
-  g.restore();
- }
-
- // 3. Compute character grid geometry
+ // 3. Compute character grid geometry & sample frame FIRST so Color Limiter + Object Mask work seamlessly!
  const baseCell=Math.max(4,Math.min(32,state.cell));
  const fontPx=Math.max(5,baseCell*state.scale);
  const stepX=Math.max(4,fontPx*0.62*state.space);
@@ -243,6 +388,46 @@ function renderAsciiToCanvas(outCv,targetW,targetH,captureText=false){
  sampleCtx.clearRect(0,0,smpW,smpH);
  drawSourceFitted(sampleCtx,src,smpW,smpH);
  const imgData=sampleCtx.getImageData(0,0,smpW,smpH).data;
+
+ // Active restricted palette (if Limit Color Count or Restrict to Specific Colors is enabled!)
+ let activePalRgb=null;
+ if(state.palMode==='custom'&&state.palColors.length>0){
+  activePalRgb=state.palColors.map(hexToRgb);
+ }else if(state.palMode==='count'){
+  activePalRgb=buildAdaptivePalette(imgData,state.palCount);
+ }
+
+ // Compute live Object Selection Mask (Click Object / Drag Box / Auto Motion / Key BG)
+ const objMask=computeObjectMask(imgData,smpW,smpH);
+
+ // 2. Overlay Original behind ASCII characters (with optional Color Restriction & Object Isolation!)
+ const showVideoBg=(state.ovOn&&state.ovOp>0)||(objMask&&state.objStyle==='ascii-on-vid');
+ if(showVideoBg){
+  g.save();
+  g.globalAlpha=objMask&&state.objStyle==='ascii-on-vid'?1:Math.max(0,Math.min(1,state.ovOp/100));
+  if(activePalRgb&&state.palBg){
+   // Render color-restricted video frame cleanly underneath!
+   if(ovBlurCv.width!==smpW||ovBlurCv.height!==smpH){ovBlurCv.width=smpW;ovBlurCv.height=smpH}
+   const qIm=ovBlurCtx.createImageData(smpW,smpH),qd=qIm.data;
+   for(let i=0,p=0;i<smpW*smpH;i++,p+=4){
+    const c=nearestColorInPalette(imgData[p],imgData[p+1],imgData[p+2],activePalRgb);
+    qd[p]=c[0];qd[p+1]=c[1];qd[p+2]=c[2];qd[p+3]=imgData[p+3];
+   }
+   ovBlurCtx.putImageData(qIm,0,0);
+   g.imageSmoothingEnabled=true;
+   g.drawImage(ovBlurCv,0,0,outW,outH);
+  }else if(state.ovBlur>0){
+   if(ovBlurCv.width!==outW||ovBlurCv.height!==outH){ovBlurCv.width=outW;ovBlurCv.height=outH}
+   ovBlurCtx.clearRect(0,0,outW,outH);
+   ovBlurCtx.filter=`blur(${(state.ovBlur*0.24).toFixed(1)}px)`;
+   drawSourceFitted(ovBlurCtx,src,outW,outH);
+   ovBlurCtx.filter='none';
+   g.drawImage(ovBlurCv,0,0);
+  }else{
+   drawSourceFitted(g,src,outW,outH);
+  }
+  g.restore();
+ }
 
  // 4. Compute luminance buffer with Contrast, Brightness & Invert
  const lum=new Float32Array(smpW*smpH);
@@ -333,14 +518,20 @@ function renderAsciiToCanvas(outCv,targetW,targetH,captureText=false){
    if(isBraille){
     // Real 2x4 dot-matrix Unicode Braille (U+2800..U+28FF)
     const dotBits=[[0,0,1],[0,1,2],[0,2,4],[1,0,8],[1,1,16],[1,2,32],[0,3,64],[1,3,128]];
-    let mask=0,sumL=0,sumR=0,sumG=0,sumB=0,maxE=0;
+    let mask=0,sumL=0,sumR=0,sumG=0,sumB=0,maxE=0,selHits=0;
     for(const [dx,dy,bit] of dotBits){
      const sx=col*2+dx,sy=r*4+dy,si=sy*smpW+sx,pi=si*4;
+     if(objMask&&objMask[si])selHits++;
      const lv=lum[si];
      sumL+=lv;sumR+=imgData[pi];sumG+=imgData[pi+1];sumB+=imgData[pi+2];
      if(edges&&edges[si]>maxE)maxE=edges[si];
      const activeDot=state.edgeOn&&state.edgeMode==='only'?(edges&&edges[si]>=edgeCutoff):(lv>=122);
      if(activeDot)mask|=bit;
+    }
+    if(objMask){
+     const inObj=selHits>=3;
+     if(state.objStyle==='vid-on-ascii'&&inObj){if(captureText)line+=' ';continue}
+     if(state.objStyle!=='vid-on-ascii'&&!inObj){if(captureText)line+=' ';continue}
     }
     cellLum=sumL/8;sr=sumR/8;sg=sumG/8;sb=sumB/8;
     if(state.edgeOn&&state.edgeMode==='only'&&maxE<edgeCutoff){if(captureText)line+=' ';continue}
@@ -348,6 +539,11 @@ function renderAsciiToCanvas(outCv,targetW,targetH,captureText=false){
     if(mask===0){if(captureText)line+=' ';continue}
    }else{
     const si=r*smpW+col,pi=si*4;
+    if(objMask){
+     const inObj=!!objMask[si];
+     if(state.objStyle==='vid-on-ascii'&&inObj){if(captureText)line+=' ';continue}
+     if(state.objStyle!=='vid-on-ascii'&&!inObj){if(captureText)line+=' ';continue}
+    }
     cellLum=lum[si];sr=imgData[pi];sg=imgData[pi+1];sb=imgData[pi+2];sa=imgData[pi+3];
     if(sa<12){if(captureText)line+=' ';continue}
     let val=cellLum;
@@ -367,18 +563,27 @@ function renderAsciiToCanvas(outCv,targetW,targetH,captureText=false){
 
    if(captureText)line+=ch;
 
+   // Snap source cell color to restricted palette when Color Restriction is active!
+   let cr=sr|0,cg=sg|0,cb=sb|0;
+   if(activePalRgb){
+    const q=nearestColorInPalette(cr,cg,cb,activePalRgb);
+    cr=q[0];cg=q[1];cb=q[2];
+   }
+
    // Optional Char Background fill (PRO feature in ASCIIKit, 100% free in Totone!)
    if(state.charBgOn){
-    g.fillStyle=state.charBgMode==='source'?`rgb(${sr|0},${sg|0},${sb|0})`:state.charBgCol;
+    g.fillStyle=state.charBgMode==='source'?`rgb(${cr},${cg},${cb})`:state.charBgCol;
     g.fillRect(px,py,Math.ceil(stepX)+0.5,Math.ceil(stepY)+0.5);
    }
 
-   // Character Color: Tone Color Map > Original Source Color > Selected Swatch Color
-   if(toneStops){
+   // Character Color: Restricted Palette > Tone Color Map > Original Source Color > Selected Swatch Color
+   if(activePalRgb){
+    g.fillStyle=`rgb(${cr},${cg},${cb})`;
+   }else if(toneStops){
     const rgb=sampleRamp(cellLum/255,toneStops);
     g.fillStyle=`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
    }else if(state.origCol){
-    g.fillStyle=`rgb(${sr|0},${sg|0},${sb|0})`;
+    g.fillStyle=`rgb(${cr},${cg},${cb})`;
    }else{
     g.fillStyle=state.fg;
    }
@@ -387,6 +592,30 @@ function renderAsciiToCanvas(outCv,targetW,targetH,captureText=false){
   if(captureText)textLines.push(line);
  }
  g.restore();
+
+ // If "Real Video Object + ASCII BG" is selected, paint the crisp isolated real object right on top!
+ if(objMask&&state.objStyle==='vid-on-ascii'){
+  if(ovBlurCv.width!==outW||ovBlurCv.height!==outH){ovBlurCv.width=outW;ovBlurCv.height=outH}
+  ovBlurCtx.clearRect(0,0,outW,outH);
+  drawSourceFitted(ovBlurCtx,src,outW,outH);
+  const mCv=document.createElement('canvas');mCv.width=smpW;mCv.height=smpH;
+  const mg=mCv.getContext('2d'),mIm=mg.createImageData(smpW,smpH),md=mIm.data;
+  for(let i=0,p=0;i<smpW*smpH;i++,p+=4){md[p]=255;md[p+1]=255;md[p+2]=255;md[p+3]=objMask[i]?255:0}
+  mg.putImageData(mIm,0,0);
+  ovBlurCtx.globalCompositeOperation='destination-in';
+  ovBlurCtx.drawImage(mCv,0,0,outW,outH);
+  ovBlurCtx.globalCompositeOperation='source-over';
+  g.drawImage(ovBlurCv,0,0);
+ }
+
+ // Draw clean dashed region box guide while dragging or when Box mode is active on preview
+ if(outCv.id==='asc-preview'&&state.objMode==='box'&&state.objBox){
+  const b=state.objBox;
+  g.save();
+  g.strokeStyle='rgba(255,255,255,0.85)';g.lineWidth=2;g.setLineDash([6,5]);
+  g.strokeRect(Math.min(b.x0,b.x1)*outW,Math.min(b.y0,b.y1)*outH,Math.abs(b.x1-b.x0)*outW,Math.abs(b.y1-b.y0)*outH);
+  g.restore();
+ }
 
  // 7. Optional CRT Scanlines finish
  if(state.scan>0){
@@ -627,8 +856,39 @@ function syncControlsFromState(){
  document.querySelectorAll('#asc-bg-swatches [data-col]').forEach(b=>b.classList.toggle('on',!state.bgTrans&&b.dataset.col===state.bg));
  const recBtn=$('asc-rec-btn');
  if(recBtn)recBtn.hidden=!(state.sourceMode==='video'||state.sourceMode==='webcam');
+ const vidBar=$('asc-vid-bar');
+ if(vidBar)vidBar.hidden=!(state.sourceMode==='video'&&(demoVidMode||(videoEl&&!webcamStream)));
+ if($('asc-pal-mode'))$('asc-pal-mode').value=state.palMode;
+ if($('asc-pal-count-wrap'))$('asc-pal-count-wrap').hidden=state.palMode!=='count';
+ if($('asc-pal-custom-wrap'))$('asc-pal-custom-wrap').hidden=state.palMode!=='custom';
+ if($('asc-pal-bg-wrap'))$('asc-pal-bg-wrap').hidden=state.palMode==='off';
+ if($('asc-pal-count')){$('asc-pal-count').value=state.palCount;if($('asc-pal-count').nextElementSibling)$('asc-pal-count').nextElementSibling.value=state.palCount+' colors'}
+ setC('asc-pal-bg',state.palBg);
+ renderPaletteChips();
+
+ if($('asc-obj-mode'))$('asc-obj-mode').value=state.objMode;
+ if($('asc-obj-body'))$('asc-obj-body').hidden=state.objMode==='off';
+ if($('asc-obj-clear'))$('asc-obj-clear').hidden=state.objMode==='off';
+ if($('asc-obj-rebg'))$('asc-obj-rebg').hidden=state.objMode!=='motion';
+ if($('asc-obj-style'))$('asc-obj-style').value=state.objStyle;
+ if($('asc-obj-tol')){$('asc-obj-tol').value=state.objTol;if($('asc-obj-tol').nextElementSibling)$('asc-obj-tol').nextElementSibling.value=state.objTol+'%'}
+ setC('asc-obj-inv',state.objInv);
+ const hint=$('asc-obj-hint');
+ if(hint){
+  if(state.objMode==='click')hint.textContent=state.objColor?`Tracking clicked object rgb(${state.objColor.join(',')}) — click elsewhere to repick.`:'Click directly on the object in the ASCII preview to isolate it.';
+  else if(state.objMode==='box')hint.textContent='Click and drag a box around the object right on the ASCII preview.';
+  else if(state.objMode==='motion')hint.textContent='Automatically isolates moving objects from the static video background.';
+  else if(state.objMode==='keybg')hint.textContent=state.objColor?`Removing background rgb(${state.objColor.join(',')}) — click to repick.`:'Click any background color on the preview to remove it.';
+ }
+ const prevCv=$('asc-preview');
+ if(prevCv)prevCv.style.cursor=(state.objMode==='click'||state.objMode==='box'||state.objMode==='keybg')?'crosshair':'';
  const fitBtn=$('asc-stage-fit');
  if(fitBtn)fitBtn.textContent=state.fitMode==='cover'?'Fit: Cover':'Fit: Contain';
+}
+
+function renderPaletteChips(){
+ const wrap=$('asc-pal-chips');if(!wrap)return;
+ wrap.innerHTML=state.palColors.map((col,idx)=>`<button type="button" class="asc-pal-chip" data-pidx="${idx}" title="Click to remove ${col}"><span style="background:${col}"></span>${col.toUpperCase()} ×</button>`).join('');
 }
 
 function buildSwatchRow(containerId,onPick){
@@ -715,12 +975,125 @@ function initAsciiStudio(){
   if(!videoEl){videoEl=document.createElement('video');videoEl.muted=true;videoEl.loop=true;videoEl.playsInline=true}
   videoEl.srcObject=null;videoEl.src=videoUrl;
   videoEl.onloadeddata=()=>{
+   demoVidMode=false;
+   motionBgModel=null;
    state.sourceMode='video';
    videoEl.play().catch(()=>{});
    syncControlsFromState();showAsciiStage(true);startLiveLoop();
    notify('Playing live ASCII video!');
   };
+  videoEl.ontimeupdate=()=>{
+   if(!videoEl||!videoEl.duration)return;
+   if($('asc-vid-seek'))$('asc-vid-seek').value=Math.round((videoEl.currentTime/videoEl.duration)*1000);
+   const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+   if($('asc-vid-time'))$('asc-vid-time').textContent=`${fmt(videoEl.currentTime)} / ${fmt(videoEl.duration)}`;
+  };
  });
+
+ $('asc-demo-vid-btn')?.addEventListener('click',()=>{
+  stopWebcam();
+  demoVidMode=true;
+  motionBgModel=null;
+  state.sourceMode='video';
+  syncControlsFromState();showAsciiStage(true);startLiveLoop();
+  notify('Playing animated Demo Clip — try Color Restriction or Video Object Selection!',1800);
+ });
+
+ $('asc-vid-play')?.addEventListener('click',()=>{
+  if(!videoEl||demoVidMode)return;
+  if(videoEl.paused){videoEl.play().catch(()=>{});$('asc-vid-play').textContent='Pause'}
+  else{videoEl.pause();$('asc-vid-play').textContent='Play'}
+ });
+ $('asc-vid-seek')?.addEventListener('input',e=>{
+  if(!videoEl||!videoEl.duration||demoVidMode)return;
+  videoEl.currentTime=(Number(e.target.value)/1000)*videoEl.duration;
+  schedulePreview();
+ });
+ $('asc-vid-speed')?.addEventListener('change',e=>{
+  if(videoEl&&!demoVidMode)videoEl.playbackRate=Number(e.target.value)||1;
+ });
+ $('asc-vid-rec')?.addEventListener('click',toggleAsciiVideoRecord);
+
+ // Color Restriction & Count Limiter controls
+ $('asc-pal-mode')?.addEventListener('change',e=>{
+  state.palMode=e.target.value;
+  if(state.palMode!=='off')state.origCol=true;
+  syncControlsFromState();showAsciiStage(true);schedulePreview();
+ });
+ $('asc-pal-count')?.addEventListener('input',e=>{
+  state.palCount=Number(e.target.value);
+  syncControlsFromState();schedulePreview();
+ });
+ $('asc-pal-bg')?.addEventListener('change',e=>{state.palBg=e.target.checked;schedulePreview()});
+ $('asc-pal-add-btn')?.addEventListener('click',()=>{
+  const col=$('asc-pal-add-col')?.value||'#00f0ff';
+  if(!state.palColors.includes(col))state.palColors.push(col);
+  state.palMode='custom';
+  syncControlsFromState();schedulePreview();
+ });
+ $('asc-pal-chips')?.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pidx]');if(!b)return;
+  if(state.palColors.length<=2){notify('Keep at least 2 allowed colors',1300);return}
+  state.palColors.splice(Number(b.dataset.pidx),1);
+  syncControlsFromState();schedulePreview();
+ });
+ $('asc-pal-presets')?.addEventListener('click',e=>{
+  const b=e.target.closest('[data-apal]');if(!b)return;
+  const p=RESTRICTED_PALETTES[b.dataset.apal];if(!p)return;
+  state.palColors=[...p];state.palMode='custom';
+  syncControlsFromState();showAsciiStage(true);schedulePreview();
+  notify(`Applied ${b.textContent} palette (${p.length} colors)`,1200);
+ });
+
+ // Video Object Selection & Isolation controls
+ $('asc-obj-mode')?.addEventListener('change',e=>{
+  state.objMode=e.target.value;
+  if(state.objMode==='motion')motionBgModel=null;
+  syncControlsFromState();showAsciiStage(true);schedulePreview();
+ });
+ $('asc-obj-style')?.addEventListener('change',e=>{state.objStyle=e.target.value;schedulePreview()});
+ $('asc-obj-tol')?.addEventListener('input',e=>{state.objTol=Number(e.target.value);syncControlsFromState();schedulePreview()});
+ $('asc-obj-inv')?.addEventListener('change',e=>{state.objInv=e.target.checked;schedulePreview()});
+ $('asc-obj-rebg')?.addEventListener('click',()=>{motionBgModel=null;notify('Re-learning video background model…',1200)});
+ $('asc-obj-clear')?.addEventListener('click',()=>{
+  state.objMode='off';state.objColor=null;state.objBox=null;motionBgModel=null;
+  syncControlsFromState();schedulePreview();
+ });
+
+ // Interactive Click-Object / Drag-Box right on #asc-preview!
+ const prevCv=$('asc-preview');
+ if(prevCv&&!prevCv._ascObjBound){
+  prevCv._ascObjBound=true;
+  prevCv.addEventListener('pointerdown',e=>{
+   if(state.objMode==='off'||state.objMode==='motion')return;
+   const r=prevCv.getBoundingClientRect();
+   const ux=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+   const uy=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+   if(state.objMode==='click'||state.objMode==='keybg'){
+    // Sample directly from underlying video/image frame (sampleCv!)
+    const sx=Math.min(sampleCv.width-1,Math.max(0,Math.floor(ux*sampleCv.width)));
+    const sy=Math.min(sampleCv.height-1,Math.max(0,Math.floor(uy*sampleCv.height)));
+    const px=sampleCtx.getImageData(sx,sy,1,1).data;
+    state.objColor=[px[0],px[1],px[2]];
+    syncControlsFromState();schedulePreview();
+    notify(state.objMode==='keybg'?`Removing background rgb(${state.objColor.join(',')})`:`Selected object color rgb(${state.objColor.join(',')})`,1400);
+   }else if(state.objMode==='box'){
+    boxDragging=true;boxStart={x:ux,y:uy};
+    state.objBox={x0:ux,y0:uy,x1:ux+0.02,y1:uy+0.02};
+    prevCv.setPointerCapture?.(e.pointerId);
+    schedulePreview();
+   }
+  });
+  prevCv.addEventListener('pointermove',e=>{
+   if(!boxDragging||!boxStart)return;
+   const r=prevCv.getBoundingClientRect();
+   const ux=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+   const uy=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+   state.objBox={x0:boxStart.x,y0:boxStart.y,x1:ux,y1:uy};
+   schedulePreview();
+  });
+  prevCv.addEventListener('pointerup',()=>{boxDragging=false});
+ }
 
  $('asc-demo-btn')?.addEventListener('click',()=>{
   uploadedImg=getDemoCanvas();state.sourceMode='image';

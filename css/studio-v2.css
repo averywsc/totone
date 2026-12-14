@@ -2650,7 +2650,8 @@ body.is-pwa-standalone header select{
  min-height:22px!important;
  padding:0!important;
  border-radius:50%!important;
- border:2px solid rgba(255,255,255,.18)!important;
+ background:var(--sw)!important;
+ border:2px solid rgba(255,255,255,.22)!important;
  cursor:pointer;
 }
 .prod-sw.on{
@@ -2772,3 +2773,35 @@ body.is-pwa-standalone header select{
 .bk-aa{background:rgba(82,168,255,.18);color:#85c4ff}
 .bk-aal{background:rgba(250,196,74,.18);color:#ffd573}
 .bk-fail{background:rgba(244,88,102,.18);color:#ff8691}
+
+/* --- 14. ASCII Studio Video Transport, Color Chips & Object Isolation --- */
+.asc-vid-bar{
+ padding:6px 8px;
+ border-radius:9px;
+ background:rgba(255,255,255,.04);
+ border:1px solid rgba(255,255,255,.07);
+ margin-top:6px;
+}
+.asc-pal-chips{
+ display:flex;
+ flex-wrap:wrap;
+ gap:5px;
+ margin:6px 0;
+}
+.asc-pal-chip{
+ display:inline-flex!important;
+ align-items:center;
+ gap:5px;
+ min-height:24px!important;
+ padding:2px 7px!important;
+ border-radius:999px!important;
+ font-family:"JetBrains Mono",monospace!important;
+ font-size:10px!important;
+ background:rgba(255,255,255,.06)!important;
+ border:1px solid rgba(255,255,255,.1)!important;
+}
+.asc-pal-chip span{
+ width:11px;height:11px;border-radius:50%;
+ border:1px solid rgba(255,255,255,.35);
+ flex:none;
+}

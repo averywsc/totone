@@ -55,7 +55,7 @@
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
 <link rel="stylesheet" href="css/studio-pro-ui.css?v=55">
-<link rel="stylesheet" href="css/studio-v2.css?v=19">
+<link rel="stylesheet" href="css/studio-v2.css?v=20">
 </head>
 <body class="ui-v2 is-home">
 <header>
@@ -1630,10 +1630,79 @@
 </div>
 <div class="bar asc-src-btns">
 <button type="button" id="asc-upload-img-btn">Upload Image</button>
-<button type="button" id="asc-upload-vid-btn">Upload Video</button>
-<button type="button" id="asc-demo-btn" title="Load built-in demo artwork">Demo</button>
+<button type="button" class="pri" id="asc-upload-vid-btn">Upload Video</button>
+<button type="button" id="asc-demo-vid-btn" title="Play built-in animated demo clip for testing video ASCII & object selection">Demo Clip</button>
+<button type="button" id="asc-demo-btn" title="Load built-in demo artwork">Demo Art</button>
 <input type="file" id="asc-img-file" accept="image/*" hidden>
-<input type="file" id="asc-vid-file" accept="video/*" hidden>
+<input type="file" id="asc-vid-file" accept="video/*,.mp4,.webm,.mov,.m4v" hidden>
+</div>
+<div id="asc-vid-bar" class="asc-vid-bar" hidden>
+<div class="bar" style="margin:6px 0 4px">
+<button type="button" id="asc-vid-play" style="min-width:64px">Pause</button>
+<input type="range" id="asc-vid-seek" min="0" max="1000" value="0" style="flex:1" aria-label="Video timeline">
+<span id="asc-vid-time" style="font:600 10.5px 'JetBrains Mono',monospace;opacity:.75">0:00</span>
+</div>
+<div class="bar" style="margin:0">
+<select id="asc-vid-speed" aria-label="Playback speed" style="width:76px"><option value="0.5">0.5x</option><option value="1" selected>1.0x</option><option value="1.5">1.5x</option><option value="2">2.0x</option></select>
+<button type="button" class="pri" id="asc-vid-rec" style="flex:1">Record ASCII Video (.webm)</button>
+</div>
+</div>
+</div>
+
+<div class="asc-sec" id="asc-pal-sec">
+<div class="asc-sec-head">
+<span class="asc-sec-lbl">Color Restriction &amp; Count</span>
+</div>
+<label>Limit Colors <select id="asc-pal-mode">
+<option value="off" selected>Off (Full Range)</option>
+<option value="count">Limit Color Count (2–32)</option>
+<option value="custom">Restrict to Specific Colors</option>
+</select></label>
+<div id="asc-pal-count-wrap" hidden>
+<label>Max colors <input type="range" id="asc-pal-count" min="2" max="32" step="1" value="6"><output>6 colors</output></label>
+</div>
+<div id="asc-pal-custom-wrap" hidden>
+<div class="asc-pal-chips" id="asc-pal-chips"></div>
+<div class="bar" style="margin:5px 0">
+<input type="color" id="asc-pal-add-col" value="#00f0ff" title="Pick color to allow">
+<button type="button" id="asc-pal-add-btn" style="flex:1">+ Add Allowed Color</button>
+</div>
+<div class="asc-grid-3" id="asc-pal-presets">
+<button type="button" data-apal="gameboy">Game Boy</button>
+<button type="button" data-apal="cyber">Cyber 4</button>
+<button type="button" data-apal="bw">B&amp;W 2</button>
+<button type="button" data-apal="cga">CGA 4</button>
+<button type="button" data-apal="riso">Riso 4</button>
+<button type="button" data-apal="matrix">Matrix 4</button>
+</div>
+</div>
+<label class="chk" id="asc-pal-bg-wrap" hidden><input type="checkbox" id="asc-pal-bg" checked> Also restrict video overlay colors</label>
+</div>
+
+<div class="asc-sec" id="asc-obj-sec">
+<div class="asc-sec-head">
+<span class="asc-sec-lbl">Video Object Selection</span>
+<button type="button" id="asc-obj-clear" class="asc-mini-btn" hidden>Clear</button>
+</div>
+<label>Select Object <select id="asc-obj-mode">
+<option value="off" selected>Off (Full Frame)</option>
+<option value="click">Click Object on Preview</option>
+<option value="box">Drag Box Around Object</option>
+<option value="motion">Auto-Detect Moving Object</option>
+<option value="keybg">Click Background to Remove</option>
+</select></label>
+<div id="asc-obj-body" hidden>
+<p class="note" id="asc-obj-hint" style="margin:4px 0 6px">Click directly on the object in the ASCII preview to isolate it.</p>
+<label>Isolation Style <select id="asc-obj-style">
+<option value="ascii-only" selected>ASCII Object Only</option>
+<option value="ascii-on-vid">ASCII Object + Real Video BG</option>
+<option value="vid-on-ascii">Real Video Object + ASCII BG</option>
+</select></label>
+<label>Sensitivity / Tolerance <input type="range" id="asc-obj-tol" min="8" max="90" step="1" value="34"><output>34%</output></label>
+<div class="asc-chk-row">
+<label><input type="checkbox" id="asc-obj-inv"> Invert Selection</label>
+<button type="button" id="asc-obj-rebg" class="asc-mini-btn" hidden>Re-learn BG</button>
+</div>
 </div>
 </div>
 
@@ -3869,19 +3938,19 @@ v1.0.0
 <script defer src="js/studio-printsize.js?v=121"></script>
 <script defer src="js/studio-mosaic.js?v=103"></script>
 <script defer src="js/studio-workspace.js?v=120"></script>
-<script defer src="js/studio-ascii.js?v=120"></script>
+<script defer src="js/studio-ascii.js?v=168"></script>
 <script defer src="js/studio-modes.js?v=167"></script>
 <script defer src="js/studio-hf-gen.js?v=130"></script>
 <script defer src="js/studio-atelier.js?v=161"></script>
 <script defer src="js/studio-raw.js?v=163"></script>
 <script defer src="js/studio-astro.js?v=3"></script>
-<script defer src="js/studio-products.js?v=1"></script>
-<script defer src="js/studio-relight.js?v=1"></script>
+<script defer src="js/studio-products.js?v=3"></script>
+<script defer src="js/studio-relight.js?v=2"></script>
 <script defer src="js/studio-vector.js?v=1"></script>
 <script defer src="js/studio-typelab.js?v=1"></script>
 <script defer src="js/studio-brandkit.js?v=1"></script>
 <script defer src="js/studio-app.js?v=162"></script>
-<script defer src="js/studio-v2.js?v=166"></script>
+<script defer src="js/studio-v2.js?v=168"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

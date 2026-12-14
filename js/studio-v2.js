@@ -322,6 +322,12 @@ function setupWorkspaceRail(){
   }
   document.body.classList.remove('v2-panel-closed');
   catBtn?.click();
+  // Ensure the category's first visible sub-tab actually activates (even for newly added categories!)
+  const curOn=document.querySelector('.tabs button.on');
+  if(!curOn||curOn.dataset.cat!==cat){
+   const firstSub=[...document.querySelectorAll(`.tabs button[data-cat="${cat}"]`)].find(t=>!t.classList.contains('mode-hide'));
+   if(firstSub)firstSub.click();
+  }
   syncRailFromCatTabs();
   setTimeout(()=>{
    window._totoneSyncSliderFills?.();

@@ -533,7 +533,7 @@ function buildRelightPanel(){
     <input type="color" id="rl-l-col" value="#ffb86c">
    </div>
    <div class="prod-swatches" id="rl-gel-swatches">
-    ${['#fff6e8','#ffb86c','#ff7d3b','#4ae3ff','#ff47a3','#7aa8ff','#b7ff66'].map(hx=>`<button type="button" class="prod-sw" data-ghex="${hx}" style="background:${hx}"></button>`).join('')}
+    ${['#fff6e8','#ffb86c','#ff7d3b','#4ae3ff','#ff47a3','#7aa8ff','#b7ff66'].map(hx=>`<button type="button" class="prod-sw" data-ghex="${hx}" style="--sw:${hx};background:${hx}"></button>`).join('')}
    </div>
    <label>Light Intensity <input type="range" id="rl-l-pwr" min="0" max="200" value="115"><output>115%</output></label>
    <label>Light Z-Depth (Back ↔ Front) <input type="range" id="rl-l-z" min="5" max="100" value="86"><output>86%</output></label>

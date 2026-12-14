@@ -68,26 +68,26 @@ function makeCv(w,h){
    1. STATE & CURATED PRESETS
    ============================================================================ */
 const PRODUCTS=[
- {id:'tshirt',  name:'T-Shirt',    sub:'Heavyweight Tee'},
- {id:'hoodie',  name:'Hoodie',     sub:'Boxy Pullover'},
- {id:'mug',     name:'Coffee Mug', sub:'3D Ceramic Wrap'},
- {id:'poster',  name:'Poster',     sub:'Museum Frame'},
- {id:'tote',    name:'Tote Bag',   sub:'Woven Cotton'},
- {id:'phone',   name:'Phone Case', sub:'Matte Snap'},
- {id:'cap',     name:'Cap',        sub:'Embroidered Patch'},
- {id:'sticker', name:'Sticker',    sub:'Die-Cut Vinyl'}
+ {id:'tshirt',  name:'T-Shirt',    sub:'Heavyweight Tee',   img:'assets/mockups/tshirt.jpg',     mask:'assets/mockups/tshirt-mask.png', zone:{cx:0.50,cy:0.44,w:0.34,h:0.42}, kind:'garment'},
+ {id:'hoodie',  name:'Hoodie',     sub:'Boxy Pullover',     img:'assets/mockups/hoodie.jpg',     mask:'assets/mockups/hoodie-mask.png', zone:{cx:0.50,cy:0.47,w:0.30,h:0.25}, kind:'garment'},
+ {id:'mug',     name:'Coffee Mug', sub:'3D Ceramic Wrap',   img:'assets/mockups/mug.jpg',        mask:'assets/mockups/mug-mask.png',    zone:{x0:0.293,x1:0.694,y0:0.295,y1:0.765}, kind:'mug'},
+ {id:'poster',  name:'Poster',     sub:'Gallery Frame',     img:'assets/mockups/poster.jpg',     mask:null,                             zone:{x0:0.354,x1:0.645,y0:0.282,y1:0.716}, kind:'poster'},
+ {id:'tote',    name:'Tote Bag',   sub:'Woven Cotton',      img:'assets/mockups/tote.jpg',       mask:'assets/mockups/tote-mask.png',   zone:{cx:0.50,cy:0.66,w:0.36,h:0.38}, kind:'garment'},
+ {id:'phone',   name:'Phone Case', sub:'Matte Snap',        img:'assets/mockups/phone.jpg',      mask:'assets/mockups/phone-mask.png',  zone:{cx:0.50,cy:0.56,w:0.36,h:0.72}, kind:'phone'},
+ {id:'cap',     name:'Cap',        sub:'Brushed Twill',     img:'assets/mockups/cap.jpg',        mask:'assets/mockups/cap-mask.png',    zone:{cx:0.50,cy:0.41,w:0.28,h:0.20}, kind:'garment'},
+ {id:'sticker', name:'Sticker',    sub:'Die-Cut Vinyl',     img:'assets/mockups/sticker-bg.jpg', mask:null,                             zone:{cx:0.50,cy:0.50,w:0.62,h:0.62}, kind:'sticker'}
 ];
 
 const GARMENT_SWATCHES=[
- {name:'Obsidian',   hex:'#17181c'},
- {name:'Heavy Cream',hex:'#ece5d5'},
- {name:'Bone White', hex:'#f6f6f4'},
- {name:'Washed Navy',hex:'#222e42'},
- {name:'Forest Pine',hex:'#1f3a2e'},
- {name:'Heather',    hex:'#9b9ea6'},
- {name:'Terracotta', hex:'#a84b36'},
- {name:'Sage',       hex:'#7b8d7e'},
- {name:'Slate Blue', hex:'#455d78'}
+ {name:'Studio White',hex:'#f5f5f3'},
+ {name:'Obsidian',    hex:'#1c1d22'},
+ {name:'Heavy Cream', hex:'#ece3d0'},
+ {name:'Washed Navy', hex:'#233046'},
+ {name:'Forest Pine', hex:'#1f4738'},
+ {name:'Heather',     hex:'#9ca0a8'},
+ {name:'Terracotta',  hex:'#a84b36'},
+ {name:'Sage',        hex:'#788c7b'},
+ {name:'Slate Blue',  hex:'#455d78'}
 ];
 
 const METALS=[
@@ -112,16 +112,16 @@ const DUOTONES=[
 const state={
  subtab:'mockups',
  product:'tshirt',
- color:'#17181c',
- backdrop:'dark',
+ color:'#1c1d22',
+ backdrop:'studio',
  finish:'screen',
- scale:58,
+ scale:72,
  ox:0,
  oy:0,
  rot:0,
  opacity:96,
- folds:65,
- gloss:45,
+ folds:70,
+ gloss:55,
  artCv:null,
  artSource:'auto',
  dragging:false,
@@ -154,38 +154,80 @@ const state={
  metalOpacity:92
 };
 
+/* ---------- Real Studio Photo Asset Cache ---------- */
+const assetCache=new Map();
+function loadStudioImage(url){
+ if(!url)return Promise.resolve(null);
+ const hit=assetCache.get(url);
+ if(hit){
+  if(hit.img)return Promise.resolve(hit.img);
+  return hit.promise;
+ }
+ const entry={img:null,promise:null};
+ entry.promise=new Promise(res=>{
+  const im=new Image();
+  im.crossOrigin='anonymous';
+  im.onload=()=>{entry.img=im;res(im);updateMockupPreview()};
+  im.onerror=()=>res(null);
+  im.src=url+'?v=1';
+ });
+ assetCache.set(url,entry);
+ return entry.promise;
+}
+function getLoadedImg(url){
+ if(!url)return null;
+ const hit=assetCache.get(url);
+ if(hit&&hit.img)return hit.img;
+ loadStudioImage(url);
+ return null;
+}
+
 /* ---------- Artwork Capture / Sample Studio Graphic ---------- */
-function buildSampleArtwork(){
+function buildSampleArtwork(darkInk=false){
  const c=makeCv(760,760),g=c.getContext('2d');
  g.clearRect(0,0,760,760);
- // Sleek minimalist monochrome + geometric streetwear/editorial emblem
+ const ink=darkInk?'#15161b':'#f6f5f0';
+ const subInk=darkInk?'rgba(21,22,27,0.78)':'rgba(246,245,240,0.82)';
  g.save();
  g.translate(380,380);
- g.strokeStyle='#f5f3ee';g.lineWidth=14;
+ g.strokeStyle=ink;g.lineWidth=14;
  g.beginPath();g.arc(0,0,260,0,Math.PI*2);g.stroke();
  g.lineWidth=4;g.setLineDash([12,10]);
  g.beginPath();g.arc(0,0,224,0,Math.PI*2);g.stroke();
  g.setLineDash([]);
- // Aperture blades motif
  for(let i=0;i<6;i++){
   g.save();g.rotate(i*Math.PI/3);
-  g.strokeStyle='#f5f3ee';g.lineWidth=10;
+  g.strokeStyle=ink;g.lineWidth=10;
   g.beginPath();g.moveTo(0,-145);g.lineTo(95,-45);g.stroke();
   g.restore();
  }
- g.fillStyle='#f5f3ee';
+ g.fillStyle=ink;
  g.font='700 108px "Satoshi","Instrument Sans",system-ui,sans-serif';
  g.textAlign='center';g.textBaseline='middle';
  g.fillText('TOTONE',0,8);
  g.font='600 28px "JetBrains Mono",monospace';
- g.fillStyle='rgba(245,243,238,0.85)';
+ g.fillStyle=subInk;
  g.fillText('ATELIER EDITION · 01',0,110);
  g.restore();
  return c;
 }
 
-function captureActiveArtwork(){
- // Grab active layer if it has alpha transparency, otherwise grab the full composited canvas
+function isSolidBlankCanvas(cv){
+ try{
+  const g=cv.getContext('2d');
+  const w=cv.width,h=cv.height;
+  const p0=g.getImageData(Math.floor(w*0.2),Math.floor(h*0.2),1,1).data;
+  const pts=[[0.5,0.5],[0.8,0.2],[0.2,0.8],[0.8,0.8],[0.35,0.5],[0.65,0.5]];
+  for(const [ux,uy] of pts){
+   const p=g.getImageData(Math.floor(w*ux),Math.floor(h*uy),1,1).data;
+   if(Math.abs(p[0]-p0[0])+Math.abs(p[1]-p0[1])+Math.abs(p[2]-p0[2])+Math.abs(p[3]-p0[3])>8)return false;
+  }
+  return true;
+ }catch{return false}
+}
+
+function captureActiveArtwork(forceUserClick=false){
+ // Grab active layer if present
  if(typeof active!=='undefined'&&active&&active.cv){
   const c=makeCv(active.cv.width,active.cv.height);
   c.getContext('2d').drawImage(active.cv,0,0);
@@ -194,13 +236,19 @@ function captureActiveArtwork(){
  }
  const mainCv=$('c');
  if(mainCv&&mainCv.width>0&&mainCv.height>0&&typeof base!=='undefined'&&base){
+  // Never blindly cover a product mockup with an empty solid-white blank canvas!
+  const hasLayers=typeof layers!=='undefined'&&layers.length>0;
+  if(!forceUserClick&&!hasLayers&&isSolidBlankCanvas(mainCv)){
+   state.artSource='sample';
+   return null;
+  }
   const c=makeCv(mainCv.width,mainCv.height);
   c.getContext('2d').drawImage(mainCv,0,0);
   state.artCv=c;state.artSource='canvas';
   return c;
  }
- if(!state.artCv)state.artCv=buildSampleArtwork();
- return state.artCv;
+ state.artSource='sample';
+ return null;
 }
 
 /* ============================================================================
@@ -417,400 +465,258 @@ function drawPlacedArtwork(g,art,cx,cy,boxW,boxH,opts){
  g.restore();
 }
 
-/* --- Individual Product Silhouette & Lighting Renderers (Normalized 1000x1000 coord space) --- */
+/* --- Real-Photo Product Recoloring & Shading Helpers --- */
+function buildRecoloredPhoto(photoImg,maskImg,size,hexColor,glossPct,backdropKind){
+ const baseCv=makeCv(size,size),bg=baseCv.getContext('2d');
+ bg.drawImage(photoImg,0,0,size,size);
+ const pIm=bg.getImageData(0,0,size,size),pd=pIm.data;
+
+ // If no mask (e.g. poster / sticker-bg), return original photo directly!
+ if(!maskImg)return {cv:baseCv,lumData:null,maskCv:null};
+
+ const mCv=makeCv(size,size),mg=mCv.getContext('2d');
+ mg.drawImage(maskImg,0,0,size,size);
+ const md=mg.getImageData(0,0,size,size).data;
+
+ const [tr,tg,tb]=hexToRgb(hexColor);
+ const isWhiteBlank=(tr>238&&tg>238&&tb>238);
+ const isCustomBg=(backdropKind&&backdropKind!=='studio');
+ const gls=clamp(glossPct/100,0,1);
+
+ // Optional custom backdrop canvas
+ let bgData=null;
+ if(isCustomBg){
+  const bCv=makeCv(size,size),bCtx=bCv.getContext('2d');
+  drawBackdrop(bCtx,size,size,backdropKind);
+  bgData=bCtx.getImageData(0,0,size,size).data;
+ }
+
+ const outIm=bg.createImageData(size,size),od=outIm.data;
+ const lumMap=new Float32Array(size*size);
+
+ for(let i=0;i<size*size;i++){
+  const j=i*4;
+  const m=md[j]/255; // GrabCut antialiased product alpha [0..1]
+  const pr=pd[j],pg=pd[j+1],pb=pd[j+2];
+  const lum=(pr*0.299+pg*0.587+pb*0.114);
+  lumMap[i]=lum/255;
+
+  let rr=pr,rg=pg,rb=pb;
+  if(!isWhiteBlank&&m>0.004){
+   // Luminance-normalized fabric/ceramic recoloring preserving 100% real folds & seams!
+   const nLum=clamp(lum/236,0.16,1.08);
+   // Preserve crisp specular highlights (mug softbox reflection, phone rim sheen)
+   const spec=clamp((lum-240)/14,0,1)*98*gls;
+   const cr=clamp(tr*nLum+spec,0,255);
+   const cg=clamp(tg*nLum+spec,0,255);
+   const cb=clamp(tb*nLum+spec,0,255);
+   rr=lerp(pr,cr,m);rg=lerp(pg,cg,m);rb=lerp(pb,cb,m);
+  }
+
+  if(isCustomBg){
+   if(backdropKind==='transparent'){
+    od[j]=Math.round(rr);od[j+1]=Math.round(rg);od[j+2]=Math.round(rb);od[j+3]=Math.round(m*255);
+   }else{
+    od[j]=Math.round(lerp(bgData[j],rr,m));
+    od[j+1]=Math.round(lerp(bgData[j+1],rg,m));
+    od[j+2]=Math.round(lerp(bgData[j+2],rb,m));
+    od[j+3]=255;
+   }
+  }else{
+   od[j]=Math.round(rr);od[j+1]=Math.round(rg);od[j+2]=Math.round(rb);od[j+3]=255;
+  }
+ }
+ bg.putImageData(outIm,0,0);
+
+ // Also build a true alpha-channel mask canvas (RGBA where A = mask luminance) for clean clipping!
+ const alphaCv=makeCv(size,size),ag=alphaCv.getContext('2d');
+ const aIm=ag.createImageData(size,size),ad=aIm.data;
+ for(let i=0;i<size*size;i++){
+  const j=i*4;
+  ad[j]=255;ad[j+1]=255;ad[j+2]=255;ad[j+3]=md[j];
+ }
+ ag.putImageData(aIm,0,0);
+ return {cv:baseCv,lumData:lumMap,maskCv:alphaCv};
+}
+
+function buildFoldModulationCanvas(lumMap,size,strengthPct){
+ // Extracts real photographed fabric fold shadows & highlights as a multiply/soft-light map!
+ const c=makeCv(size,size),g=c.getContext('2d');
+ const im=g.createImageData(size,size),d=im.data;
+ const st=clamp(strengthPct/100,0,1);
+ for(let i=0;i<size*size;i++){
+  const j=i*4;
+  // Center around 0.90 white fabric luminance -> folds darken smoothly to ~0.72, crests stay 1.0
+  const rel=clamp(lumMap[i]/0.90,0.52,1.06);
+  const v=clamp(Math.round(lerp(1,rel,st)*255),0,255);
+  d[j]=v;d[j+1]=v;d[j+2]=v;d[j+3]=255;
+ }
+ g.putImageData(im,0,0);
+ return c;
+}
+
+/* --- Photorealistic Real-Image Product Mockup Compositor --- */
 function renderProductMockup(size=1024){
+ const prod=PRODUCTS.find(p=>p.id===state.product)||PRODUCTS[0];
  const cv=makeCv(size,size),g=cv.getContext('2d');
- drawBackdrop(g,size,size,state.backdrop);
- const art=buildPreparedArtwork(state.artCv||captureActiveArtwork(),state.finish);
- const s=size/1000;
- g.save();
- g.scale(s,s);
 
- const col=state.color;
- const [cr,cg,cb]=hexToRgb(col);
- const isDark=(cr*0.299+cg*0.587+cb*0.114)<110;
- const seamCol=isDark?'rgba(255,255,255,0.12)':'rgba(0,0,0,0.14)';
+ const photoImg=getLoadedImg(prod.img);
+ const maskImg=prod.mask?getLoadedImg(prod.mask):null;
+ if(!photoImg||(prod.mask&&!maskImg)){
+  // Clean loading placeholder while photo fetches (<100ms)
+  g.fillStyle='#14151a';g.fillRect(0,0,size,size);
+  g.fillStyle='rgba(255,255,255,0.55)';
+  g.font=`600 ${Math.round(size*0.032)}px "Satoshi",system-ui,sans-serif`;
+  g.textAlign='center';g.textBaseline='middle';
+  g.fillText(`Loading studio ${prod.name.toLowerCase()}…`,size/2,size/2);
+  return cv;
+ }
 
- if(state.product==='tshirt'||state.product==='hoodie'){
-  const isHoodie=state.product==='hoodie';
-  const body=new Path2D();
-  if(!isHoodie){
-   // Heavyweight Boxy T-Shirt Silhouette
-   body.moveTo(395,126);
-   body.quadraticCurveTo(500,175,605,126); // collar opening
-   body.lineTo(742,162); // right shoulder
-   body.lineTo(902,330); // right sleeve outer
-   body.lineTo(792,438); // right cuff
-   body.lineTo(724,358); // right armpit
-   body.lineTo(732,872); // right torso
-   body.quadraticCurveTo(500,892,268,872); // bottom hem
-   body.lineTo(276,358); // left armpit
-   body.lineTo(208,438); // left cuff
-   body.lineTo(98,330);  // left sleeve outer
-   body.lineTo(258,162); // left shoulder
-   body.closePath();
-  }else{
-   // Boxy Pullover Hoodie Silhouette
-   body.moveTo(368,176);
-   body.quadraticCurveTo(500,224,632,176);
-   body.lineTo(748,214);
-   body.lineTo(896,520);
-   body.lineTo(848,798);
-   body.lineTo(746,796);
-   body.lineTo(734,462);
-   body.lineTo(732,866);
-   body.quadraticCurveTo(500,884,268,866);
-   body.lineTo(266,462);
-   body.lineTo(254,796);
-   body.lineTo(152,798);
-   body.lineTo(104,520);
-   body.lineTo(252,214);
-   body.closePath();
-  }
+ const [cr,cg,cb]=hexToRgb(state.color);
+ const isLightProduct=(prod.kind==='poster')||((cr*0.299+cg*0.587+cb*0.114)>145&&prod.kind!=='sticker');
+ // Auto-adapt sample graphic ink color so it's always crisp & high-contrast on light OR dark products!
+ let rawArt=state.artCv;
+ if(!rawArt||state.artSource==='sample'){
+  rawArt=buildSampleArtwork(isLightProduct);
+ }
+ const art=buildPreparedArtwork(rawArt,state.finish);
 
-  // Soft studio drop shadow behind garment
-  g.save();
-  g.shadowColor='rgba(0,0,0,0.48)';g.shadowBlur=48;g.shadowOffsetY=26;
-  g.fillStyle=col;g.fill(body);
-  g.restore();
+ const {cv:recoloredCv,lumData,maskCv}=buildRecoloredPhoto(photoImg,maskImg,size,state.color,state.gloss,state.backdrop);
+ g.drawImage(recoloredCv,0,0);
 
-  // Clip strictly inside garment silhouette
-  g.save();
-  g.clip(body);
-  // Subtle 3D cylindrical torso gradient
-  const bodyGrad=g.createLinearGradient(160,0,840,0);
-  bodyGrad.addColorStop(0,shiftColor(col,-28));
-  bodyGrad.addColorStop(0.24,shiftColor(col,8));
-  bodyGrad.addColorStop(0.52,shiftColor(col,16));
-  bodyGrad.addColorStop(0.80,shiftColor(col,-6));
-  bodyGrad.addColorStop(1,shiftColor(col,-34));
-  g.fillStyle=bodyGrad;g.fillRect(0,0,1000,1000);
-  drawFabricMicroWeave(g,1000,1000,isDark?0.03:0.045);
-
-  // Place artwork cleanly on chest!
-  drawPlacedArtwork(g,art,500,isHoodie?465:445,390,410,state);
-
-  // Shade BOTH garment AND artwork together with realistic cloth folds!
-  drawClothFoldsOverlay(g,1000,1000,state.folds);
-
-  // Realistic collar rib, sleeve seams, hem stitching & hoodie kangaroo pocket
-  g.strokeStyle=seamCol;g.lineWidth=2.5;
-  if(!isHoodie){
-   // Ribbed crew neck band
-   g.fillStyle=shiftColor(col,-18);
-   g.beginPath();g.moveTo(372,118);g.quadraticCurveTo(500,196,628,118);g.lineTo(605,126);g.quadraticCurveTo(500,175,395,126);g.closePath();g.fill();
-   g.strokeStyle=seamCol;g.lineWidth=3;
-   g.beginPath();g.moveTo(374,132);g.quadraticCurveTo(500,206,626,132);g.stroke();
-   // Shoulder & bottom double stitch
-   g.setLineDash([6,4]);
-   g.beginPath();g.moveTo(270,846);g.quadraticCurveTo(500,866,730,846);g.stroke();
-   g.setLineDash([]);
-  }else{
-   // Ribbed waist hem
-   g.fillStyle=shiftColor(col,-12);
-   g.fillRect(260,806,480,82);
-   g.strokeStyle=seamCol;g.lineWidth=2;
-   for(let rx=275;rx<725;rx+=11){g.beginPath();g.moveTo(rx,808);g.lineTo(rx,880);g.stroke()}
-   // Kangaroo front pocket
-   g.fillStyle=shiftColor(col,-8);
-   g.beginPath();g.moveTo(352,630);g.lineTo(648,630);g.lineTo(686,796);g.lineTo(314,796);g.closePath();g.fill();
-   g.strokeStyle=seamCol;g.lineWidth=2.5;g.stroke();
-   // Drawstrings
-   g.strokeStyle=isDark?'rgba(235,235,240,0.55)':'rgba(30,30,36,0.45)';
-   g.lineWidth=7;g.lineCap='round';
-   g.beginPath();g.moveTo(454,230);g.quadraticCurveTo(446,315,450,378);g.stroke();
-   g.beginPath();g.moveTo(546,230);g.quadraticCurveTo(554,315,550,378);g.stroke();
-  }
-  g.restore();
-
-  // Hoodie upper hood drape drawn cleanly behind/over collar
-  if(isHoodie){
-   g.save();
-   g.fillStyle=shiftColor(col,-14);
-   g.beginPath();
-   g.moveTo(358,195);
-   g.quadraticCurveTo(332,76,500,66);
-   g.quadraticCurveTo(668,76,642,195);
-   g.quadraticCurveTo(500,256,358,195);
-   g.closePath();g.fill();
-   // Inner hood shadow cavity
-   const hc=g.createRadialGradient(500,140,18,500,160,128);
-   hc.addColorStop(0,shiftColor(col,-54));hc.addColorStop(1,shiftColor(col,-18));
-   g.fillStyle=hc;
-   g.beginPath();g.ellipse(500,152,102,62,0,0,Math.PI*2);g.fill();
-   g.strokeStyle=seamCol;g.lineWidth=2.5;g.stroke();
-   g.restore();
-  }
-
- }else if(state.product==='mug'){
-  // 11oz Glossy Ceramic Coffee Mug with TRUE Cylindrical Horizontal Wrap!
-  const mx=215,my=245,mw=460,mh=540;
-  // Ceramic Handle on right
-  g.save();
-  g.shadowColor='rgba(0,0,0,0.42)';g.shadowBlur=32;g.shadowOffsetY=18;
-  g.strokeStyle=shiftColor(col,-6);g.lineWidth=54;g.lineCap='round';
-  g.beginPath();
-  g.moveTo(mx+mw-12,my+102);
-  g.bezierCurveTo(mx+mw+185,my+88,mx+mw+185,my+428,mx+mw-12,my+420);
-  g.stroke();
-  g.shadowColor='transparent';
-  g.strokeStyle='rgba(255,255,255,0.22)';g.lineWidth=12;
-  g.beginPath();
-  g.moveTo(mx+mw+6,my+102);
-  g.bezierCurveTo(mx+mw+165,my+96,mx+mw+165,my+412,mx+mw+6,my+414);
-  g.stroke();
-  g.restore();
-
-  // Mug cylindrical body silhouette
-  const mugPath=new Path2D();
-  mugPath.moveTo(mx,my+28);
-  mugPath.quadraticCurveTo(mx+mw/2,my+66,mx+mw,my+28);
-  mugPath.lineTo(mx+mw,my+mh-28);
-  mugPath.quadraticCurveTo(mx+mw/2,my+mh+26,mx,my+mh-28);
-  mugPath.closePath();
-
-  g.save();
-  g.shadowColor='rgba(0,0,0,0.46)';g.shadowBlur=44;g.shadowOffsetY=28;
-  g.fillStyle=col;g.fill(mugPath);
-  g.restore();
-
-  g.save();
-  g.clip(mugPath);
-  // Cylindrical ceramic studio shading
-  const cgGrad=g.createLinearGradient(mx,0,mx+mw,0);
-  cgGrad.addColorStop(0,shiftColor(col,-42));
-  cgGrad.addColorStop(0.18,shiftColor(col,18));
-  cgGrad.addColorStop(0.36,shiftColor(col,34));
-  cgGrad.addColorStop(0.68,shiftColor(col,-4));
-  cgGrad.addColorStop(0.90,shiftColor(col,-36));
-  cgGrad.addColorStop(1,shiftColor(col,-54));
-  g.fillStyle=cgGrad;g.fillRect(mx,my,mw,mh+40);
-
-  // Cylindrical 3D Wrap: slice artwork into 56 vertical strips with foreshortening & curve!
-  const flat=makeCv(520,520),fg=flat.getContext('2d');
-  drawPlacedArtwork(fg,art,260,260,360,360,state);
-  const strips=64;
-  const wrapW=mw*0.86,wrapX0=mx+(mw-wrapW)/2,wrapY0=my+88,wrapH=mh-165;
-  for(let i=0;i<strips;i++){
-   const u0=i/strips,u1=(i+1)/strips,um=(u0+u1)/2;
-   const ang=(um-0.5)*Math.PI*0.88;
-   const x0=mx+mw/2+Math.sin((u0-0.5)*Math.PI*0.88)*(mw*0.48);
-   const x1=mx+mw/2+Math.sin((u1-0.5)*Math.PI*0.88)*(mw*0.48);
-   const curveY=Math.cos(ang)*16-16;
-   g.drawImage(flat,u0*520,0,(u1-u0)*520,520,x0,wrapY0+curveY,Math.max(1.2,x1-x0+0.6),wrapH);
-  }
-
-  // Glossy ceramic specular reflection strips + cylindrical shadow pass
-  const gls=clamp(state.gloss/100,0,1);
-  const spec=g.createLinearGradient(mx,0,mx+mw,0);
-  spec.addColorStop(0,'rgba(0,0,0,0.42)');
-  spec.addColorStop(0.16,'rgba(255,255,255,'+(0.05*gls).toFixed(3)+')');
-  spec.addColorStop(0.24,'rgba(255,255,255,'+(0.52*gls).toFixed(3)+')');
-  spec.addColorStop(0.32,'rgba(255,255,255,'+(0.08*gls).toFixed(3)+')');
-  spec.addColorStop(0.74,'rgba(0,0,0,0.06)');
-  spec.addColorStop(0.88,'rgba(255,255,255,'+(0.16*gls).toFixed(3)+')');
-  spec.addColorStop(1,'rgba(0,0,0,0.48)');
-  g.fillStyle=spec;g.fillRect(mx,my,mw,mh+40);
-  g.restore();
-
-  // Top ceramic rim + hollow coffee interior
-  g.save();
-  g.fillStyle=shiftColor(col,16);
-  g.beginPath();g.ellipse(mx+mw/2,my+28,mw/2,36,0,0,Math.PI*2);g.fill();
-  const inner=g.createRadialGradient(mx+mw/2,my+36,12,mx+mw/2,my+28,mw*0.48);
-  inner.addColorStop(0,shiftColor(col,-65));inner.addColorStop(1,shiftColor(col,-22));
-  g.fillStyle=inner;
-  g.beginPath();g.ellipse(mx+mw/2,my+28,mw/2-14,25,0,0,Math.PI*2);g.fill();
-  g.restore();
-
- }else if(state.product==='poster'){
-  // Museum Gallery Framed Poster with Archival Mat & Diagonal Glass Glare!
-  const fx=175,fy=105,fw=650,fh=790,bezel=32,mat=56;
-  g.save();
-  g.shadowColor='rgba(0,0,0,0.52)';g.shadowBlur=54;g.shadowOffsetY=32;g.shadowOffsetX=10;
-  g.fillStyle=col;g.fillRect(fx,fy,fw,fh);
-  g.restore();
-
-  // Beveled frame sheen
-  const fgr=g.createLinearGradient(fx,fy,fx+fw,fy+fh);
-  fgr.addColorStop(0,'rgba(255,255,255,0.18)');fgr.addColorStop(0.5,'rgba(255,255,255,0)');fgr.addColorStop(1,'rgba(0,0,0,0.3)');
-  g.fillStyle=fgr;g.fillRect(fx,fy,fw,fh);
-
-  // Archival off-white museum mat board
-  const mx=fx+bezel,my=fy+bezel,mw=fw-bezel*2,mh=fh-bezel*2;
-  g.fillStyle='#f4f1e8';g.fillRect(mx,my,mw,mh);
-  // Subtle inner bezel shadow on mat
-  g.strokeStyle='rgba(0,0,0,0.22)';g.lineWidth=4;g.strokeRect(mx+2,my+2,mw-4,mh-4);
-
-  // Artwork recessed opening
-  const ax=mx+mat,ay=my+mat,aw=mw-mat*2,ah=mh-mat*2;
-  g.save();
-  g.beginPath();g.rect(ax,ay,aw,ah);g.clip();
-  g.fillStyle='#191a1f';g.fillRect(ax,ay,aw,ah);
-  drawPlacedArtwork(g,art,ax+aw/2,ay+ah/2,aw*1.25,ah*1.25,state);
-  g.restore();
-  // Recessed mat window bevel
-  g.strokeStyle='rgba(0,0,0,0.28)';g.lineWidth=3;g.strokeRect(ax,ay,aw,ah);
-
-  // Realistic Diagonal Gallery Glass Reflection Glare!
-  const gls=clamp(state.gloss/100,0,1);
-  if(gls>0.02){
-   g.save();
-   g.beginPath();g.rect(mx,my,mw,mh);g.clip();
-   const gl=g.createLinearGradient(mx,my,mx+mw,my+mh*0.7);
-   gl.addColorStop(0,'rgba(255,255,255,0)');
-   gl.addColorStop(0.28,`rgba(255,255,255,${(0.20*gls).toFixed(3)})`);
-   gl.addColorStop(0.36,`rgba(255,255,255,${(0.04*gls).toFixed(3)})`);
-   gl.addColorStop(0.50,`rgba(255,255,255,${(0.11*gls).toFixed(3)})`);
-   gl.addColorStop(0.62,'rgba(255,255,255,0)');
-   g.fillStyle=gl;g.fillRect(mx,my,mw,mh);
-   g.restore();
-  }
-
- }else if(state.product==='tote'){
-  // Heavy Woven Cotton Canvas Tote Bag
-  // Shoulder straps
-  g.save();
-  g.strokeStyle=shiftColor(col,-10);g.lineWidth=36;g.lineCap='round';
-  g.beginPath();g.moveTo(356,330);g.bezierCurveTo(350,86,650,86,644,330);g.stroke();
-  g.strokeStyle=seamCol;g.lineWidth=2;g.setLineDash([6,4]);
-  g.beginPath();g.moveTo(356,330);g.bezierCurveTo(350,86,650,86,644,330);g.stroke();
-  g.setLineDash([]);
-  g.restore();
-
-  const bag=new Path2D();
-  bag.moveTo(230,315);bag.lineTo(770,315);
-  bag.lineTo(748,876);bag.quadraticCurveTo(500,896,252,876);bag.closePath();
-  g.save();
-  g.shadowColor='rgba(0,0,0,0.45)';g.shadowBlur=44;g.shadowOffsetY=24;
-  g.fillStyle=col;g.fill(bag);
-  g.restore();
-
-  g.save();
-  g.clip(bag);
-  const bgG=g.createLinearGradient(230,0,770,0);
-  bgG.addColorStop(0,shiftColor(col,-22));bgG.addColorStop(0.5,shiftColor(col,12));bgG.addColorStop(1,shiftColor(col,-26));
-  g.fillStyle=bgG;g.fillRect(220,310,560,600);
-  drawFabricMicroWeave(g,1000,1000,0.065);
-  drawPlacedArtwork(g,art,500,600,390,390,state);
-  drawClothFoldsOverlay(g,1000,1000,state.folds);
-  // Top hem stitch
-  g.strokeStyle=seamCol;g.lineWidth=2.5;g.setLineDash([7,5]);
-  g.beginPath();g.moveTo(230,352);g.lineTo(770,352);g.stroke();
-  g.setLineDash([]);
-  g.restore();
-
- }else if(state.product==='phone'){
-  // Matte Snap Phone Case with Raised Dual-Lens Camera Island
-  const px=286,py=112,pw=428,ph=780,rad=68;
-  g.save();
-  g.shadowColor='rgba(0,0,0,0.52)';g.shadowBlur=48;g.shadowOffsetY=28;
-  g.fillStyle=col;g.beginPath();g.roundRect(px,py,pw,ph,rad);g.fill();
-  g.restore();
-
-  g.save();
-  g.beginPath();g.roundRect(px,py,pw,ph,rad);g.clip();
-  const pg=g.createLinearGradient(px,py,px+pw,py+ph);
-  pg.addColorStop(0,shiftColor(col,18));pg.addColorStop(0.5,col);pg.addColorStop(1,shiftColor(col,-24));
-  g.fillStyle=pg;g.fillRect(px,py,pw,ph);
-  drawPlacedArtwork(g,art,500,560,360,460,state);
-  // Soft matte specular rim
-  const gls=clamp(state.gloss/100,0,1);
-  const sp=g.createLinearGradient(px,py,px+pw,py+ph*0.6);
-  sp.addColorStop(0,`rgba(255,255,255,${(0.24*gls).toFixed(3)})`);
-  sp.addColorStop(0.45,'rgba(255,255,255,0)');
-  sp.addColorStop(1,`rgba(0,0,0,${(0.22*gls).toFixed(3)})`);
-  g.fillStyle=sp;g.fillRect(px,py,pw,ph);
-  g.restore();
-
-  // Raised Camera Island (Top-Left)
-  const cx=px+32,cy=py+32,cw=162,ch=168;
-  g.save();
-  g.shadowColor='rgba(0,0,0,0.45)';g.shadowBlur=16;g.shadowOffsetY=8;
-  g.fillStyle='#121318';g.beginPath();g.roundRect(cx,cy,cw,ch,34);g.fill();
-  g.strokeStyle='rgba(255,255,255,0.16)';g.lineWidth=3;g.stroke();
-  g.shadowColor='transparent';
-  [[cx+50,cy+50],[cx+50,cy+118],[cx+116,cy+84]].forEach(([lx,ly],idx)=>{
-   const r=idx<2?26:22;
-   g.fillStyle='#242730';g.beginPath();g.arc(lx,ly,r,0,Math.PI*2);g.fill();
-   g.fillStyle='#0a0c12';g.beginPath();g.arc(lx,ly,r*0.72,0,Math.PI*2);g.fill();
-   g.fillStyle='rgba(120,175,255,0.34)';g.beginPath();g.arc(lx-5,ly-5,r*0.26,0,Math.PI*2);g.fill();
-  });
-  g.restore();
-
- }else if(state.product==='cap'){
-  // Structured Baseball / Dad Cap with Curved Crown & Brim
-  // Curved front brim
-  g.save();
-  g.shadowColor='rgba(0,0,0,0.48)';g.shadowBlur=40;g.shadowOffsetY=24;
-  g.fillStyle=shiftColor(col,-22);
-  g.beginPath();g.ellipse(500,662,330,118,0,0,Math.PI*2);g.fill();
-  g.restore();
-  // Crown dome
-  const crown=new Path2D();
-  crown.moveTo(192,630);
-  crown.bezierCurveTo(186,255,342,204,500,204);
-  crown.bezierCurveTo(658,204,814,255,808,630);
-  crown.quadraticCurveTo(500,564,192,630);
-  crown.closePath();
-
-  g.save();
-  g.shadowColor='rgba(0,0,0,0.38)';g.shadowBlur=26;g.shadowOffsetY=14;
-  g.fillStyle=col;g.fill(crown);
-  g.restore();
-
-  g.save();
-  g.clip(crown);
-  const cg=g.createRadialGradient(450,330,40,500,450,360);
-  cg.addColorStop(0,shiftColor(col,22));cg.addColorStop(0.65,col);cg.addColorStop(1,shiftColor(col,-36));
-  g.fillStyle=cg;g.fillRect(160,180,680,500);
-  drawFabricMicroWeave(g,1000,1000,0.055);
-  // Panel seam lines
-  g.strokeStyle=seamCol;g.lineWidth=2.5;
-  g.beginPath();g.moveTo(500,204);g.lineTo(500,600);g.stroke();
-  g.beginPath();g.moveTo(500,204);g.quadraticCurveTo(320,360,295,606);g.stroke();
-  g.beginPath();g.moveTo(500,204);g.quadraticCurveTo(680,360,705,606);g.stroke();
-  drawPlacedArtwork(g,art,500,425,280,220,state);
-  drawClothFoldsOverlay(g,1000,1000,state.folds*0.6);
-  g.restore();
-  // Top crown button
-  g.fillStyle=shiftColor(col,-8);g.beginPath();g.ellipse(500,204,26,12,0,0,Math.PI*2);g.fill();
-
- }else if(state.product==='sticker'){
-  // Die-Cut Glossy Vinyl Sticker with Crisp White Border & Peel Shadow!
-  const flat=makeCv(820,820),fg=flat.getContext('2d');
-  drawPlacedArtwork(fg,art,410,410,580,580,state);
-  // Build clean die-cut white vinyl outline by radial offset dilate
-  const dil=makeCv(820,820),dg=dil.getContext('2d');
-  const rad=22;
+ // 1. STICKER ON REAL ARCHITECTURAL CHARCOAL SLATE DESK
+ if(prod.kind==='sticker'){
+  const flat=makeCv(size,size),fg=flat.getContext('2d');
+  drawPlacedArtwork(fg,art,size*0.5,size*0.5,size*0.64,size*0.64,state);
+  // Crisp white die-cut vinyl border around artwork silhouette
+  const dil=makeCv(size,size),dg=dil.getContext('2d');
+  const rad=Math.max(8,Math.round(size*0.022));
   for(let a=0;a<24;a++){
    const ang=a*Math.PI*2/24;
    dg.drawImage(flat,Math.cos(ang)*rad,Math.sin(ang)*rad);
   }
   dg.globalCompositeOperation='source-in';
-  dg.fillStyle='#f9f9fb';dg.fillRect(0,0,820,820);
+  dg.fillStyle='#fafaf8';dg.fillRect(0,0,size,size);
 
   g.save();
-  g.shadowColor='rgba(0,0,0,0.48)';g.shadowBlur=38;g.shadowOffsetY=24;g.shadowOffsetX=8;
-  g.drawImage(dil,90,90);
+  g.shadowColor='rgba(0,0,0,0.55)';g.shadowBlur=size*0.04;g.shadowOffsetY=size*0.024;g.shadowOffsetX=size*0.008;
+  g.drawImage(dil,0,0);
   g.restore();
-  g.drawImage(flat,90,90);
+  g.drawImage(flat,0,0);
+
   // Glossy vinyl sheen sweep
   const gls=clamp(state.gloss/100,0,1);
   if(gls>0.02){
-   const sh=makeCv(820,820),sg=sh.getContext('2d');
+   const sh=makeCv(size,size),sg=sh.getContext('2d');
    sg.drawImage(dil,0,0);
    sg.globalCompositeOperation='source-in';
-   const gr=sg.createLinearGradient(0,0,820,820);
+   const gr=sg.createLinearGradient(0,0,size,size);
    gr.addColorStop(0,'rgba(255,255,255,0)');
-   gr.addColorStop(0.35,`rgba(255,255,255,${(0.32*gls).toFixed(3)})`);
-   gr.addColorStop(0.45,'rgba(255,255,255,0)');
-   sg.fillStyle=gr;sg.fillRect(0,0,820,820);
-   g.drawImage(sh,90,90);
+   gr.addColorStop(0.36,`rgba(255,255,255,${(0.32*gls).toFixed(3)})`);
+   gr.addColorStop(0.46,'rgba(255,255,255,0)');
+   sg.fillStyle=gr;sg.fillRect(0,0,size,size);
+   g.drawImage(sh,0,0);
   }
+  return cv;
  }
 
- g.restore();
+ // 2. GALLERY FRAMED POSTER ON SUNLIT ARCHITECTURAL WALL
+ if(prod.kind==='poster'){
+  const z=prod.zone;
+  const ax=z.x0*size,ay=z.y0*size,aw=(z.x1-z.x0)*size,ah=(z.y1-z.y0)*size;
+  g.save();
+  g.beginPath();g.rect(ax,ay,aw,ah);g.clip();
+  drawPlacedArtwork(g,art,ax+aw/2,ay+ah/2,aw*1.12,ah*1.12,state);
+  // Multiply real photographed diagonal window sunlight & subtle paper texture right over artwork!
+  if(state.folds>4){
+   g.globalCompositeOperation='multiply';
+   g.globalAlpha=clamp((state.folds/100)*0.85,0,0.85);
+   g.drawImage(photoImg,0,0,size,size);
+  }
+  // Subtle framed glass specular sheen
+  const gls=clamp(state.gloss/100,0,1);
+  if(gls>0.02){
+   g.globalCompositeOperation='screen';
+   g.globalAlpha=1;
+   const gl=g.createLinearGradient(ax,ay,ax+aw,ay+ah*0.75);
+   gl.addColorStop(0,'rgba(255,255,255,0)');
+   gl.addColorStop(0.28,`rgba(255,255,255,${(0.18*gls).toFixed(3)})`);
+   gl.addColorStop(0.36,`rgba(255,255,255,${(0.03*gls).toFixed(3)})`);
+   gl.addColorStop(0.54,`rgba(255,255,255,${(0.09*gls).toFixed(3)})`);
+   gl.addColorStop(0.68,'rgba(255,255,255,0)');
+   g.fillStyle=gl;g.fillRect(ax,ay,aw,ah);
+  }
+  g.restore();
+  return cv;
+ }
+
+ // 3. REAL CERAMIC COFFEE MUG WITH 64-STRIP CYLINDRICAL WRAP + REAL SPECULAR GLAZE!
+ if(prod.kind==='mug'){
+  const z=prod.zone;
+  const mx=z.x0*size,mw=(z.x1-z.x0)*size,my=z.y0*size,mh=(z.y1-z.y0)*size;
+  const flat=makeCv(640,640),fg=flat.getContext('2d');
+  drawPlacedArtwork(fg,art,320,320,440,440,state);
+
+  const artLayer=makeCv(size,size),ag=artLayer.getContext('2d');
+  const strips=64;
+  for(let i=0;i<strips;i++){
+   const u0=i/strips,u1=(i+1)/strips,um=(u0+u1)/2;
+   const ang=(um-0.5)*Math.PI*0.86;
+   const x0=mx+mw/2+Math.sin((u0-0.5)*Math.PI*0.86)*(mw*0.50);
+   const x1=mx+mw/2+Math.sin((u1-0.5)*Math.PI*0.86)*(mw*0.50);
+   const curveY=Math.cos(ang)*(size*0.012)-(size*0.012);
+   ag.drawImage(flat,u0*640,0,(u1-u0)*640,640,x0,my+curveY,Math.max(1.2,x1-x0+0.6),mh);
+  }
+  // Multiply real ceramic photo's cylindrical falloff shading onto artwork
+  if(lumData&&state.folds>2){
+   const foldCv=buildFoldModulationCanvas(lumData,size,state.folds*0.92);
+   ag.globalCompositeOperation='multiply';
+   ag.drawImage(foldCv,0,0);
+  }
+  // Clip strictly to real mug silhouette
+  if(maskCv){
+   ag.globalCompositeOperation='destination-in';
+   ag.drawImage(maskCv,0,0);
+  }
+  g.drawImage(artLayer,0,0);
+
+  // Restore glossy vertical studio softbox specular reflection over the printed artwork!
+  const gls=clamp(state.gloss/100,0,1);
+  if(gls>0.02){
+   g.save();
+   g.beginPath();g.rect(mx,my,mw,mh);g.clip();
+   const sp=g.createLinearGradient(mx,0,mx+mw,0);
+   sp.addColorStop(0,'rgba(0,0,0,0.18)');
+   sp.addColorStop(0.14,'rgba(255,255,255,0)');
+   sp.addColorStop(0.24,`rgba(255,255,255,${(0.42*gls).toFixed(3)})`);
+   sp.addColorStop(0.32,'rgba(255,255,255,0)');
+   sp.addColorStop(0.84,'rgba(255,255,255,0)');
+   sp.addColorStop(0.92,`rgba(255,255,255,${(0.14*gls).toFixed(3)})`);
+   sp.addColorStop(1,'rgba(0,0,0,0.22)');
+   g.fillStyle=sp;g.fillRect(mx,my,mw,mh);
+   g.restore();
+  }
+  return cv;
+ }
+
+ // 4. REAL PHOTO GARMENTS (T-Shirt, Hoodie, Tote Bag, Cap) & MATTE PHONE CASE
+ const z=prod.zone;
+ const artLayer=makeCv(size,size),ag=artLayer.getContext('2d');
+ drawPlacedArtwork(ag,art,z.cx*size,z.cy*size,z.w*size,z.h*size,state);
+
+ // Apply the real blank photo's fabric creases, seams & studio falloff right OVER the artwork!
+ if(lumData&&state.folds>2){
+  const foldCv=buildFoldModulationCanvas(lumData,size,state.folds*(isLightProduct?1.0:0.82));
+  ag.globalCompositeOperation='multiply';
+  ag.drawImage(foldCv,0,0);
+ }
+ // Clip strictly inside real product silhouette (also automatically preserves phone camera cutout!)
+ if(maskCv){
+  ag.globalCompositeOperation='destination-in';
+  ag.drawImage(maskCv,0,0);
+ }
+ g.drawImage(artLayer,0,0);
+
  return cv;
 }
 
@@ -1139,12 +1045,13 @@ function buildProductsPanel(){
    <div class="prod-sec">
     <div class="prod-row-lbl"><span>Product Color</span><input type="color" id="prod-color" value="${state.color}"></div>
     <div class="prod-swatches" id="prod-swatches">
-     ${GARMENT_SWATCHES.map(sw=>`<button type="button" class="prod-sw${sw.hex===state.color?' on':''}" data-hex="${sw.hex}" title="${sw.name}" style="background:${sw.hex}"></button>`).join('')}
+     ${GARMENT_SWATCHES.map(sw=>`<button type="button" class="prod-sw${sw.hex===state.color?' on':''}" data-hex="${sw.hex}" title="${sw.name}" style="--sw:${sw.hex};background:${sw.hex}"></button>`).join('')}
     </div>
    </div>
    <div class="up-grid" style="margin:6px 0">
     <label>Backdrop <select id="prod-backdrop">
-     <option value="dark" selected>Dark Studio</option>
+     <option value="studio" selected>Studio Original</option>
+     <option value="dark">Dark Studio</option>
      <option value="plaster">Warm Plaster</option>
      <option value="concrete">Concrete Gallery</option>
      <option value="daylight">Soft Daylight</option>
@@ -1176,7 +1083,7 @@ function buildProductsPanel(){
     <button type="button" class="pri" id="prod-brush-toggle" style="width:100%;margin-bottom:8px">Enable Recolor Brush</button>
     <div class="prod-row-lbl"><span>Brush Color</span><input type="color" id="prod-brush-color" value="${state.brushColor}"></div>
     <div class="prod-swatches" id="prod-brush-swatches">
-     ${['#c94c38','#e69d35','#2e8555','#2f6fe4','#8a4ce0','#e0569c','#ece5d5','#1c1f26'].map(hx=>`<button type="button" class="prod-sw${hx===state.brushColor?' on':''}" data-bhex="${hx}" style="background:${hx}"></button>`).join('')}
+     ${['#c94c38','#e69d35','#2e8555','#2f6fe4','#8a4ce0','#e0569c','#ece5d5','#1c1f26'].map(hx=>`<button type="button" class="prod-sw${hx===state.brushColor?' on':''}" data-bhex="${hx}" style="--sw:${hx};background:${hx}"></button>`).join('')}
     </div>
     <label>Blend <select id="prod-brush-mode">
      <option value="color" selected>Color (Keep Shading)</option>
@@ -1271,7 +1178,7 @@ function buildProductsPanel(){
  $('prod-finish')?.addEventListener('change',e=>{state.finish=e.target.value;updateMockupPreview()});
 
  // Artwork sources
- $('prod-use-canvas')?.addEventListener('click',()=>{captureActiveArtwork();updateMockupPreview();notify('Synced active canvas onto mockup',1200)});
+ $('prod-use-canvas')?.addEventListener('click',()=>{captureActiveArtwork(true);updateMockupPreview();notify('Synced active canvas onto mockup',1200)});
  $('prod-sample-art')?.addEventListener('click',()=>{state.artCv=buildSampleArtwork();state.artSource='sample';updateMockupPreview();notify('Loaded studio sample graphic',1200)});
  $('prod-upload-art')?.addEventListener('click',()=>$('prod-art-file')?.click());
  $('prod-art-file')?.addEventListener('change',e=>{
@@ -1394,7 +1301,11 @@ function buildProductsPanel(){
  });
 
  setupRecolorCanvasHooks();
- state.artCv=buildSampleArtwork();
+ state.artSource='sample';
+ state.artCv=buildSampleArtwork(false);
+ // Preload active product blank right away
+ loadStudioImage(PRODUCTS[0].img);
+ loadStudioImage(PRODUCTS[0].mask);
  updateMockupPreview();
  updateMetallicPreview();
 }
@@ -1428,7 +1339,7 @@ function init(){
   btn.addEventListener('click',()=>{
    buildProductsPanel();
    setTimeout(()=>{
-    if(typeof base!=='undefined'&&base&&state.artSource!=='upload')captureActiveArtwork();
+    if(state.artSource==='auto')captureActiveArtwork(false);
     updateMockupPreview();
     updateMetallicPreview();
    },30);
