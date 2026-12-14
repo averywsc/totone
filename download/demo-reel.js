@@ -349,30 +349,23 @@ async function initDemoAndCompare(){
   loadImg('/download/media/bali-2.jpg?v=2')
  ]);
 
- /* --- A. Pre-render real processed keyframes for silky 60fps demo reel --- */
- const bali1Raw=processPhoto(bali1,680,453,{ev:-0.25,shLift:0,sat:0.92,con:0.95});
- const bali1Dev=processPhoto(bali1,680,453,{ev:0.58,shLift:0.94,hiRec:0.42,sat:1.30,con:1.12,warm:0.24});
-
- const bali2Base=processPhoto(bali2,520,520,{ev:0.06,shLift:0.22,sat:1.06,con:1.04});
- const bali2Pol=processPhoto(bali2,520,520,{ev:0.24,shLift:0.46,sat:1.05,con:1.08,warm:0.26,polaroid:0.92,leak:0.88});
-
- const sg1Dev=processPhoto(sg1,680,453,{ev:0.28,shLift:0.55,sat:1.28,con:1.14});
- const sg1Fish=processPhoto(sg1,680,453,{ev:0.34,shLift:0.64,sat:1.34,con:1.16,fisheye:1.0});
-
- const sg2Dev=processPhoto(sg2,680,453,{ev:0.34,shLift:0.62,hiRec:0.25,sat:1.24,con:1.14});
-
- const histBefore=computeHistogram(bali1Raw);
- const histAfter=computeHistogram(bali1Dev);
-
- // Pre-compute ASCII character luminance grid from Marina Bay Sands night photo
- const ascCols=86,ascRows=46;
- const tmp=document.createElement('canvas');tmp.width=ascCols;tmp.height=ascRows;
- const tg=tmp.getContext('2d');tg.drawImage(sg2Dev,0,0,ascCols,ascRows);
- const ascData=tg.getImageData(0,0,ascCols,ascRows).data;
- const ascChars=' .:-=+*#%@';
-
  const cv=$('demo-canvas');
  if(cv){
+  /* --- A. Pre-render real processed keyframes for legacy canvas demo reel --- */
+  const bali1Raw=processPhoto(bali1,680,453,{ev:-0.25,shLift:0,sat:0.92,con:0.95});
+  const bali1Dev=processPhoto(bali1,680,453,{ev:0.58,shLift:0.94,hiRec:0.42,sat:1.30,con:1.12,warm:0.24});
+  const bali2Base=processPhoto(bali2,520,520,{ev:0.06,shLift:0.22,sat:1.06,con:1.04});
+  const bali2Pol=processPhoto(bali2,520,520,{ev:0.24,shLift:0.46,sat:1.05,con:1.08,warm:0.26,polaroid:0.92,leak:0.88});
+  const sg1Dev=processPhoto(sg1,680,453,{ev:0.28,shLift:0.55,sat:1.28,con:1.14});
+  const sg1Fish=processPhoto(sg1,680,453,{ev:0.34,shLift:0.64,sat:1.34,con:1.16,fisheye:1.0});
+  const sg2Dev=processPhoto(sg2,680,453,{ev:0.34,shLift:0.62,hiRec:0.25,sat:1.24,con:1.14});
+  const histBefore=computeHistogram(bali1Raw);
+  const histAfter=computeHistogram(bali1Dev);
+  const ascCols=86,ascRows=46;
+  const tmp=document.createElement('canvas');tmp.width=ascCols;tmp.height=ascRows;
+  const tg=tmp.getContext('2d');tg.drawImage(sg2Dev,0,0,ascCols,ascRows);
+  const ascData=tg.getImageData(0,0,ascCols,ascRows).data;
+  const ascChars=' .:-=+*#%@';
   const ctx=cv.getContext('2d');
   const W=1280,H=768;
   cv.width=W;cv.height=H;
@@ -798,10 +791,119 @@ function initVisualEffects(){
  }
 }
 
+function initShowcaseVideos(){
+ const vids=[
+  {id:'dl-flow-vid',prog:'dl-flow-prog'},
+  {id:'dl-mob-vid',prog:'dl-mob-prog'}
+ ];
+ const syncIcons=vid=>{
+  const card=vid.closest('.dl-vid-card');
+  if(card)card.classList.toggle('is-paused',vid.paused);
+  document.querySelectorAll(`[data-vc-play="${vid.id}"]`).forEach(btn=>{
+   btn.querySelector('.ic-pause')?.toggleAttribute('hidden',vid.paused);
+   btn.querySelector('.ic-play')?.toggleAttribute('hidden',!vid.paused);
+  });
+  document.querySelectorAll(`[data-vc-mute="${vid.id}"]`).forEach(btn=>{
+   btn.querySelector('.ic-muted')?.toggleAttribute('hidden',!vid.muted);
+   btn.querySelector('.ic-sound')?.toggleAttribute('hidden',vid.muted);
+  });
+ };
+
+ const togglePlay=vid=>{
+  if(vid.paused)vid.play().catch(()=>{});
+  else vid.pause();
+ };
+
+ const toggleMute=vid=>{
+  const nextMuted=!vid.muted;
+  // Mute the other showcase video when unmuting this one
+  if(!nextMuted){
+   vids.forEach(o=>{
+    if(o.id!==vid.id){
+     const ov=$(o.id);if(ov){ov.muted=true;syncIcons(ov)}
+    }
+   });
+  }
+  vid.muted=nextMuted;
+  if(vid.paused)vid.play().catch(()=>{});
+  syncIcons(vid);
+ };
+
+ const io=('IntersectionObserver' in window)?new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+   const v=en.target;
+   if(en.isIntersecting){
+    if(v.dataset.userPaused!=='1')v.play().catch(()=>{});
+   }else{
+    v.pause();
+   }
+  });
+ },{threshold:0.2}):null;
+
+ vids.forEach(({id,prog})=>{
+  const vid=$(id);if(!vid)return;
+  const bar=$(prog);
+  vid.addEventListener('play',()=>syncIcons(vid));
+  vid.addEventListener('pause',()=>syncIcons(vid));
+  vid.addEventListener('volumechange',()=>syncIcons(vid));
+  vid.addEventListener('timeupdate',()=>{
+   if(bar&&vid.duration>0){
+    bar.style.width=((vid.currentTime/vid.duration)*100).toFixed(2)+'%';
+   }
+  });
+  vid.addEventListener('click',()=>{
+   const willPause=!vid.paused;
+   vid.dataset.userPaused=willPause?'1':'0';
+   togglePlay(vid);
+  });
+  document.querySelectorAll(`[data-vc-play="${id}"]`).forEach(btn=>{
+   btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    vid.dataset.userPaused=!vid.paused?'1':'0';
+    togglePlay(vid);
+   });
+  });
+  document.querySelectorAll(`[data-vc-mute="${id}"]`).forEach(btn=>{
+   btn.addEventListener('click',e=>{e.stopPropagation();toggleMute(vid)});
+  });
+  document.querySelectorAll(`[data-vc-fs="${id}"]`).forEach(btn=>{
+   btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(vid.requestFullscreen)vid.requestFullscreen().catch(()=>{});
+    else if(vid.webkitEnterFullscreen)vid.webkitEnterFullscreen();
+   });
+  });
+  syncIcons(vid);
+  if(io)io.observe(vid);
+  vid.play().catch(()=>{});
+ });
+
+ // Smooth scroll-linked fluid cinema scale/depth on the hero video stage
+ const para=$('dl-cinema-parallax');
+ if(para&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  let raf=0;
+  const onScroll=()=>{
+   if(raf)return;
+   raf=requestAnimationFrame(()=>{
+    raf=0;
+    const p=clamp(window.scrollY/680,0,1);
+    const sc=(1-p*0.042).toFixed(4);
+    const ty=(p*14).toFixed(1);
+    para.style.transform=`translate3d(0,${ty}px,0) scale(${sc})`;
+   });
+  };
+  window.addEventListener('scroll',onScroll,{passive:true});
+ }
+
+ // Wire Mobile PWA CTA to same install prompt
+ $('mob-pwa-btn')?.addEventListener('click',()=>$('pwa-install-btn')?.click());
+}
+
 function boot(){
  initTheme();
  initPlatformCards();
  initVisualEffects();
+ initShowcaseVideos();
  initDemoAndCompare().catch(err=>console.error('Demo load error:',err));
 }
 

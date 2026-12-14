@@ -292,7 +292,60 @@ $('set-tabs')?.addEventListener('click',e=>{
  document.querySelectorAll('#set-tabs button').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.set-pane').forEach(p=>p.hidden=p.id!=='st-'+b.dataset.st);
  if(b.dataset.st==='workflow')updateStorageInfo();
+ if(b.dataset.st==='notes')renderPatchNotesInSettings($('set-notes-q')?.value||'');
 });
+
+function parsePatchNotesBlocks(){
+ const raw=($('patch-notes-text')?.textContent||'').trim();
+ if(!raw)return [];
+ const blocks=[];
+ let cur=null;
+ raw.split(/\r?\n/).forEach(line=>{
+  const t=line.trim();
+  if(!t)return;
+  if(/^v\d+\.\d+/i.test(t)){
+   cur={ver:t,items:[]};
+   blocks.push(cur);
+  }else if(cur){
+   const cleaned=t.replace(/^[-•*]\s*/,'');
+   if(cleaned)cur.items.push({sub:line.startsWith('  '),text:cleaned});
+  }
+ });
+ return blocks;
+}
+
+function renderPatchNotesInSettings(query=''){
+ const host=$('set-notes-list');if(!host)return;
+ const q=String(query||'').trim().toLowerCase();
+ const blocks=parsePatchNotesBlocks();
+ const escH=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+ const filtered=blocks.map((b,idx)=>{
+  if(!q)return {...b,isLatest:idx===0};
+  const verHit=b.ver.toLowerCase().includes(q);
+  const items=verHit?b.items:b.items.filter(it=>it.text.toLowerCase().includes(q));
+  if(!verHit&&!items.length)return null;
+  return {ver:b.ver,items,isLatest:idx===0};
+ }).filter(Boolean);
+
+ if(!filtered.length){
+  host.innerHTML='<p class="note" style="padding:12px 4px">No patch notes matched your filter.</p>';
+  return;
+ }
+ host.innerHTML=filtered.map(b=>`
+  <article class="pn-card${b.isLatest?' is-latest':''}">
+   <div class="pn-card-head">
+    <strong>${escH(b.ver)}</strong>
+    ${b.isLatest?'<span class="pn-tag">Latest</span>':''}
+   </div>
+   <ul class="pn-list">
+    ${b.items.map(it=>`<li class="${it.sub?'pn-sub':''}">${escH(it.text)}</li>`).join('')}
+   </ul>
+  </article>
+ `).join('');
+}
+
+$('set-notes-q')?.addEventListener('input',e=>renderPatchNotesInSettings(e.target.value));
+renderPatchNotesInSettings('');
 
 function updateStorageInfo(){
  const el=$('set-storage-info');if(!el)return;

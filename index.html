@@ -55,7 +55,7 @@
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
 <link rel="stylesheet" href="css/studio-pro-ui.css?v=55">
-<link rel="stylesheet" href="css/studio-v2.css?v=26">
+<link rel="stylesheet" href="css/studio-v2.css?v=27">
 </head>
 <body class="ui-v2 is-home">
 <header>
@@ -2553,6 +2553,7 @@
 <button type="button" data-st="workflow">Workflow &amp; Export</button>
 <button type="button" data-st="scripts">Plugins &amp; Scripts</button>
 <button type="button" data-st="keys">Shortcuts</button>
+<button type="button" data-st="notes">Patch Notes</button>
 </div>
 <div class="set-pane" id="st-theme">
 <div class="ui-mode-seg" id="set-ui-mode" role="group" aria-label="Interface style">
@@ -2623,6 +2624,13 @@
 <input type="search" id="set-key-q" placeholder="Filter shortcuts (e.g. zoom, mask, copy, settings…)">
 <div id="set-key-list" class="key-list"></div>
 </div>
+<div class="set-pane" id="st-notes" hidden>
+<div class="pn-head-row">
+ <input type="search" id="set-notes-q" placeholder="Filter patch notes (e.g. RAW, LUT, Merch, ASCII, Mobile…)" style="flex:1;min-width:0">
+ <span class="pn-ver-pill">v17.1.0</span>
+</div>
+<div id="set-notes-list" class="pn-cards"></div>
+</div>
 <div class="bar set-foot"><a id="set-credit" href="https://averybeuth.xyz" target="_blank" rel="noopener noreferrer">averybeuth.xyz</a><span class="sp"></span><button type="button" id="set-close" class="pri">Done</button></div>
 </dialog>
 <dialog id="sessions-dialog" class="studio-dialog" aria-label="Previous Sessions">
@@ -2645,7 +2653,34 @@
 </dialog>
 <dialog id="patch-notes-dialog" class="studio-dialog" aria-label="Patch Notes">
 <h2>Patch Notes</h2>
-<pre id="patch-notes-text" class="patch-notes-pre">v16.0.0
+<pre id="patch-notes-text" class="patch-notes-pre">v17.1.0
+- Settings Patch Notes Tab: Browse and search every Totone Studio release right inside Settings -> Patch Notes
+- Mobile Split-View Canvas & Smooth Touch Scrolling: Opening any mobile editing drawer now automatically shrinks the photo cleanly above the panel so both remain 100% visible, with buttery single-finger momentum scrolling across the homepage, drawers, and dialogs
+
+v17.0.0
+- Pro Retouch & Smart Object Eraser (Edit -> Retouch): Multi-scale content-aware object removal with texture synthesis, 1-click seamless Spot Heal, and aligned Clone Stamp with live source reticle
+- Cinema Scopes & 3D .cube LUT Engine (Color -> Scopes & LUT): Live RGB Parade, IRE Luma Waveform, Rec.709 Vectorscope with Skin-Tone I-Line, RGB Clipping Histogram, 8 Cinema 3D LUTs, custom .cube import, and 33^3 .cube export for DaVinci Resolve / Premiere / Lightroom
+- Multi-Photo Batch Studio & .ZIP Export (Edit -> Batch): Sync cinema looks, crops, resize, Gallery/Polaroid/35mm frames & watermarks across 100+ photos at once with offline .ZIP download
+- Refreshed Download Showcase Page & Desktop v17.0 Packaging (.psd & .cube OS file associations + bundled mockup assets)
+
+v16.9.0 - v16.9.1
+- Full App Codebase & Visual QA Audit: Zero-overlap stage HUD & EXIF bar, alpha-preserving real-photo garment compositing, Paper Light contrast polish, 6-color WCAG-checked Brand Kit extraction, 1-click Homepage Quick Launch & native mobile header/drawer overhaul
+
+v16.8.0
+- Real-Photo Products & Merch Mockups: 8 commercial studio blank photographs with OpenCV GrabCut antialiased masks (T-Shirt, Hoodie, 3D Wrapped Mug, Gallery Poster, Tote, Phone Case, Cap, Die-Cut Sticker)
+- ASCII Studio Video Upgrade: Upload videos or use Demo Clip, Color Restriction (2-32 max colors or custom allowed palettes), Video Object Selection (Click Object, Drag Box, Auto-Detect Moving Object, Click BG Remove) & direct .WebM recording
+
+v16.7.0
+- Creative Suite Expansion: Totone Vector (Bézier SVG logo studio & Booleans), Totone Type Lab (variable font axes, 3D extrude, curved paths & foil type), and Totone Palette & Brand Kit (K-Means++ photo extraction, WCAG 2.1 contrast checker & 1920x1080 Brand Sheet generator)
+
+v16.6.0
+- Products, Recolor & Metallic Studio: Interactive HSL Recolor Brush, Selective Color Swap, Brand Duotone, 7 procedural Metallic & Foil textures with 3D bevel, 10 architectural studio overlays, and 3D Depth-Aware Relight & Specular Highlights powered by Depth Anything V2
+
+v16.5.0 - v16.5.5
+- Astrophotography & Stacking Studio (Kappa-Sigma stack, Dark/Flat/Bias calibration, 2D DBE, SCNR, Arcsinh stretch & Star Reduction)
+- 1-Click Start New Project, Unlimited Multi-Photo Interactive Photo Boards, Satoshi typography & real Canon EOS 70D photography samples
+
+v16.0.0
 - Totone Photo &amp; RAW App Edition (Installable PWA + Native Electron Desktop App)
   - Real Camera RAW Photo Decoder &amp; 16-bit Linear Develop Studio (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW, TIFF): binary EXIF parser, linear Bayer DNG demosaic, full-res RAW preview extraction, linear EV/Highlights/Shadows/Whites/Blacks, Kelvin White Balance presets, 7 Camera Profiles, ACES Filmic roll-off, Chroma &amp; Luma Denoise, Chromatic Aberration, Lens Vignette &amp; built-in 16-bit HDR Sample RAW
   - Dedicated Photo &amp; RAW Darkroom Mode (Alt+2): clutter-free photography workspace with floating live EXIF HUD bar and instant Before/After &amp; Polaroid shortcuts
@@ -3914,7 +3949,7 @@ v1.0.0
 <script defer src="js/studio-lightroom.js"></script>
 <script defer src="js/studio-ai.js?v=933"></script>
 <script defer src="js/studio-pro.js"></script>
-<script defer src="js/studio-settings.js?v=155"></script>
+<script defer src="js/studio-settings.js?v=156"></script>
 <script defer src="js/studio-magic.js?v=97"></script>
 <script defer src="js/studio-power.js"></script>
 <script defer src="js/studio-overlays.js?v=166"></script>

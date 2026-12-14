@@ -1,12 +1,12 @@
 /* Totone PWA Offline Service Worker (Network-First so updates apply immediately, offline cache fallback) */
-const CACHE='totone-app-v17.0.1';
+const CACHE='totone-app-v17.3';
 const CORE=[
- './','./index.html','./download/','./download/index.html','./download/download.css?v=8','./download/demo-reel.js?v=9','./download/icon.ico','./download/media/singapore-1.jpg?v=2','./download/media/singapore-2.jpg?v=2','./download/media/bali-1.jpg?v=2','./download/media/bali-2.jpg?v=2','./manifest.json','./icon.svg?v=3','./icon-512.png?v=3','./icon-192.png?v=3','./og-preview.png',
- './css/core.css?v=5','./css/studio.css?v=4','./css/studio-pro-ui.css?v=55','./css/studio-v2.css?v=26','./css/seo-landing.css',
+ './','./index.html','./download/','./download/index.html','./download/download.css?v=10','./download/demo-reel.js?v=11','./download/icon.ico','./download/media/singapore-1.jpg?v=2','./download/media/singapore-2.jpg?v=2','./download/media/bali-1.jpg?v=2','./download/media/bali-2.jpg?v=2','./manifest.json','./icon.svg?v=3','./icon-512.png?v=3','./icon-192.png?v=3','./og-preview.png',
+ './css/core.css?v=5','./css/studio.css?v=4','./css/studio-pro-ui.css?v=55','./css/studio-v2.css?v=27','./css/seo-landing.css',
  './js/seo-landing.js',
  './js/core.js?v=161','./js/studio-canva.js?v=98','./js/studio-ps.js?v=130','./js/studio-ux.js?v=122',
  './js/studio-lightroom.js','./js/studio-ai.js?v=933','./js/studio-pro.js',
- './js/studio-settings.js?v=155','./js/studio-magic.js?v=97','./js/studio-power.js',
+ './js/studio-settings.js?v=156','./js/studio-magic.js?v=97','./js/studio-power.js',
  './js/studio-overlays.js?v=166','./js/studio-lab10.js','./js/studio-polish.js?v=124',
  './js/studio-cutout-pro.js?v=121','./js/studio-sessions.js?v=86','./js/studio-pages.js?v=88',
  './js/studio-ultimate.js?v=99','./js/studio-nextgen.js?v=941','./js/studio-wave6.js',

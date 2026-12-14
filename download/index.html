@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Download Totone Studio - Free Photo, RAW &amp; Design Studio</title>
-<meta name="description" content="Download Totone Studio for Windows, macOS, Linux, or install instantly as a web app. Photo editing, 16-bit Camera RAW, Polaroid film, design layers, and local WebGPU AI with zero uploads.">
+<meta name="description" content="Download Totone Studio for Windows, macOS, Linux, or install instantly on mobile. 16-bit Camera RAW, Cinema Scopes & .cube LUTs, Pro Retouch, Real-Photo Merch Mockups, Vector & ASCII Video — 100% local and free.">
 <link rel="canonical" href="https://totone.averybeuth.xyz/download/">
 <meta property="og:title" content="Download Totone Studio - Free Photo, RAW &amp; Design Studio">
-<meta property="og:description" content="Free local desktop &amp; installable photo darkroom with 16-bit Camera RAW, Polaroid film overlays, 52 live FX, ASCII Studio, and local WebGPU AI.">
+<meta property="og:description" content="Free local desktop &amp; mobile creative studio with 16-bit Camera RAW, Cinema Scopes, Pro Retouch, Merch Mockups, ASCII Video &amp; WebGPU AI.">
 <meta property="og:image" content="https://totone.averybeuth.xyz/og-preview.png">
 <meta name="theme-color" content="#0b0b0e">
 <link rel="manifest" href="/manifest.json">
@@ -25,7 +25,7 @@
  if(s&&s.bg){document.documentElement.style.background=s.bg;document.documentElement.style.setProperty('--v2-void',s.bg)}
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="/download/download.css?v=8">
+<link rel="stylesheet" href="/download/download.css?v=10">
 </head>
 <body>
 <div class="dl-bg-aura" aria-hidden="true"></div>
@@ -33,9 +33,10 @@
 <!-- Full-Width Floating Frosted Top Bar -->
 <div class="dl-nav-wrap">
  <nav class="dl-nav" aria-label="Primary navigation">
-  <a class="dl-brand" href="/">Totone Studio</a>
+  <a class="dl-brand" href="/"><img src="/icon.svg?v=3" alt="" width="24" height="24"><span>Totone Studio</span></a>
   <div class="dl-nav-links">
-   <a href="#demo">Demo</a>
+   <a href="#cinema">Showcase</a>
+   <a href="#mobile">Mobile</a>
    <a href="#platforms">Download</a>
    <a href="#compare">Compare</a>
   </div>
@@ -51,45 +52,90 @@
 
 <main class="dl-main">
 
- <!-- Minimal Hero with Sculptural Brand Icon & 1-Click Download -->
- <section class="dl-hero dl-reveal is-in">
-  <div class="dl-hero-icon-wrap" aria-hidden="true">
-   <div class="dl-hero-icon-glow"></div>
-   <img class="dl-hero-icon" src="/icon.svg?v=3" alt="Totone Studio Icon" width="76" height="76">
+ <!-- FULL-BLEED CINEMATIC VIDEO HERO (The Main Event!) -->
+ <section class="dl-cinema-hero" id="cinema" aria-label="Totone Studio showcase">
+  <div class="dl-cinema-top dl-stagger dl-s1">
+   <div class="dl-cinema-headline">
+    <span class="dl-eyebrow">Totone Studio v17.1 · 100% Local &amp; Free</span>
+    <h1>Edit, grade, and design anywhere.</h1>
+   </div>
+   <div class="dl-cinema-ctas">
+    <a class="dl-btn-pri dl-btn-lg dl-btn-prism" id="hero-dl-btn" href="/download/Totone-Studio-Installer.bat" download="Totone-Studio-Installer.bat">Download for Windows</a>
+    <a class="dl-btn-sec dl-btn-lg" id="hero-shortcut-btn" href="/download/Create-Totone-Shortcut.bat" download="Create-Totone-Shortcut.bat">Add Desktop Shortcut</a>
+   </div>
   </div>
-  <h1>Edit, grade, and design anywhere.</h1>
-  <p class="dl-hero-sub">16-bit Camera RAW, Cinema Scopes &amp; .cube LUTs, Pro Retouch, Real-Photo Merch Mockups, 3D Depth Relight, Vector, ASCII Video, and Batch ZIP — 100% local, free, zero accounts.</p>
-  <div class="dl-hero-acts">
-   <a class="dl-btn-pri dl-btn-lg dl-btn-prism" id="hero-dl-btn" href="/download/Totone-Studio-Installer.bat" download="Totone-Studio-Installer.bat">Download for Windows</a>
-   <a class="dl-btn-sec dl-btn-lg" id="hero-shortcut-btn" href="/download/Create-Totone-Shortcut.bat" download="Create-Totone-Shortcut.bat">Add Desktop Shortcut</a>
+
+  <!-- Massive Edge-to-Edge Cinema Video Stage -->
+  <div class="dl-cinema-stage-wrap dl-stagger dl-s2" id="dl-cinema-parallax">
+   <div class="dl-cinema-halo" aria-hidden="true"></div>
+   <div class="dl-cinema-shell dl-vid-card" data-vid-wrap="flow">
+    <video id="dl-flow-vid" class="dl-cinema-video" src="/download/media/totone-flow.mp4" autoplay muted loop playsinline preload="auto" aria-label="Totone Studio full showcase video"></video>
+
+    <!-- Subtle bottom cinema scrim + crisp floating HUD -->
+    <div class="dl-cinema-hud">
+     <div class="dl-cinema-caption">
+      <span class="dl-live-dot" aria-hidden="true"></span>
+      <span id="hero-dl-note">16-bit RAW · Cinema Scopes · Pro Retouch · Merch · ASCII Video</span>
+     </div>
+
+     <div class="dl-vid-ctrl" aria-label="Showcase video controls">
+      <button type="button" class="dl-vc-btn" data-vc-play="dl-flow-vid" aria-label="Pause or play video" title="Play / Pause">
+       <svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+       <svg class="ic-play" viewBox="0 0 24 24" hidden><path d="M6 4l14 8-14 8z"/></svg>
+      </button>
+      <button type="button" class="dl-vc-btn" data-vc-mute="dl-flow-vid" aria-label="Toggle sound" title="Sound On / Off">
+       <svg class="ic-muted" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>
+       <svg class="ic-sound" viewBox="0 0 24 24" hidden><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/></svg>
+      </button>
+      <button type="button" class="dl-vc-btn" data-vc-fs="dl-flow-vid" aria-label="Fullscreen" title="Fullscreen">
+       <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+     </div>
+    </div>
+
+    <div class="dl-vid-prog"><i id="dl-flow-prog"></i></div>
+   </div>
   </div>
-  <p class="dl-hero-note" id="hero-dl-note">Double-click to install and pin Totone Studio to your Desktop &amp; Start Menu</p>
  </section>
 
- <!-- Compact Centered Demo Video with Reactive Ambient Halo -->
- <section class="dl-demo-sec dl-reveal is-in" id="demo" aria-label="Interactive product demo">
-  <div class="dl-demo-halo" id="demo-halo" aria-hidden="true"></div>
-  <div class="dl-demo-frame">
-   <div class="dl-win-bar">
-    <div class="dl-win-left">
-     <span class="dl-win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-     <div class="dl-win-menus">
-      <span>File</span><span>Edit</span><span>Photo</span><span>Film &amp; FX</span><span>AI</span><span>Workspace</span><span>View</span>
+ <!-- FULL-SCALE MOBILE CINEMA FEATURE (Totone-Studio-Mobile.mp4) -->
+ <section class="dl-band dl-reveal" id="mobile" aria-label="Totone Studio mobile app showcase">
+  <div class="dl-mob-showcase dl-sheen-card">
+   <div class="dl-mob-stage-col">
+    <div class="dl-phone-glow" aria-hidden="true"></div>
+    <div class="dl-phone-frame dl-vid-card" data-vid-wrap="mobile">
+     <div class="dl-phone-island" aria-hidden="true"></div>
+     <div class="dl-phone-screen">
+      <video id="dl-mob-vid" class="dl-showcase-vid" src="/download/media/totone-mobile.mp4" autoplay muted loop playsinline preload="auto" aria-label="Totone Studio mobile showcase video"></video>
+      <div class="dl-vid-ctrl dl-vid-ctrl-sm" aria-label="Mobile video controls">
+       <button type="button" class="dl-vc-btn" data-vc-play="dl-mob-vid" aria-label="Pause or play mobile video" title="Play / Pause">
+        <svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        <svg class="ic-play" viewBox="0 0 24 24" hidden><path d="M6 4l14 8-14 8z"/></svg>
+       </button>
+       <button type="button" class="dl-vc-btn" data-vc-mute="dl-mob-vid" aria-label="Toggle mobile video sound" title="Sound On / Off">
+        <svg class="ic-muted" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>
+        <svg class="ic-sound" viewBox="0 0 24 24" hidden><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/></svg>
+       </button>
+      </div>
+      <div class="dl-vid-prog"><i id="dl-mob-prog"></i></div>
      </div>
     </div>
    </div>
 
-   <div class="dl-demo-stage" title="Click to play or pause">
-    <canvas id="demo-canvas" width="1280" height="768" aria-label="Totone Studio animated demo"></canvas>
+   <div class="dl-mob-copy">
+    <span class="dl-eyebrow">Mobile &amp; Tablet Edition</span>
+    <h2>The full studio, built to feel native on your phone.</h2>
+    <p>Open any drawer on mobile and your image smoothly scales above it so nothing is ever blocked. Pin it to your Home Screen for full offline editing anywhere.</p>
+    <ul class="dl-mob-feats">
+     <li><span>Non-blocking split-view</span> — see your full image and tools simultaneously</li>
+     <li><span>Silky touch scrolling</span> — effortless momentum swiping across every panel</li>
+     <li><span>Desktop-class tools</span> — RAW, Polaroid, ASCII Video, Retouch &amp; Merch</li>
+    </ul>
+    <div class="dl-mob-acts">
+     <a class="dl-btn-pri dl-btn-lg dl-btn-prism" href="/">Open Mobile Studio</a>
+     <button type="button" class="dl-btn-sec dl-btn-lg" id="mob-pwa-btn">Add to Home Screen</button>
+    </div>
    </div>
-  </div>
-
-  <div class="dl-chapters" role="tablist" aria-label="Demo chapters">
-   <button type="button" class="dl-chap on">Camera RAW</button>
-   <button type="button" class="dl-chap">Polaroid &amp; Film</button>
-   <button type="button" class="dl-chap">Optical Fisheye</button>
-   <button type="button" class="dl-chap">ASCII &amp; AI</button>
-   <button type="button" class="dl-chap">9 Themes</button>
   </div>
  </section>
 
@@ -97,11 +143,10 @@
  <section class="dl-band dl-reveal" id="platforms">
   <div class="dl-sec-head">
    <h2>Get Totone Studio</h2>
-   <p>Run as a standalone desktop darkroom or install directly from your browser.</p>
+   <p>Run as a standalone desktop darkroom or install straight from your browser.</p>
   </div>
 
-  <div class="dl-plat-grid">
-   <!-- Windows -->
+  <div class="dl-plat-grid dl-stagger-grid">
    <div class="dl-plat-card dl-sheen-card" id="card-win">
     <div class="dl-plat-top">
      <img class="dl-plat-app-ic" src="/icon.svg?v=3" alt="" width="42" height="42">
@@ -116,7 +161,6 @@
     </div>
    </div>
 
-   <!-- macOS & Linux -->
    <div class="dl-plat-card dl-sheen-card" id="card-mac">
     <div class="dl-plat-top">
      <div class="dl-plat-ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
@@ -133,7 +177,6 @@
     </div>
    </div>
 
-   <!-- Instant PWA -->
    <div class="dl-plat-card dl-sheen-card" id="card-pwa">
     <div class="dl-plat-top">
      <div class="dl-plat-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
@@ -148,7 +191,7 @@
    </div>
   </div>
 
-  <p class="dl-formats-line"><strong>Supported RAW &amp; Formats</strong> DNG &nbsp; CR2 &nbsp; CR3 &nbsp; NEF &nbsp; ARW &nbsp; RAF &nbsp; ORF &nbsp; RW2 &nbsp; TIFF &nbsp; PSD &nbsp; CUBE &nbsp; SVG &nbsp; TOTONE</p>
+  <p class="dl-formats-line"><strong>Supported Formats</strong> DNG &nbsp; CR2 &nbsp; CR3 &nbsp; NEF &nbsp; ARW &nbsp; RAF &nbsp; ORF &nbsp; RW2 &nbsp; TIFF &nbsp; PSD &nbsp; CUBE &nbsp; SVG &nbsp; TOTONE</p>
  </section>
 
  <!-- Interactive Before / After -->
@@ -162,7 +205,7 @@
    </div>
    <div class="dl-ba-info dl-sheen-card">
     <h3>Drag to compare live</h3>
-    <p>Recover blown highlights in linear 16-bit space, layer authentic Polaroid 600 light leaks and grain, or test cinema fisheye optics with 60-step undo.</p>
+    <p>Recover highlights in linear 16-bit space, layer authentic Polaroid 600 light leaks and grain, or test 8mm optical fisheye with 60-step undo.</p>
     <div class="dl-ba-modes" id="ba-modes">
      <button type="button" class="on" data-bam="raw">RAW Develop</button>
      <button type="button" data-bam="polaroid">Polaroid SX-70</button>
@@ -172,50 +215,50 @@
   </div>
  </section>
 
- <!-- Flagship Suite Highlights (v17.0) -->
+ <!-- Flagship Suite Highlights -->
  <section class="dl-band dl-reveal" aria-label="Key capabilities">
   <div class="dl-sec-head">
    <h2>Every creative studio in one local app</h2>
-   <p>Built as a fast, private, zero-subscription alternative to Photoshop, Lightroom, Canva, and DaVinci color tools.</p>
+   <p>Fast, private, zero subscriptions.</p>
   </div>
-  <div class="dl-highlights">
+  <div class="dl-highlights dl-stagger-grid">
    <div class="dl-hi dl-sheen-card">
-    <h3>16-bit RAW &amp; Cinema Scopes</h3>
-    <p>Linear RAW darkroom with live RGB Parade, IRE Waveform, Rec.709 Vectorscope, and 3D .cube LUT import/export.</p>
+    <h3>16-bit RAW &amp; Scopes</h3>
+    <p>Linear RAW darkroom with RGB Parade, Waveform, Vectorscope, and 3D .cube LUTs.</p>
    </div>
    <div class="dl-hi dl-sheen-card">
-    <h3>Pro Retouch &amp; Object Eraser</h3>
-    <p>Content-aware smart object removal, 1-click seamless Spot Heal, and aligned Clone Stamp — 100% offline.</p>
+    <h3>Pro Retouch &amp; Eraser</h3>
+    <p>Content-aware object removal, 1-click Spot Heal, and aligned Clone Stamp.</p>
    </div>
    <div class="dl-hi dl-sheen-card">
-    <h3>Real-Photo Products &amp; Merch</h3>
-    <p>Photorealistic T-shirts, hoodies, 3D wrapped mugs, framed posters, recolor brush, and 24K gold / chrome foil.</p>
+    <h3>Real-Photo Merch</h3>
+    <p>Photorealistic tees, hoodies, 3D mugs, posters, recolor brush, and metallic foil.</p>
    </div>
    <div class="dl-hi dl-sheen-card">
-    <h3>3D Depth Relight &amp; AI</h3>
-    <p>Draggable 3D studio point lights powered by Depth Anything V2, plus local background removal &amp; 4x upscaling.</p>
+    <h3>3D Depth Relight</h3>
+    <p>Draggable 3D studio lights via Depth Anything V2, plus local BG removal &amp; 4x upscale.</p>
    </div>
    <div class="dl-hi dl-sheen-card">
-    <h3>ASCII Video &amp; Object Select</h3>
-    <p>Real-time video-to-ASCII with custom color palette locks, moving object isolation, and direct .WebM export.</p>
+    <h3>ASCII Video Studio</h3>
+    <p>Live video-to-ASCII with custom color locks, object isolation, and .WebM recording.</p>
    </div>
    <div class="dl-hi dl-sheen-card">
-    <h3>Vector, Type Lab &amp; Brand Kit</h3>
-    <p>Bézier SVG logo design, 3D variable typography, photo palette extraction, and live WCAG 2.1 contrast auditing.</p>
+    <h3>Vector &amp; Brand Kit</h3>
+    <p>Bézier SVG logos, 3D Type Lab, photo palette extractor, and WCAG contrast checker.</p>
    </div>
    <div class="dl-hi dl-sheen-card">
-    <h3>Multi-Photo Batch &amp; ZIP</h3>
-    <p>Sync cinema grades, crops, Polaroid frames, and watermarks across 100+ photos at once with instant .ZIP export.</p>
+    <h3>Multi-Photo Batch</h3>
+    <p>Sync grades, crops, Polaroid frames, and watermarks across 100+ photos to .ZIP.</p>
    </div>
    <div class="dl-hi dl-sheen-card">
-    <h3>Polaroid, Film &amp; Astro</h3>
-    <p>18 analog film stocks, red halation, 16 physical frames, plus deep-sky astrophotography stacking &amp; DBE.</p>
+    <h3>Polaroid &amp; Astro</h3>
+    <p>18 analog film stocks, halation, 16 frames, plus deep-sky astrophotography stacking.</p>
    </div>
   </div>
  </section>
 
  <footer class="dl-footer dl-band">
-  <span>Totone Studio v17.0</span>
+  <span>Totone Studio v17.1</span>
   <div class="dl-footer-links">
    <a href="/">Web Studio</a>
    <a href="/?mode=photo">Photo &amp; RAW</a>
@@ -226,6 +269,6 @@
  </footer>
 
 </main>
-<script defer src="/download/demo-reel.js?v=9"></script>
+<script defer src="/download/demo-reel.js?v=11"></script>
 </body>
 </html>
