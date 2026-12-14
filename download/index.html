@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Download Totone Studio - Free Photo, RAW &amp; Design Studio</title>
-<meta name="description" content="Download Totone Studio for Windows, macOS, Linux, or install instantly on mobile. 16-bit Camera RAW, Cinema Scopes & .cube LUTs, Pro Retouch, Real-Photo Merch Mockups, Vector & ASCII Video — 100% local and free.">
+<meta name="description" content="Download Totone Studio for Windows, macOS, Linux, or install instantly on mobile. 16-bit Camera RAW, Cinema Scopes, Pro Retouch, Merch Mockups, Vector & ASCII Video — 100% local and free.">
 <link rel="canonical" href="https://totone.averybeuth.xyz/download/">
 <meta property="og:title" content="Download Totone Studio - Free Photo, RAW &amp; Design Studio">
 <meta property="og:description" content="Free local desktop &amp; mobile creative studio with 16-bit Camera RAW, Cinema Scopes, Pro Retouch, Merch Mockups, ASCII Video &amp; WebGPU AI.">
@@ -25,17 +25,16 @@
  if(s&&s.bg){document.documentElement.style.background=s.bg;document.documentElement.style.setProperty('--v2-void',s.bg)}
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="/download/download.css?v=10">
+<link rel="stylesheet" href="/download/download.css?v=11">
 </head>
 <body>
-<div class="dl-bg-aura" aria-hidden="true"></div>
 
-<!-- Full-Width Floating Frosted Top Bar -->
+<!-- Minimal Floating Frosted Nav -->
 <div class="dl-nav-wrap">
  <nav class="dl-nav" aria-label="Primary navigation">
   <a class="dl-brand" href="/"><img src="/icon.svg?v=3" alt="" width="24" height="24"><span>Totone Studio</span></a>
   <div class="dl-nav-links">
-   <a href="#cinema">Showcase</a>
+   <a href="#cinema">Overview</a>
    <a href="#mobile">Mobile</a>
    <a href="#platforms">Download</a>
    <a href="#compare">Compare</a>
@@ -50,87 +49,41 @@
  </nav>
 </div>
 
+<!-- FULL-BLEED SEAMLESS VIDEO HERO (No Boxes, No Player Chrome, Pure Fluid Motion) -->
+<section class="dl-seamless-hero" id="cinema" aria-label="Totone Studio showcase">
+ <div class="dl-hero-vid-layer" id="dl-cinema-parallax" aria-hidden="true">
+  <video id="dl-flow-vid" src="/download/media/totone-flow.mp4" autoplay muted loop playsinline preload="auto"></video>
+  <div class="dl-hero-scrim"></div>
+ </div>
+
+ <div class="dl-hero-overlay">
+  <h1 class="dl-stagger dl-s1">Edit, grade, and design anywhere.</h1>
+  <p class="dl-hero-sub dl-stagger dl-s2">16-bit RAW, Cinema Scopes, Pro Retouch, Merch Mockups &amp; ASCII Video — 100% local, free, zero accounts.</p>
+  <div class="dl-hero-acts dl-stagger dl-s3">
+   <a class="dl-btn-pri dl-btn-lg dl-btn-prism" id="hero-dl-btn" href="/download/Totone-Studio-Installer.bat" download="Totone-Studio-Installer.bat">Download for Windows</a>
+   <a class="dl-btn-glass dl-btn-lg" id="hero-shortcut-btn" href="/download/Create-Totone-Shortcut.bat" download="Create-Totone-Shortcut.bat">Add Desktop Shortcut</a>
+  </div>
+  <p class="dl-hero-note dl-stagger dl-s4" id="hero-dl-note">Double-click to install and pin Totone Studio to your Desktop &amp; Start Menu</p>
+ </div>
+
+ <a class="dl-scroll-cue" href="#mobile" aria-label="Scroll to explore">
+  <span></span>
+ </a>
+</section>
+
 <main class="dl-main">
 
- <!-- FULL-BLEED CINEMATIC VIDEO HERO (The Main Event!) -->
- <section class="dl-cinema-hero" id="cinema" aria-label="Totone Studio showcase">
-  <div class="dl-cinema-top dl-stagger dl-s1">
-   <div class="dl-cinema-headline">
-    <span class="dl-eyebrow">Totone Studio v17.1 · 100% Local &amp; Free</span>
-    <h1>Edit, grade, and design anywhere.</h1>
-   </div>
-   <div class="dl-cinema-ctas">
-    <a class="dl-btn-pri dl-btn-lg dl-btn-prism" id="hero-dl-btn" href="/download/Totone-Studio-Installer.bat" download="Totone-Studio-Installer.bat">Download for Windows</a>
-    <a class="dl-btn-sec dl-btn-lg" id="hero-shortcut-btn" href="/download/Create-Totone-Shortcut.bat" download="Create-Totone-Shortcut.bat">Add Desktop Shortcut</a>
-   </div>
-  </div>
-
-  <!-- Massive Edge-to-Edge Cinema Video Stage -->
-  <div class="dl-cinema-stage-wrap dl-stagger dl-s2" id="dl-cinema-parallax">
-   <div class="dl-cinema-halo" aria-hidden="true"></div>
-   <div class="dl-cinema-shell dl-vid-card" data-vid-wrap="flow">
-    <video id="dl-flow-vid" class="dl-cinema-video" src="/download/media/totone-flow.mp4" autoplay muted loop playsinline preload="auto" aria-label="Totone Studio full showcase video"></video>
-
-    <!-- Subtle bottom cinema scrim + crisp floating HUD -->
-    <div class="dl-cinema-hud">
-     <div class="dl-cinema-caption">
-      <span class="dl-live-dot" aria-hidden="true"></span>
-      <span id="hero-dl-note">16-bit RAW · Cinema Scopes · Pro Retouch · Merch · ASCII Video</span>
-     </div>
-
-     <div class="dl-vid-ctrl" aria-label="Showcase video controls">
-      <button type="button" class="dl-vc-btn" data-vc-play="dl-flow-vid" aria-label="Pause or play video" title="Play / Pause">
-       <svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-       <svg class="ic-play" viewBox="0 0 24 24" hidden><path d="M6 4l14 8-14 8z"/></svg>
-      </button>
-      <button type="button" class="dl-vc-btn" data-vc-mute="dl-flow-vid" aria-label="Toggle sound" title="Sound On / Off">
-       <svg class="ic-muted" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>
-       <svg class="ic-sound" viewBox="0 0 24 24" hidden><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/></svg>
-      </button>
-      <button type="button" class="dl-vc-btn" data-vc-fs="dl-flow-vid" aria-label="Fullscreen" title="Fullscreen">
-       <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-      </button>
-     </div>
-    </div>
-
-    <div class="dl-vid-prog"><i id="dl-flow-prog"></i></div>
-   </div>
-  </div>
- </section>
-
- <!-- FULL-SCALE MOBILE CINEMA FEATURE (Totone-Studio-Mobile.mp4) -->
- <section class="dl-band dl-reveal" id="mobile" aria-label="Totone Studio mobile app showcase">
-  <div class="dl-mob-showcase dl-sheen-card">
-   <div class="dl-mob-stage-col">
-    <div class="dl-phone-glow" aria-hidden="true"></div>
-    <div class="dl-phone-frame dl-vid-card" data-vid-wrap="mobile">
-     <div class="dl-phone-island" aria-hidden="true"></div>
-     <div class="dl-phone-screen">
-      <video id="dl-mob-vid" class="dl-showcase-vid" src="/download/media/totone-mobile.mp4" autoplay muted loop playsinline preload="auto" aria-label="Totone Studio mobile showcase video"></video>
-      <div class="dl-vid-ctrl dl-vid-ctrl-sm" aria-label="Mobile video controls">
-       <button type="button" class="dl-vc-btn" data-vc-play="dl-mob-vid" aria-label="Pause or play mobile video" title="Play / Pause">
-        <svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-        <svg class="ic-play" viewBox="0 0 24 24" hidden><path d="M6 4l14 8-14 8z"/></svg>
-       </button>
-       <button type="button" class="dl-vc-btn" data-vc-mute="dl-mob-vid" aria-label="Toggle mobile video sound" title="Sound On / Off">
-        <svg class="ic-muted" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>
-        <svg class="ic-sound" viewBox="0 0 24 24" hidden><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/></svg>
-       </button>
-      </div>
-      <div class="dl-vid-prog"><i id="dl-mob-prog"></i></div>
-     </div>
-    </div>
+ <!-- SEAMLESS MOBILE VIDEO SECTION (No Fake Phone Frame, No Player Chrome, Melts Into Background) -->
+ <section class="dl-band dl-reveal" id="mobile" aria-label="Totone Studio on mobile">
+  <div class="dl-mob-seamless">
+   <div class="dl-mob-vid-blend" aria-hidden="true">
+    <video id="dl-mob-vid" src="/download/media/totone-mobile.mp4" autoplay muted loop playsinline preload="auto"></video>
    </div>
 
    <div class="dl-mob-copy">
-    <span class="dl-eyebrow">Mobile &amp; Tablet Edition</span>
-    <h2>The full studio, built to feel native on your phone.</h2>
-    <p>Open any drawer on mobile and your image smoothly scales above it so nothing is ever blocked. Pin it to your Home Screen for full offline editing anywhere.</p>
-    <ul class="dl-mob-feats">
-     <li><span>Non-blocking split-view</span> — see your full image and tools simultaneously</li>
-     <li><span>Silky touch scrolling</span> — effortless momentum swiping across every panel</li>
-     <li><span>Desktop-class tools</span> — RAW, Polaroid, ASCII Video, Retouch &amp; Merch</li>
-    </ul>
+    <span class="dl-eyebrow">Mobile &amp; Tablet</span>
+    <h2>The full studio, built for your phone.</h2>
+    <p>Open any drawer on mobile and your image smoothly shrinks above it so nothing gets blocked. Pin to your Home Screen for full offline editing anywhere.</p>
     <div class="dl-mob-acts">
      <a class="dl-btn-pri dl-btn-lg dl-btn-prism" href="/">Open Mobile Studio</a>
      <button type="button" class="dl-btn-sec dl-btn-lg" id="mob-pwa-btn">Add to Home Screen</button>
@@ -143,7 +96,7 @@
  <section class="dl-band dl-reveal" id="platforms">
   <div class="dl-sec-head">
    <h2>Get Totone Studio</h2>
-   <p>Run as a standalone desktop darkroom or install straight from your browser.</p>
+   <p>Run as a standalone desktop darkroom or install directly from your browser.</p>
   </div>
 
   <div class="dl-plat-grid dl-stagger-grid">
@@ -269,6 +222,6 @@
  </footer>
 
 </main>
-<script defer src="/download/demo-reel.js?v=11"></script>
+<script defer src="/download/demo-reel.js?v=12"></script>
 </body>
 </html>
