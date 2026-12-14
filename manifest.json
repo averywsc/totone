@@ -1,7 +1,7 @@
 {
   "name": "Totone Studio",
   "short_name": "Totone",
-  "description": "Free photo editor, 16-bit Camera RAW darkroom, Polaroid & analog film studio, design layers, and local WebGPU AI.",
+  "description": "Free local photo editor, 16-bit Camera RAW darkroom, Cinema Scopes & .cube LUTs, Pro Retouch, Real-Photo Merch Mockups, Vector, ASCII Video & Batch Studio.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -53,9 +53,15 @@
       "url": "./index.html?sample=raw"
     },
     {
+      "name": "Products & Merch Studio",
+      "short_name": "Products",
+      "description": "Real-photo T-shirt, hoodie, mug & poster mockups with metallic foil",
+      "url": "./index.html?mode=products"
+    },
+    {
       "name": "ASCII Studio",
       "short_name": "ASCII",
-      "description": "Live ASCII & Braille art studio",
+      "description": "Live image & video ASCII studio with color locks & object selection",
       "url": "./index.html?mode=ascii"
     }
   ],
@@ -71,11 +77,13 @@
         "image/x-fuji-raf": [".raf"],
         "image/x-olympus-orf": [".orf"],
         "image/x-panasonic-rw2": [".rw2"],
+        "image/vnd.adobe.photoshop": [".psd"],
         "image/tiff": [".tif", ".tiff"],
         "image/jpeg": [".jpg", ".jpeg"],
         "image/png": [".png"],
         "image/webp": [".webp"],
-        "application/octet-stream": [".dng", ".cr2", ".cr3", ".nef", ".arw", ".raf", ".orf", ".rw2", ".totone"]
+        "text/plain": [".cube"],
+        "application/octet-stream": [".dng", ".cr2", ".cr3", ".nef", ".arw", ".raf", ".orf", ".rw2", ".psd", ".cube", ".totone"]
       }
     }
   ]

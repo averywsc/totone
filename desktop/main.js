@@ -26,7 +26,7 @@ const MIME = {
   '.wasm': 'application/wasm'
 };
 
-const OPEN_EXT_RE = /\.(dng|cr2|cr3|nef|nrw|arw|raf|orf|rw2|pef|srw|3fr|raw|tif|tiff|jpg|jpeg|png|webp|gif|bmp|avif|totone)$/i;
+const OPEN_EXT_RE = /\.(dng|cr2|cr3|nef|nrw|arw|raf|orf|rw2|pef|srw|3fr|raw|tif|tiff|jpg|jpeg|png|webp|gif|bmp|avif|psd|cube|totone)$/i;
 
 let mainWindow = null;
 let server = null;
@@ -106,14 +106,15 @@ async function openNativeFileDialog() {
     properties: ['openFile'],
     filters: [
       {
-        name: 'All Photos & Camera RAW',
-        extensions: ['dng', 'cr2', 'cr3', 'nef', 'nrw', 'arw', 'raf', 'orf', 'rw2', 'pef', 'srw', '3fr', 'raw', 'tif', 'tiff', 'jpg', 'jpeg', 'png', 'webp', 'avif', 'totone']
+        name: 'All Photos, RAW, PSD & LUTs',
+        extensions: ['dng', 'cr2', 'cr3', 'nef', 'nrw', 'arw', 'raf', 'orf', 'rw2', 'pef', 'srw', '3fr', 'raw', 'tif', 'tiff', 'jpg', 'jpeg', 'png', 'webp', 'avif', 'psd', 'cube', 'totone']
       },
       {
         name: 'Camera RAW Files',
         extensions: ['dng', 'cr2', 'cr3', 'nef', 'nrw', 'arw', 'raf', 'orf', 'rw2', 'pef', 'srw', '3fr', 'raw', 'tif', 'tiff']
       },
-      { name: 'Standard Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'avif', 'bmp'] },
+      { name: 'Standard Images & PSD', extensions: ['jpg', 'jpeg', 'png', 'webp', 'avif', 'bmp', 'psd'] },
+      { name: '3D Cinema LUTs (.cube)', extensions: ['cube'] },
       { name: 'Totone Projects', extensions: ['totone'] }
     ]
   });

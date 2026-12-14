@@ -55,7 +55,7 @@
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
 <link rel="stylesheet" href="css/studio-pro-ui.css?v=55">
-<link rel="stylesheet" href="css/studio-v2.css?v=25">
+<link rel="stylesheet" href="css/studio-v2.css?v=26">
 </head>
 <body class="ui-v2 is-home">
 <header>
@@ -254,10 +254,13 @@
 <button role="tab" data-t="grade" data-cat="color" title="Color Grading presets, 3D LUTs, Basic Develop, Point Color, curves &amp; wheels">Grade</button>
 <button role="tab" data-t="adjust" data-cat="color" title="Brightness, contrast, levels &amp; glow">Light</button>
 <button role="tab" data-t="relight" data-cat="color" title="3D Depth-Aware Relighting, Draggable Studio Lights &amp; Specular Highlights (Depth Anything V2)">Relight 3D</button>
+<button role="tab" data-t="scopes" data-cat="color" title="Broadcast Cinema Scopes (RGB Parade, Waveform, Rec.709 Vectorscope) &amp; 3D .cube LUT Import/Export">Scopes &amp; LUT</button>
 <button role="tab" data-t="colour" data-cat="color" title="Color Picker, Palette Extractor &amp; Selective Color Replace">Palette</button>
 <button role="tab" data-t="film" data-cat="color" title="Polaroid, Disposable Camera &amp; Film stocks">Film</button>
 <button role="tab" data-t="layers" data-cat="layers" hidden title="Layers, masks, blend modes &amp; retouch">Layers</button>
 <button role="tab" data-t="select" data-cat="edit" hidden title="Wand, lasso, color range &amp; cutout selections">Cutout</button>
+<button role="tab" data-t="retouch" data-cat="edit" hidden title="Pro Retouch: Smart Object Eraser, 1-Click Spot Heal &amp; Clone Stamp">Retouch</button>
+<button role="tab" data-t="batch" data-cat="edit" hidden title="Multi-Photo Batch Studio: Presets Sync, Resize, Frames, Watermark &amp; .ZIP Export">Batch</button>
 <button role="tab" data-t="masking" data-cat="edit" hidden title="Lightroom Multi-Mask Studio: Subject, Landscape, Objects, Brush, Radial, Linear &amp; Range Masks">Masking</button>
 <button role="tab" data-t="crop" data-cat="edit" hidden title="Crop, expand, rotate &amp; aspect ratios">Crop</button>
 <button role="tab" data-t="draw" data-cat="edit" hidden title="Brushes, custom stamps, paint &amp; gradients">Draw</button>
@@ -1848,6 +1851,9 @@
 <div class="pn" id="p-vector"></div>
 <div class="pn" id="p-typelab"></div>
 <div class="pn" id="p-brandkit"></div>
+<div class="pn" id="p-retouch"></div>
+<div class="pn" id="p-scopes"></div>
+<div class="pn" id="p-batch"></div>
 <div class="pn" id="p-astro">
 <h3>Astrophotography &amp; Stacking</h3>
 <p class="note">Stack multiple night-sky exposures locally in linear Float32 with automatic star alignment, satellite trail rejection (Kappa-Sigma), calibration frames, and deep-sky stretching.</p>
@@ -3939,7 +3945,7 @@ v1.0.0
 <script defer src="js/studio-mosaic.js?v=103"></script>
 <script defer src="js/studio-workspace.js?v=120"></script>
 <script defer src="js/studio-ascii.js?v=169"></script>
-<script defer src="js/studio-modes.js?v=170"></script>
+<script defer src="js/studio-modes.js?v=171"></script>
 <script defer src="js/studio-hf-gen.js?v=130"></script>
 <script defer src="js/studio-atelier.js?v=161"></script>
 <script defer src="js/studio-raw.js?v=163"></script>
@@ -3949,7 +3955,10 @@ v1.0.0
 <script defer src="js/studio-vector.js?v=1"></script>
 <script defer src="js/studio-typelab.js?v=1"></script>
 <script defer src="js/studio-brandkit.js?v=2"></script>
-<script defer src="js/studio-app.js?v=162"></script>
+<script defer src="js/studio-retouch.js?v=2"></script>
+<script defer src="js/studio-scopes.js?v=2"></script>
+<script defer src="js/studio-batch.js?v=1"></script>
+<script defer src="js/studio-app.js?v=163"></script>
 <script defer src="js/studio-v2.js?v=169"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>

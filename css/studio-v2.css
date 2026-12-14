@@ -2917,7 +2917,10 @@ body.ui-v2 #p-products .up-grid label,
 body.ui-v2 #p-brandkit .up-grid label,
 body.ui-v2 #p-vector .up-grid label,
 body.ui-v2 #p-typelab .up-grid label,
-body.ui-v2 #p-relight .up-grid label{
+body.ui-v2 #p-relight .up-grid label,
+body.ui-v2 #p-batch .up-grid label,
+body.ui-v2 #p-scopes .up-grid label,
+body.ui-v2 #p-retouch .up-grid label{
  display:flex!important;
  flex-direction:column!important;
  align-items:stretch!important;
@@ -2929,11 +2932,35 @@ body.ui-v2 #p-products .up-grid select,
 body.ui-v2 #p-brandkit .up-grid select,
 body.ui-v2 #p-vector .up-grid select,
 body.ui-v2 #p-typelab .up-grid select,
-body.ui-v2 #p-relight .up-grid select{
+body.ui-v2 #p-relight .up-grid select,
+body.ui-v2 #p-batch .up-grid select,
+body.ui-v2 #p-scopes .up-grid select,
+body.ui-v2 #p-retouch .up-grid select{
  width:100%!important;
  white-space:nowrap!important;
  text-overflow:ellipsis!important;
 }
+/* Multi-Photo Batch Queue Thumbnails */
+.bat-queue-grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:6px;
+ margin:6px 0 8px;
+ max-height:136px;
+ overflow-y:auto;
+}
+.bat-th{
+ padding:0!important;
+ min-height:0!important;
+ aspect-ratio:1/1;
+ border-radius:8px!important;
+ overflow:hidden!important;
+ border:2px solid transparent!important;
+ background:var(--v2-well)!important;
+ cursor:pointer;
+}
+.bat-th img{display:block;width:100%;height:100%;object-fit:cover}
+.bat-th.on{border-color:var(--v2-white)!important;box-shadow:0 0 0 1px var(--v2-rim)}
 /* Ensure Studio White & Cream swatches remain sharply visible in Paper Light theme */
 body.ui-v2.theme-light aside .prod-sw,
 body.ui-v2.theme-light .prod-sw{

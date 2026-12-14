@@ -1,8 +1,8 @@
 {
   "name": "totone-studio-desktop",
   "productName": "Totone Studio",
-  "version": "16.4.0",
-  "description": "Totone Studio Desktop — Native RAW Photo Editor, Lightroom-Style Darkroom, Polaroid & Analog Film Overlays, AI Studio & Design App",
+  "version": "17.0.0",
+  "description": "Totone Studio Desktop — Native 16-bit RAW Editor, Cinema Scopes & .cube LUTs, Pro Retouch, Real-Photo Merch Mockups, Vector, ASCII Video & Batch Studio",
   "main": "main.js",
   "author": "Avery Beuth",
   "license": "MIT",
@@ -42,7 +42,9 @@
           "icon-192.png",
           "og-preview.png",
           "css/**/*",
-          "js/**/*"
+          "js/**/*",
+          "assets/**/*",
+          "download/media/**/*"
         ]
       }
     ],
@@ -53,8 +55,13 @@
         "role": "Editor"
       },
       {
-        "ext": ["jpg", "jpeg", "png", "webp", "totone"],
-        "name": "Totone Image / Project",
+        "ext": ["jpg", "jpeg", "png", "webp", "psd", "totone"],
+        "name": "Totone Image / PSD / Project",
+        "role": "Editor"
+      },
+      {
+        "ext": ["cube"],
+        "name": "3D Cinema LUT (.cube)",
         "role": "Editor"
       }
     ],

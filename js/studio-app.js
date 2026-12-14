@@ -52,16 +52,21 @@ window.addEventListener('appinstalled',()=>{
  notify('Totone Studio installed as an App!',2000);
 });
 
-// 1. OS File Association Launch Queue (PWA file_handlers: double-click .dng/.cr2/.arw/.nef/.jpg in OS!)
+// 1. OS File Association Launch Queue (PWA file_handlers: double-click .dng/.cr2/.psd/.cube/.jpg in OS!)
 if('launchQueue' in window&&typeof window.launchQueue.setConsumer==='function'){
  window.launchQueue.setConsumer(async launchParams=>{
   if(!launchParams?.files?.length)return;
   try{
    const handle=launchParams.files[0];
    const file=await handle.getFile();
-   if(file&&typeof load==='function'){
-    await load(file);
+   if(!file)return;
+   if(/\.cube$/i.test(file.name)&&window._totoneScopes?.importCubeText){
+    const txt=await file.text();
+    window._totoneScopes.importCubeText(txt,file.name.replace(/\.cube$/i,''));
+    document.querySelector('.tabs button[data-t="scopes"]')?.click();
+    return;
    }
+   if(typeof load==='function')await load(file);
   }catch(err){console.error('LaunchQueue open error:',err)}
  });
 }
@@ -76,6 +81,12 @@ function wireDesktopBridge(){
    if(!payload||!payload.bytes)return;
    const u8=payload.bytes instanceof Uint8Array?payload.bytes:new Uint8Array(payload.bytes);
    const f=new File([u8],payload.name||'photo.dng',{type:payload.mime||'application/octet-stream'});
+   if(/\.cube$/i.test(f.name)&&window._totoneScopes?.importCubeText){
+    const txt=await f.text();
+    window._totoneScopes.importCubeText(txt,f.name.replace(/\.cube$/i,''));
+    document.querySelector('.tabs button[data-t="scopes"]')?.click();
+    return;
+   }
    if(typeof load==='function')await load(f);
   });
  }

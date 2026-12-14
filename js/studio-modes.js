@@ -76,11 +76,11 @@ const MODE_QUICK_START={
  photo:[
   {lbl:'Open RAW Photo',run:()=>openPhotoForTab('raw')},
   {lbl:'Sample 16-bit RAW',run:()=>window._totoneLoadSampleRaw?.()},
+  {lbl:'Scopes & .cube LUT',run:()=>openPhotoForTab('scopes')},
+  {lbl:'Object Eraser',run:()=>openPhotoForTab('retouch')},
+  {lbl:'Batch Export ZIP',run:()=>openBlankForTab('batch')},
   {lbl:'3D Depth Relight',run:()=>openPhotoForTab('relight')},
-  {lbl:'Polaroid & Film Lab',run:()=>openPhotoForTab('film',()=>window.openPolaroidMode?.())},
-  {lbl:'Color Grading',run:()=>openPhotoForTab('grade')},
-  {lbl:'Visual Presets',run:()=>openPhotoForTab('tone')},
-  {lbl:'Crop & Straighten',run:()=>openPhotoForTab('crop')}
+  {lbl:'Polaroid & Film Lab',run:()=>openPhotoForTab('film',()=>window.openPolaroidMode?.())}
  ],
  basic:[
   {lbl:'Light & Exposure',run:()=>openPhotoForTab('adjust')},
@@ -233,7 +233,7 @@ const STUDIO_MODES=[
   tools:'RAW Develop, Presets, Film, Crop, Masks',
   ico:'<path d="M4 7h3l2-2h6l2 2h3a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7z"/><circle cx="12" cy="13.5" r="3.5"/>',
   cats:['color','edit'],
-  tabs:['raw','tone','grade','adjust','relight','film','crop','masking','glints'],
+  tabs:['raw','tone','grade','adjust','relight','scopes','film','retouch','batch','crop','masking','glints'],
   docks:['grade','crop','hist','sessions','settings'],
   defaultTab:'raw'
  },
@@ -257,7 +257,7 @@ const STUDIO_MODES=[
   tools:'Presets, Grade, Film, Masks',
   ico:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".55"/>',
   cats:['color','edit'],
-  tabs:['tone','grade','adjust','colour','film','masking','glints'],
+  tabs:['tone','grade','scopes','adjust','colour','film','batch','masking','glints'],
   docks:['grade','layers','hist','sessions','settings'],
   defaultTab:'grade'
  },
@@ -269,7 +269,7 @@ const STUDIO_MODES=[
   tools:'Remove BG, Upscale, Bokeh, Layers',
   ico:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   cats:['ai','layers','edit'],
-  tabs:['ai','layers','select','masking','crop'],
+  tabs:['ai','retouch','layers','select','masking','crop'],
   docks:['rmbg','layers','select','eraser','upscale','sessions','settings'],
   defaultTab:'ai'
  },
