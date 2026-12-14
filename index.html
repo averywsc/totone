@@ -55,7 +55,7 @@
 <link rel="stylesheet" href="css/core.css?v=5">
 <link rel="stylesheet" href="css/studio.css?v=4">
 <link rel="stylesheet" href="css/studio-pro-ui.css?v=55">
-<link rel="stylesheet" href="css/studio-v2.css?v=17">
+<link rel="stylesheet" href="css/studio-v2.css?v=18">
 </head>
 <body class="ui-v2 is-home">
 <header>
@@ -242,6 +242,7 @@
 <button type="button" data-cat="edit" title="Cutout Selections, Masking, Crop, Draw, Warp &amp; Overlays">Edit</button>
 <button type="button" data-cat="layers" title="View, Reorder, Blend &amp; Manage Layers">Layers</button>
 <button type="button" data-cat="design" title="Sticker Mode, Templates, Shapes &amp; Typography">Design</button>
+<button type="button" data-cat="products" title="Product Mockups (T-Shirts, Hoodies, Mugs, Posters), Recolor Brush, Metallic Foil &amp; Studio Overlays">Products</button>
 <button type="button" data-cat="fx" title="38 Filters, Optical Fisheye, Retro/Pixel &amp; Pro Lab Tools">FX</button>
 <button type="button" data-cat="video" title="Upload Videos, Step Frame-by-Frame &amp; Extract Contact Sheets">Video</button>
 <button type="button" data-cat="astro" title="Astrophotography Image Stacking, Calibration, Star Alignment, Background Extraction, Arcsinh Stretch &amp; Star Reduction">Astro</button>
@@ -252,6 +253,7 @@
 <button role="tab" class="on" data-t="tone" data-cat="color" title="Tone presets &amp; gradient maps">Presets</button>
 <button role="tab" data-t="grade" data-cat="color" title="Color Grading presets, 3D LUTs, Basic Develop, Point Color, curves &amp; wheels">Grade</button>
 <button role="tab" data-t="adjust" data-cat="color" title="Brightness, contrast, levels &amp; glow">Light</button>
+<button role="tab" data-t="relight" data-cat="color" title="3D Depth-Aware Relighting, Draggable Studio Lights &amp; Specular Highlights (Depth Anything V2)">Relight 3D</button>
 <button role="tab" data-t="colour" data-cat="color" title="Color Picker, Palette Extractor &amp; Selective Color Replace">Palette</button>
 <button role="tab" data-t="film" data-cat="color" title="Polaroid, Disposable Camera &amp; Film stocks">Film</button>
 <button role="tab" data-t="layers" data-cat="layers" hidden title="Layers, masks, blend modes &amp; retouch">Layers</button>
@@ -266,6 +268,7 @@
 <button role="tab" data-t="boards" data-cat="design" hidden title="Custom Mood Boards, Photo Grids, Lookbooks &amp; Frame Formatter">Boards</button>
 <button role="tab" data-t="mosaic" data-cat="design" hidden title="Photo Tile Walls (10x10 to 100x100), Rainbow Color Sorting &amp; Photo-Tile Letters/Numbers">Mosaic</button>
 <button role="tab" data-t="text" data-cat="design" hidden title="Typography, warped text &amp; paths">Type</button>
+<button role="tab" data-t="products" data-cat="products" hidden title="T-Shirts, Hoodies, Mugs, Posters, Recolor Brush &amp; Metallic Foil Studio">Products</button>
 <button role="tab" data-t="filters" data-cat="fx" hidden title="38 FX filters, Optical Fisheye &amp; perspective skew">Filters</button>
 <button role="tab" data-t="ascii" data-cat="fx" hidden title="ASCII Studio: Image, Video &amp; Webcam ASCII Art">ASCII</button>
 <button role="tab" data-t="pixel" data-cat="fx" hidden title="Pixel art, dithering &amp; retro effects">Retro</button>
@@ -786,6 +789,7 @@
 <p class="note">Photorealistic old paper, crumpled parchment, 35mm grain, dust, optical light leaks &amp; real lens bokeh.</p>
 <div class="el-chips" id="sov-cats">
 <button type="button" class="on" data-oc="all">All</button>
+<button type="button" data-oc="studio">Studio &amp; Foil</button>
 <button type="button" data-oc="paper">Old Paper</button>
 <button type="button" data-oc="grunge">Grain &amp; Film</button>
 <button type="button" data-oc="leaks">Leaks</button>
@@ -1767,6 +1771,8 @@
 <button type="button" id="asc-side-png">Save PNG</button>
 </div>
 </div>
+<div class="pn" id="p-relight"></div>
+<div class="pn" id="p-products"></div>
 <div class="pn" id="p-astro">
 <h3>Astrophotography &amp; Stacking</h3>
 <p class="note">Stack multiple night-sky exposures locally in linear Float32 with automatic star alignment, satellite trail rejection (Kappa-Sigma), calibration frames, and deep-sky stretching.</p>
@@ -3825,12 +3831,12 @@ v1.0.0
 <script defer src="js/studio-ps.js?v=130"></script>
 <script defer src="js/studio-ux.js?v=122"></script>
 <script defer src="js/studio-lightroom.js"></script>
-<script defer src="js/studio-ai.js?v=932"></script>
+<script defer src="js/studio-ai.js?v=933"></script>
 <script defer src="js/studio-pro.js"></script>
 <script defer src="js/studio-settings.js?v=155"></script>
 <script defer src="js/studio-magic.js?v=97"></script>
 <script defer src="js/studio-power.js"></script>
-<script defer src="js/studio-overlays.js"></script>
+<script defer src="js/studio-overlays.js?v=166"></script>
 <script defer src="js/studio-lab10.js"></script>
 <script defer src="js/studio-polish.js?v=124"></script>
 <script defer src="js/studio-cutout-pro.js?v=121"></script>
@@ -3858,13 +3864,15 @@ v1.0.0
 <script defer src="js/studio-mosaic.js?v=103"></script>
 <script defer src="js/studio-workspace.js?v=120"></script>
 <script defer src="js/studio-ascii.js?v=120"></script>
-<script defer src="js/studio-modes.js?v=163"></script>
+<script defer src="js/studio-modes.js?v=166"></script>
 <script defer src="js/studio-hf-gen.js?v=130"></script>
 <script defer src="js/studio-atelier.js?v=161"></script>
 <script defer src="js/studio-raw.js?v=163"></script>
 <script defer src="js/studio-astro.js?v=3"></script>
+<script defer src="js/studio-products.js?v=1"></script>
+<script defer src="js/studio-relight.js?v=1"></script>
 <script defer src="js/studio-app.js?v=162"></script>
-<script defer src="js/studio-v2.js?v=165"></script>
+<script defer src="js/studio-v2.js?v=166"></script>
 <script defer src="js/studio-extend.js"></script>
 </body>
 </html>

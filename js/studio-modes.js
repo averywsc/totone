@@ -59,6 +59,7 @@ const MODE_QUICK_START={
  photo:[
   {lbl:'Open RAW Photo',run:()=>openPhotoForTab('raw')},
   {lbl:'Sample 16-bit RAW',run:()=>window._totoneLoadSampleRaw?.()},
+  {lbl:'3D Depth Relight',run:()=>openPhotoForTab('relight')},
   {lbl:'Polaroid & Film Lab',run:()=>openPhotoForTab('film',()=>window.openPolaroidMode?.())},
   {lbl:'Color Grading',run:()=>openPhotoForTab('grade')},
   {lbl:'Visual Presets',run:()=>openPhotoForTab('tone')},
@@ -96,13 +97,21 @@ const MODE_QUICK_START={
   {lbl:'Borders & Frames',run:()=>openPhotoForTab('borders')},
   {lbl:'ASCII Studio',run:()=>window._totoneOpenAsciiStudio?.(true)}
  ],
- design:[
+  design:[
   {lbl:'Mood boards',run:()=>$('home-act-moodboard')?.click()},
   {lbl:'Photo board',run:()=>$('home-act-polaroid')?.click()},
+  {lbl:'Product Mockups',run:()=>openBlankForTab('products')},
   {lbl:'Photo Mosaic',run:()=>openPhotoForTab('mosaic')},
   {lbl:'Shapes & Elements',run:()=>$('empty-elements')?.click()},
-  {lbl:'Typography Canvas',run:()=>openBlankForTab('text')},
-  {lbl:'Custom print size',run:()=>$('home-act-custom')?.click()}
+  {lbl:'Typography Canvas',run:()=>openBlankForTab('text')}
+ ],
+ products:[
+  {lbl:'T-Shirt Mockup',run:()=>{openBlankForTab('products');setTimeout(()=>window._totoneProducts?.open('mockups','tshirt'),120)}},
+  {lbl:'Hoodie Mockup',run:()=>{openBlankForTab('products');setTimeout(()=>window._totoneProducts?.open('mockups','hoodie'),120)}},
+  {lbl:'Coffee Mug Wrap',run:()=>{openBlankForTab('products');setTimeout(()=>window._totoneProducts?.open('mockups','mug'),120)}},
+  {lbl:'Framed Poster',run:()=>{openBlankForTab('products');setTimeout(()=>window._totoneProducts?.open('mockups','poster'),120)}},
+  {lbl:'Recolor & Brush',run:()=>openPhotoForTab('products',()=>window._totoneProducts?.open('recolor'))},
+  {lbl:'Metallic & Foil',run:()=>openPhotoForTab('products',()=>window._totoneProducts?.open('metallic'))}
  ],
  ascii:[
   {lbl:'Launch ASCII Studio',run:()=>window._totoneOpenAsciiStudio?.(true)},
@@ -207,7 +216,7 @@ const STUDIO_MODES=[
   tools:'RAW Develop, Presets, Film, Crop, Masks',
   ico:'<path d="M4 7h3l2-2h6l2 2h3a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7z"/><circle cx="12" cy="13.5" r="3.5"/>',
   cats:['color','edit'],
-  tabs:['raw','tone','grade','adjust','film','crop','masking','glints'],
+  tabs:['raw','tone','grade','adjust','relight','film','crop','masking','glints'],
   docks:['grade','crop','hist','sessions','settings'],
   defaultTab:'raw'
  },
@@ -266,10 +275,22 @@ const STUDIO_MODES=[
   desc:'Boards, photo mosaic, shapes & exact print',
   tools:'Boards, Mosaic, Shapes, Type, Layers',
   ico:'<rect x="3" y="3" width="7.5" height="10" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="6.5" rx="1.5"/><rect x="13.5" y="12.5" width="7.5" height="8.5" rx="1.5"/><rect x="3" y="16" width="7.5" height="5" rx="1.5"/>',
-  cats:['layers','design','edit'],
-  tabs:['layers','design','boards','mosaic','text','crop','borders'],
+  cats:['layers','design','products','edit'],
+  tabs:['layers','design','products','boards','mosaic','text','crop','borders','glints'],
   docks:['layers','design','text','crop','elements','sessions','settings'],
   defaultTab:'design'
+ },
+ {
+  id:'products',
+  name:'Products & Merch',
+  short:'Products',
+  desc:'T-Shirts, hoodies, mugs, posters, recolor brush & metallic foil textures',
+  tools:'T-Shirts, Hoodies, Mugs, Posters, Recolor, Foil',
+  ico:'<path d="M6.5 4.5 9.5 3h5l3 1.5 3 2.5-2.2 3.5-2.3-1.2V20.5H8V9.3L5.7 10.5 3.5 7z"/>',
+  cats:['products','design','edit','layers','color'],
+  tabs:['products','relight','glints','design','text','layers','colour','draw','crop'],
+  docks:['layers','design','text','crop','draw','sessions','settings'],
+  defaultTab:'products'
  },
  {
   id:'ascii',
@@ -442,7 +463,7 @@ function renderHeaderModeMenu(){
      <span class="smm-top">
       <span class="smm-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${m.ico}</svg></span>
       <strong>${esc(m.name)}</strong>
-      <kbd>Alt+${idx===9?0:idx+1}</kbd>
+      ${idx<10?`<kbd>Alt+${idx===9?0:idx+1}</kbd>`:''}
      </span>
      <small>${esc(m.tools)}</small>
     </button>

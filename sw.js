@@ -1,16 +1,16 @@
 /* Totone PWA Offline Service Worker (Network-First so updates apply immediately, offline cache fallback) */
-const CACHE='totone-app-v16.19';
+const CACHE='totone-app-v16.20';
 const CORE=[
  './','./index.html','./download/','./download/index.html','./download/download.css?v=8','./download/demo-reel.js?v=9','./download/icon.ico','./download/media/singapore-1.jpg?v=2','./download/media/singapore-2.jpg?v=2','./download/media/bali-1.jpg?v=2','./download/media/bali-2.jpg?v=2','./manifest.json','./icon.svg?v=3','./icon-512.png?v=3','./icon-192.png?v=3','./og-preview.png',
- './css/core.css?v=5','./css/studio.css?v=4','./css/studio-pro-ui.css?v=55','./css/studio-v2.css?v=17','./css/seo-landing.css',
+ './css/core.css?v=5','./css/studio.css?v=4','./css/studio-pro-ui.css?v=55','./css/studio-v2.css?v=18','./css/seo-landing.css',
  './js/seo-landing.js',
  './js/core.js?v=161','./js/studio-canva.js?v=98','./js/studio-ps.js?v=130','./js/studio-ux.js?v=122',
- './js/studio-lightroom.js','./js/studio-ai.js?v=932','./js/studio-pro.js',
+ './js/studio-lightroom.js','./js/studio-ai.js?v=933','./js/studio-pro.js',
  './js/studio-settings.js?v=155','./js/studio-magic.js?v=97','./js/studio-power.js',
- './js/studio-overlays.js','./js/studio-lab10.js','./js/studio-polish.js?v=124',
+ './js/studio-overlays.js?v=166','./js/studio-lab10.js','./js/studio-polish.js?v=124',
  './js/studio-cutout-pro.js?v=121','./js/studio-sessions.js?v=86','./js/studio-pages.js?v=88',
  './js/studio-ultimate.js?v=99','./js/studio-nextgen.js?v=941','./js/studio-wave6.js',
- './js/studio-wave7.js','./js/studio-crop-pro.js','./js/studio-polaroid.js?v=160','./js/studio-stickers.js','./js/studio-creative.js','./js/studio-fontmaker.js','./js/studio-masking.js?v=97','./js/studio-hf-open.js?v=932','./js/studio-toolkit.js?v=932','./js/studio-moodboard.js?v=91','./js/studio-rulers.js?v=98','./js/studio-gradmap-pro.js?v=94','./js/studio-contextmenu.js?v=932','./js/studio-media-batch.js?v=97','./js/studio-v9.js?v=97','./js/studio-printsize.js?v=121','./js/studio-mosaic.js?v=103','./js/studio-workspace.js?v=120','./js/studio-ascii.js?v=120','./js/studio-modes.js?v=163','./js/studio-hf-gen.js?v=130','./js/studio-atelier.js?v=161','./js/studio-raw.js?v=163','./js/studio-astro.js?v=3','./js/studio-app.js?v=162','./js/studio-v2.js?v=165','./js/studio-extend.js'
+ './js/studio-wave7.js','./js/studio-crop-pro.js','./js/studio-polaroid.js?v=160','./js/studio-stickers.js','./js/studio-creative.js','./js/studio-fontmaker.js','./js/studio-masking.js?v=97','./js/studio-hf-open.js?v=932','./js/studio-toolkit.js?v=932','./js/studio-moodboard.js?v=91','./js/studio-rulers.js?v=98','./js/studio-gradmap-pro.js?v=94','./js/studio-contextmenu.js?v=932','./js/studio-media-batch.js?v=97','./js/studio-v9.js?v=97','./js/studio-printsize.js?v=121','./js/studio-mosaic.js?v=103','./js/studio-workspace.js?v=120','./js/studio-ascii.js?v=120','./js/studio-modes.js?v=166','./js/studio-hf-gen.js?v=130','./js/studio-atelier.js?v=161','./js/studio-raw.js?v=163','./js/studio-astro.js?v=3','./js/studio-products.js?v=1','./js/studio-relight.js?v=1','./js/studio-app.js?v=162','./js/studio-v2.js?v=166','./js/studio-extend.js'
 ];
 
 self.addEventListener('install',e=>{

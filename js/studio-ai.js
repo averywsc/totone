@@ -205,27 +205,29 @@ if($('rmbg-next')){
 }
 
 /* ========== AI Depth Map & DSLR Portrait Bokeh (Depth Anything V2) ========== */
-async function computeNeuralDepth(srcCv){
+async function computeNeuralDepth(srcCv,onStatus){
  const sig=srcCv.width+'x'+srcCv.height+':'+srcCv.getContext('2d').getImageData(srcCv.width>>1,srcCv.height>>1,1,1).data.join(',');
  if(lastDepthCache&&lastDepthCache.sig===sig)return lastDepthCache.depthData;
  const statusEl=$('depth-ai-status');
- statusEl.textContent='Loading Depth Anything V2 (cached after first use)…';
- setProg('depth-prog-wrap','depth-prog-bar',10);
+ const report=(msg,pct)=>{
+  if(statusEl)statusEl.textContent=msg;
+  if(typeof onStatus==='function')onStatus(msg,pct);
+  setProg('depth-prog-wrap','depth-prog-bar',pct);
+ };
+ report('Loading Depth Anything V2 (cached after first use)…',10);
  const {pipeline,RawImage}=await loadTransformers();
  if(!depthPromise){
   depthPromise=pipeline('depth-estimation','onnx-community/depth-anything-v2-small',{
    progress_callback:info=>{
     if(info?.status==='progress'&&Number.isFinite(info.progress)){
      const p=Math.round(info.progress);
-     setProg('depth-prog-wrap','depth-prog-bar',12+p*0.72);
-     statusEl.textContent=`Downloading Depth Anything V2… ${p}%`;
+     report(`Downloading Depth Anything V2… ${p}%`,12+p*0.72);
     }
    }
   }).catch(e=>{depthPromise=null;throw e});
  }
  const estimator=await depthPromise;
- statusEl.textContent='Estimating scene depth map…';
- setProg('depth-prog-wrap','depth-prog-bar',88);
+ report('Estimating 3D scene depth map…',88);
  const rawImg=await RawImage.fromURL(srcCv.toDataURL('image/png'));
  const {depth}=await estimator(rawImg);
  const resized=await depth.resize(srcCv.width,srcCv.height);
@@ -233,9 +235,10 @@ async function computeNeuralDepth(srcCv){
  const gray=new Uint8Array(w*h);
  for(let i=0;i<w*h;i++)gray[i]=d[i*stride];
  lastDepthCache={sig,depthData:gray};
- setProg('depth-prog-wrap','depth-prog-bar',null);
+ report('3D Depth Map ready',null);
  return gray;
 }
+window._totoneComputeNeuralDepth=computeNeuralDepth;
 
 $('ai-depth-bokeh').onclick=async()=>{
  if(!base||aiBusy){if(!base)showToast('Open an image first',1400);return}

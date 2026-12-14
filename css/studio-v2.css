@@ -2534,3 +2534,171 @@ body.is-pwa-standalone header select{
  body.ui-v2 #stage-hud{bottom:66px!important}
  body.ui-v2 #status-bar{display:none!important}
 }
+
+/* --- 12. Products, Mockups, Recolor, Metallic & Relight 3D Studio --- */
+.prod-head{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.prod-head h3{margin:0!important;padding:0!important;border:0!important}
+.prod-subtabs{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(62px,1fr));
+ gap:4px;
+ padding:3px;
+ border-radius:10px;
+ background:rgba(255,255,255,.04);
+}
+.prod-subtabs button{
+ min-height:28px!important;
+ padding:4px 6px!important;
+ font-size:11.5px!important;
+ font-weight:600!important;
+ border-radius:7px!important;
+ background:transparent!important;
+ border:0!important;
+ color:var(--v2-mute,#9898a8)!important;
+}
+.prod-subtabs button.on{
+ background:#ffffff!important;
+ color:#0b0b0e!important;
+}
+.prod-stage-wrap{
+ position:relative;
+ border-radius:12px;
+ overflow:hidden;
+ background:#101116;
+ border:1px solid rgba(255,255,255,.08);
+ margin-bottom:8px;
+}
+#prod-preview,#rl-preview{
+ display:block!important;
+ width:100%!important;
+ height:auto!important;
+ max-height:270px;
+ object-fit:contain;
+ cursor:grab;
+ touch-action:none;
+}
+#prod-preview:active,#rl-preview:active{cursor:grabbing}
+.prod-stage-hint{
+ position:absolute;
+ left:8px;bottom:8px;
+ padding:3px 8px;
+ border-radius:999px;
+ background:rgba(10,11,15,.74);
+ backdrop-filter:blur(8px);
+ color:rgba(255,255,255,.78);
+ font-size:10.5px;
+ font-weight:500;
+ pointer-events:none;
+}
+.prod-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:6px;
+ margin:6px 0;
+}
+.prod-item{
+ display:flex!important;
+ flex-direction:column;
+ align-items:flex-start;
+ gap:2px;
+ padding:8px 10px!important;
+ min-height:0!important;
+ border-radius:9px!important;
+ background:rgba(255,255,255,.045)!important;
+ border:1px solid rgba(255,255,255,.07)!important;
+ text-align:left;
+ white-space:normal!important;
+}
+.prod-item strong{font-size:12px;font-weight:600;color:var(--v2-heading,#f4f4f8)}
+.prod-item small{font-size:10.5px;color:var(--v2-mute,#9898a8)}
+.prod-item.on{
+ background:#ffffff!important;
+ border-color:transparent!important;
+}
+.prod-item.on strong{color:#0b0b0e!important}
+.prod-item.on small{color:#484856!important}
+.prod-sec,.prod-card-box{
+ padding:10px;
+ border-radius:11px;
+ background:rgba(255,255,255,.035);
+ border:1px solid rgba(255,255,255,.06);
+ margin:8px 0;
+}
+.prod-card-box h4{
+ margin:0 0 6px;
+ font-size:12px;
+ font-weight:600;
+ color:var(--v2-heading,#f4f4f8);
+}
+.prod-row-lbl{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ font-size:12px;
+ color:var(--v2-ink,#e8e8ee);
+}
+.prod-swatches{
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+ margin:6px 0 4px;
+}
+.prod-sw{
+ width:22px!important;
+ height:22px!important;
+ min-height:22px!important;
+ padding:0!important;
+ border-radius:50%!important;
+ border:2px solid rgba(255,255,255,.18)!important;
+ cursor:pointer;
+}
+.prod-sw.on{
+ border-color:#ffffff!important;
+ box-shadow:0 0 0 2px rgba(255,255,255,.35);
+}
+.prod-duo-grid,.prod-metal-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:6px;
+ margin:6px 0;
+}
+.prod-duo-btn,.prod-metal-btn{
+ display:flex!important;
+ align-items:center;
+ gap:8px;
+ padding:7px 9px!important;
+ min-height:0!important;
+ border-radius:9px!important;
+ background:rgba(255,255,255,.045)!important;
+ border:1px solid rgba(255,255,255,.07)!important;
+ font-size:11.5px!important;
+ text-align:left;
+ white-space:normal!important;
+}
+.prod-metal-btn.on{
+ border-color:#ffffff!important;
+ background:rgba(255,255,255,.14)!important;
+}
+.prod-duo-bar,.prod-metal-sw{
+ width:22px;height:22px;border-radius:6px;flex:none;
+ border:1px solid rgba(255,255,255,.22);
+}
+#prod-metal-preview{
+ display:block!important;
+ width:100%!important;
+ height:78px!important;
+ border-radius:10px;
+ border:1px solid rgba(255,255,255,.12);
+ margin-bottom:8px;
+}
+.rl-ltabs{display:flex;gap:4px}
+.rl-ltabs button{
+ min-height:24px!important;
+ padding:2px 8px!important;
+ font-size:11px!important;
+ border-radius:6px!important;
+ background:rgba(255,255,255,.06)!important;
+ border:0!important;
+}
+.rl-ltabs button.on{background:#ffffff!important;color:#0b0b0e!important}

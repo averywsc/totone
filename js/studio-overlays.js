@@ -91,6 +91,18 @@ const STUDIO_OVERLAYS=[
  {id:'vol-fog',name:'Soft Mist / Haze',cat:'weather',bm:'screen',sub:'Atmosphere'},
  {id:'sunbeams',name:'Soft Light Shafts',cat:'weather',bm:'screen',sub:'Volumetric'},
  {id:'heavy-rain',name:'Fine Rain Streaks',cat:'weather',bm:'screen',sub:'Weather'},
+  // Studio Shadows & Architectural Lighting (3)
+ {id:'window-blinds',name:'Window Blinds',cat:'studio',bm:'multiply',sub:'Studio Shadow'},
+ {id:'palm-gobo',name:'Palm Leaf Gobo',cat:'studio',bm:'multiply',sub:'Botanical Shadow'},
+ {id:'arch-sun',name:'Arch Sunlight',cat:'studio',bm:'multiply',sub:'Wall Light Pool'},
+ // Metallic Foils & Modern Poster Surfaces (7)
+ {id:'shrink-wrap',name:'Shrink-Wrap Glare',cat:'studio',bm:'screen',sub:'Poster Plastic'},
+ {id:'gold-flakes',name:'24K Gold Foil Leaf',cat:'studio',bm:'screen',sub:'Metallic Leaf'},
+ {id:'brushed-metal',name:'Brushed Aluminum',cat:'studio',bm:'overlay',sub:'Anisotropic Metal'},
+ {id:'holo-glaze',name:'Holographic Foil',cat:'studio',bm:'screen',sub:'Iridescent Prism'},
+ {id:'cotton-weave',name:'Heavy Cotton Canvas',cat:'studio',bm:'overlay',sub:'Fabric Weave'},
+ {id:'riso-grain',name:'Risograph Ink Grain',cat:'studio',bm:'overlay',sub:'Print Texture'},
+ {id:'glass-prism',name:'Studio Glass Glare',cat:'studio',bm:'screen',sub:'Frame Reflection'},
  // Frames (4)
  {id:'film-sprocket',name:'35mm Sprocket Strip',cat:'frames',bm:'source-over',sub:'Analog Border'},
  {id:'cinema-bars',name:'Cinema 2.39:1 Bars',cat:'frames',bm:'source-over',sub:'Widescreen'},
@@ -361,6 +373,151 @@ function renderStudioOverlay(id,w,h,seed){
    g.beginPath();g.moveTo(x,y);g.lineTo(x-len*0.14,y+len);g.stroke();
   }
 
+ /* --- STUDIO SHADOWS, FOILS & POSTER SURFACES --- */
+ }else if(id==='window-blinds'){
+  // Architectural diagonal venetian blind shadow + warm sunlit slats
+  g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
+  g.save();
+  g.filter=`blur(${Math.max(2,Math.round(minD*0.012))}px)`;
+  g.translate(w*0.5,h*0.5);g.rotate(-0.34);
+  g.fillStyle='rgba(26,30,40,0.68)';
+  const slats=9,step=(w+h)*0.11;
+  for(let i=-slats;i<=slats;i++){
+   g.fillRect(-w*1.2,i*step,w*2.4,step*0.48);
+  }
+  g.restore();
+ }else if(id==='palm-gobo'){
+  // Soft organic botanical palm shadow cast across product / poster
+  g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
+  g.save();
+  g.filter=`blur(${Math.max(3,Math.round(minD*0.016))}px)`;
+  g.fillStyle='rgba(22,26,34,0.62)';
+  g.translate(w*0.92,h*0.08);g.rotate(0.45);
+  for(let i=0;i<11;i++){
+   g.save();
+   g.rotate(-0.18+i*0.14);
+   g.beginPath();
+   g.moveTo(0,0);
+   g.quadraticCurveTo(-minD*0.36,-minD*0.04,-minD*0.85,minD*0.06);
+   g.quadraticCurveTo(-minD*0.38,minD*0.09,0,0);
+   g.fill();
+   g.restore();
+  }
+  g.restore();
+ }else if(id==='arch-sun'){
+  // Mediterranean arched window light pool on studio wall
+  g.fillStyle='rgba(36,38,46,0.72)';g.fillRect(0,0,w,h);
+  g.save();
+  g.filter=`blur(${Math.max(3,Math.round(minD*0.018))}px)`;
+  g.fillStyle='#ffffff';
+  const aw=w*0.52,ah=h*0.66,ax=w*0.24,ay=h*0.18;
+  g.beginPath();
+  g.moveTo(ax,ay+ah);g.lineTo(ax,ay+aw*0.5);
+  g.arc(ax+aw*0.5,ay+aw*0.5,aw*0.5,Math.PI,0);
+  g.lineTo(ax+aw,ay+ah);g.closePath();g.fill();
+  g.restore();
+ }else if(id==='shrink-wrap'){
+  // Streetwear / album cover glossy crumpled plastic wrap highlights
+  g.fillStyle='#000000';g.fillRect(0,0,w,h);
+  for(let i=0;i<18;i++){
+   const x1=rng()*w,y1=rng()*h,ang=-0.9+rng()*1.8,len=minD*(0.35+rng()*0.85);
+   const x2=x1+Math.cos(ang)*len,y2=y1+Math.sin(ang)*len;
+   const gr=g.createLinearGradient(x1,y1,x2,y2);
+   gr.addColorStop(0,'rgba(255,255,255,0)');
+   gr.addColorStop(0.5,`rgba(255,255,255,${(0.14+rng()*0.26).toFixed(3)})`);
+   gr.addColorStop(1,'rgba(255,255,255,0)');
+   g.strokeStyle=gr;g.lineWidth=minD*(0.008+rng()*0.03);
+   g.beginPath();g.moveTo(x1,y1);g.quadraticCurveTo((x1+x2)/2+(rng()-0.5)*minD*0.14,(y1+y2)/2+(rng()-0.5)*minD*0.14,x2,y2);g.stroke();
+  }
+  // Sharp specular plastic crease filaments
+  for(let i=0;i<36;i++){
+   const x1=rng()*w,y1=rng()*h,ang=rng()*Math.PI*2,len=minD*(0.12+rng()*0.38);
+   g.strokeStyle=`rgba(255,255,255,${(0.16+rng()*0.32).toFixed(3)})`;
+   g.lineWidth=0.8+rng()*1.8;
+   g.beginPath();g.moveTo(x1,y1);g.lineTo(x1+Math.cos(ang)*len,y1+Math.sin(ang)*len);g.stroke();
+  }
+ }else if(id==='gold-flakes'){
+  // Scattered shimmering 24K gold foil leaf flakes
+  g.fillStyle='#000000';g.fillRect(0,0,w,h);
+  for(let i=0;i<140;i++){
+   const x=rng()*w,y=rng()*h,rad=minD*(0.006+rng()*0.032);
+   g.save();g.translate(x,y);g.rotate(rng()*Math.PI*2);
+   const gr=g.createLinearGradient(-rad,-rad,rad,rad);
+   gr.addColorStop(0,'#8f6314');gr.addColorStop(0.45,'#ffe899');gr.addColorStop(1,'#c79128');
+   g.fillStyle=gr;g.globalAlpha=0.35+rng()*0.6;
+   g.beginPath();
+   for(let k=0;k<6;k++){
+    const a=k*Math.PI/3,rr=rad*(0.45+rng()*0.65);
+    k?g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):g.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);
+   }
+   g.closePath();g.fill();g.restore();
+  }
+ }else if(id==='brushed-metal'){
+  // Studio anisotropic brushed aluminum texture
+  const gr=g.createLinearGradient(0,0,w,h);
+  gr.addColorStop(0,'#6d727c');gr.addColorStop(0.28,'#e5eaf2');gr.addColorStop(0.52,'#838994');gr.addColorStop(0.76,'#f2f5fa');gr.addColorStop(1,'#5f646e');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+  const lines=Math.min(520,Math.round(h*0.8));
+  for(let i=0;i<lines;i++){
+   const y=rng()*h;
+   g.strokeStyle=rng()>0.5?`rgba(255,255,255,${(0.06+rng()*0.16).toFixed(3)})`:`rgba(0,0,0,${(0.06+rng()*0.14).toFixed(3)})`;
+   g.lineWidth=1+rng()*1.4;
+   g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();
+  }
+ }else if(id==='holo-glaze'){
+  // Iridescent holographic prism foil sweep
+  g.fillStyle='#000000';g.fillRect(0,0,w,h);
+  const gr=g.createLinearGradient(0,0,w,h);
+  gr.addColorStop(0,'rgba(255,110,210,0.45)');
+  gr.addColorStop(0.24,'rgba(110,242,255,0.52)');
+  gr.addColorStop(0.48,'rgba(255,235,115,0.46)');
+  gr.addColorStop(0.72,'rgba(165,130,255,0.50)');
+  gr.addColorStop(1,'rgba(105,255,195,0.45)');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let i=0;i<8;i++){
+   const x=rng()*w,y=rng()*h,rad=minD*(0.22+rng()*0.32);
+   const rg=g.createRadialGradient(x,y,0,x,y,rad);
+   rg.addColorStop(0,'rgba(255,255,255,0.34)');rg.addColorStop(1,'rgba(255,255,255,0)');
+   g.fillStyle=rg;g.fillRect(x-rad,y-rad,rad*2,rad*2);
+  }
+ }else if(id==='cotton-weave'){
+  // Heavywoven cotton tote / archival canvas cross-weave
+  g.fillStyle='#808080';g.fillRect(0,0,w,h);
+  const step=Math.max(3,Math.round(minD*0.005));
+  for(let y=0;y<h;y+=step){
+   g.fillStyle=y%(step*2)===0?'rgba(255,255,255,0.16)':'rgba(0,0,0,0.14)';
+   g.fillRect(0,y,w,Math.max(1,step*0.45));
+  }
+  for(let x=0;x<w;x+=step){
+   g.fillStyle=x%(step*2)===0?'rgba(255,255,255,0.14)':'rgba(0,0,0,0.15)';
+   g.fillRect(x,0,Math.max(1,step*0.45),h);
+  }
+ }else if(id==='riso-grain'){
+  // Editorial risograph print grain & subtle halftone stipple
+  const surf=renderNoiseSurface(w,h,seed,(d,sw,sh,sd)=>{
+   for(let y=0;y<sh;y++){
+    for(let x=0;x<sw;x++){
+     const i=(y*sw+x)*4;
+     const n=hash2(x,y,sd+41);
+     const dot=((x%3===0)&&(y%3===0))?18:0;
+     const v=clamp8(128+(n-0.5)*76-dot);
+     d[i]=v;d[i+1]=v;d[i+2]=v;d[i+3]=255;
+    }
+   }
+  });
+  g.drawImage(surf,0,0);
+ }else if(id==='glass-prism'){
+  // Clean diagonal framed poster glass reflection & optical highlight
+  g.fillStyle='#000000';g.fillRect(0,0,w,h);
+  const gr=g.createLinearGradient(0,0,w,h*0.85);
+  gr.addColorStop(0,'rgba(255,255,255,0)');
+  gr.addColorStop(0.24,'rgba(255,255,255,0.28)');
+  gr.addColorStop(0.32,'rgba(255,255,255,0.04)');
+  gr.addColorStop(0.48,'rgba(215,240,255,0.18)');
+  gr.addColorStop(0.56,'rgba(255,230,210,0.10)');
+  gr.addColorStop(0.68,'rgba(255,255,255,0)');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+
  /* --- FRAMES --- */
  }else if(id==='film-sprocket'){
   const rail=Math.max(24,Math.round(w*0.075));
@@ -457,6 +614,11 @@ if(ovGrain){
   const o=ovGrain.nextElementSibling;if(o)o.textContent=ovGrain.value;
  });
 }
+
+window._totoneApplyStudioOverlay=function(id){
+ const ov=STUDIO_OVERLAYS.find(x=>x.id===id);
+ if(ov)addStudioOverlayToCanvas(ov);
+};
 
 document.querySelectorAll('.tabs button[data-t="glints"], #cat-tabs button[data-cat="edit"]').forEach(btn=>{
  btn.addEventListener('click',()=>{if(!sovBuilt)setTimeout(buildOverlayGrid,20)});

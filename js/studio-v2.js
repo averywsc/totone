@@ -13,6 +13,7 @@ const RAIL_ITEMS=[
  {cat:'layers',label:'Layers',title:'Layers',ico:'<polygon points="12 3 21 8.5 12 14 3 8.5 12 3"/><polyline points="3 13.5 12 19 21 13.5"/>'},
  {cat:'ai',label:'AI',title:'AI Studio',ico:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'},
  {cat:'design',label:'Design',title:'Design',ico:'<rect x="3" y="3" width="7.5" height="10" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="6.5" rx="1.5"/><rect x="13.5" y="12.5" width="7.5" height="8.5" rx="1.5"/><rect x="3" y="16" width="7.5" height="5" rx="1.5"/>'},
+ {cat:'products',label:'Products',title:'Products, Mockups, Recolor & Metallic',ico:'<path d="M6.5 4.5 9.5 3h5l3 1.5 3 2.5-2.2 3.5-2.3-1.2V20.5H8V9.3L5.7 10.5 3.5 7z"/>'},
  {cat:'fx',label:'FX',title:'FX & Filters',ico:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/>'},
  {cat:'video',label:'Video',title:'Video Frames',ico:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/>'},
  {cat:'astro',label:'Astro',title:'Astrophotography',ico:'<path d="M12 2.5l1.8 5.2 5.2 1.8-5.2 1.8L12 16.5l-1.8-5.2L5 9.5l5.2-1.8z"/><circle cx="19" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="5.5" cy="18.5" r="1.1" fill="currentColor" stroke="none"/>'}
